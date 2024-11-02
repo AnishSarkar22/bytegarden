@@ -1,94 +1,349 @@
-# Notes
+# Java Programming Notes
 
-1. Primitive Data types cannot store null
-2. Mostly reference data types are strings
-3. To stop the outer loop using break statements (See NestedLoop.java)
+## Table of Contents
 
-4. byte: size 8 bits (1 byte), ranging from -128 to 127
-5. short: size 16 bits (2 bytes), ranging from -32768 to 32767
-6. char: size 16 bits (2 byte).
-7. int: size 32 bits (4 bytes), ranging from -(2^31) to (2^31-1)
-8. long: size 64 bits (8 bytes), ranging from -(2^63) to (2^63-1)
-9. Use "array.length" to find length of an array
-10. Use "string.length()" to find out length of a string.
+- [Java Virtual Machine (JVM)](#java-virtual-machine-jvm)
+- [Data Types and Variables](#data-types-and-variables)
+- [Scanner Class](#scanner-class)
+- [Input Methods](#input-methods)
+- [Package Management](#package-management)
 
-11. When initializing a float variable, add letter "f" at last.
-12. When initializing a long variable, add letter "L" at last.
-13. The return type of a method that does not return a value: void.
-14. The elements of a method are: Modifiers, list of parameters, method name, Return type or void, body of method.
-15. A program cannot run without `main()` method (in java 7 or later)
+## Java Virtual Machine (JVM)
 
-16. Arrays can be initialized by using `int[] intArr = new int[] { 1, 2, 3, 4 };` or `int[] intArr = new int[n];` or `int intArr[] = new int[n];` or `int[] intArr;`.
-17. Contents of array can be got by using "Arrays.toString()". Do not forget to import "import java.io.\*" and "import java.util.\*".
-18. ****Varargs:**** Pass an arbitrary number of the same type of arguments to a method using a special syntax names varargs (variable-length arguments). **Can also pass an array as a varargs argument.** They are specified by 3 dots. For example:
+- A virtual machine within your computer
+- Responsible for executing Java bytecode
+- Acts as an intermediary between bytecode and the hardware
 
-                                public static void printNumberOfArguments(int... numbers) { 
-                                            System.out.println(numbers.length);
-                                }
+### Key Features of JVM
 
-    Now we can invoke the method by passing several integer numbers or an array of ints:
+- **Platform Independence**: JVM allows Java programs to be executed on any device or operating system (**WORA** - Write Once, Run Anywhere)
+- **Memory Management**: JVM manages memory through a process called garbage collection, which automatically deletes unused objects
+- **Security**: JVM provides a secure execution environment by verifying bytecode before execution
 
-                                printNumberOfArguments(1);
-                                printNumberOfArguments(1, 2);
-                                printNumberOfArguments(1, 2, 3);
-                                printNumberOfArguments(new int[] { }); // no arguments here
-                                printNumberOfArguments(new int[] { 1, 2 });
+### JVM Architecture
 
-19. To get first character in a string we can use "char inputChar = sc.next().charAt(0);". The charAt(0) value will give us the first character in a string.
-20. ASCII Table: A to Z => 65 to 90, a to z => 97 to 122
-21. Strings are immutable but we can create mutable strings using https://monica.im/share/chat?shareId=cVyysFuoSlOiQAEQ
-22. The standard library of Java provides a lot of useful methods for processing strings:
-    1. `isEmpty()` returns *true* if the string is empty, otherwise – *false*;
-    2. `toUpperCase()` returns a new string in uppercase;
-    3. `toLowerCase()` returns a new string in lowercase;
-    4. `startsWith(prefix)` returns *true* if the string starts with the given string prefix, otherwise, *false*;
-    5. `endsWith(suffix)` returns *true* if the string ends with the given string suffix, otherwise, *false*.
-    6. `contains(...)` returns *true* if the string contains the given string or character;
-    7. `substring(beginIndex, endIndex)` returns a substring of the string in the range: *beginIndex*, *endIndex - 1*.
-    8. `replace(old, new)` returns a new string obtained by replacing all occurrences of old with new that can be chars or strings.
-    9. `trim()` returns a copy of the string obtained by omitting the leading and trailing whitespace. Note that whitespace includes not only the space character, but mostly everything that looks empty: tab, carriage return, newline character, etc.
-23. Final variables: Final keyword can be used to mark a variable as constant. Value of a final variable be assigned **exactly once** before using it. Eg- `final double PI = 3.1415;`.
-24. If a final variable has not been assigned before using it, the compiler also will produce an error "variable might not have been initialized".
+- **Class Loader**: Loads **_class_** files into memory. Object of that class also loaded in heap area. Supports Reflection API ![class loader image](images/class-loader.png)
+  - **Application Class Loader:** Loads user-written application classes
+  - **Bootstrap Loader:** Loads Java SE classes (runtime classes)
+  - **Extension Class Loader:** Loads runtime environment classes
+  - **Verify:** Checks if bytecode is valid and secure
+  - **Prepare:** Allocates memory for static variables (not stored in stack or heap)
+  - **Resolve:** Handles actual linking process
+- **Bytecode Verifier**: Ensures the loaded bytecode is valid and does not violate Java's security constraints
+- **Interpreter**: Executes bytecode instructions directly
+- **Just-In-Time (JIT) Compiler**: Converts bytecode into native machine code for better performance
+- Image of JVM architecture
+  ![JVM Architecture](images/jvm.png)
 
-25. A field is a variable that stores data. It may have any type, including primitive types (int, float, boolean and so on) and classes **(even the same class)**. A class can have as many fields as you need.
+### Memory Structure
 
-                                class Patient {
+> NOTE: Everything in Java is inside classes
 
-                                    String name;
-                                    int age;
-                                    float height;
-                                }
+1. Method Area
+   - Stores actual program methods (not entire classes)
+   - Contains the bytecode loaded by ClassLoader
+   - Includes String Pool for literals
+2. Stack Memory
+   - Stores: **Local variables**, **Method parameters**, **Reference variables**
+   - Creates new frame for each method call
+   - Pre-determined size (like pre-arranged seating)
+   - Organized in "stack frames"
+3. Heap Memory
+   - Dynamic memory allocation area
+   - Used for **object** creation (`new` keyword)
+   - Managed by Garbage Collector (GC)
+   - Memory allocated during runtime
+4. Example:
 
-26. Create an instance of the class Patient using keyword new:
-27. `java.lang` is a package that is automatically imported.
-28. **Packages** group related classes. Usually, they are just folders in your source directory. purpose of distinguishing between classes with the same name.
-29. Name of the file that is used to configure a module: *module-info.java*
-30. Use for Java Modules:
-    1. Private classes, methods, and fields to be truly private.
-    2. Program to run even if the user doesn't have the JRE installed.
-31. Using dot character without modifying local settings:
+```java
+class First {
+    public static void main(String[] args) {
+        int x, y, z;           // Stack variables
+        String str;            // Reference in Stack
+        str = new String();    // Object in Heap
+        // ... rest of the code
+    }
+}
+```
 
-                                Scanner scanner = new Scanner(System.in).useLocale(Locale.US);
+## Data Types and Variables
 
-32. **Method Overloading:** Multiple methods can have the same name with different parameters:
+### Primitive Data Types
 
-                                public static int abs(int a) { return (a < 0) ? -a : a; }
-                                public static float abs(float a) { return (a <= 0.0F) ? 0.0F - a : a; }
+Primitive data types in Java have the following characteristics:
 
-    Impossible to declare more than one method with same signature. The below leads to compilation error `abs(int) is already defined`:
+- Maximum and Minimum values different data types:
+  - `data-type.MAX_VALUE` & `data-type.MIN_VALUE` are used to find max and min values of data types
+  - It can be applied to Integer, Long, Short, Byte, Float, Double
+- Cannot store `null` values
+- **nibble** is group of four bits or half of a byte
+- Increasing order of size:
 
-                                public static int abs(int a) { return (a < 0) ? -a : a; } // abs(int) is already defined
-                                public static float abs(int a) { return (a < 0.0F) ? 0.0F - a : a; } // abs(int) is already defined
+|   Type   |       Size        |                 Range                  |
+| :------: | :---------------: | :------------------------------------: |
+|  `byte`  |  8 bits (1 byte)  |              -128 to 127               |
+|  `char`  | 16 bits (2 bytes) |           Unicode characters           |
+| `short`  | 16 bits (2 bytes) |           -32,768 to 32,767            |
+|  `int`   | 32 bits (4 bytes) |           -(2³¹) to (2³¹-1)            |
+| `float`  | 32 bits (4 bytes) |     Approximately ±3.40282347E+38      |
+|  `long`  | 64 bits (8 bytes) |           -(2⁶³) to (2⁶³-1)            |
+| `double` | 64 bits (8 bytes) | Approximately ±1.7976931348623157E+308 |
 
-33. **Constructors:** Special methods that initialize a **new object** of the class. A constructor of a class is invoked when an instance is created using the keyword `new`. A constructor has:
-                            1.  Has the same name as the class that contains it
-                            2.  Has no return type (not even void)
-34. Constructor overloading: same as method overloading.
-35. To initialize the fields, the keyword `this` is used, which is a reference to the current object. Usually, the keyword `this` is used when an instance variable and a constructor or a method variable share the same name. `this` keyword helps to disambiguate these situations.
-36. **getters:** Can read fields. getters start with `get`, followed by the variable name, with the first letter of the variable name capitalized. This convention applies to any type except boolean. A getter for a **boolean** field starts with `is`, followed by the variable name.
-37. **setters:** Can write fields (modify). setters start with `set`, followed by the variable name, with the first letter of the variable name capitalized.
-38. Advantages of using getters and setters:
-                            1.  the fields of a class can be made read-only, write-only, or both
-                            2.  a class can have total control over what values are stored in the fields
-                            3.  users of a class don't know how the class stores its data and don't depend on the fields
-39. 
+#### 2's Complement Process (Example: -5)
+
+- Take positive number (5): `00000101`
+- Find 1's complement (invert all bits): `11111010`
+- Add 1 to get 2's complement: `11111011`
+- Result: `11111011` represents -5 in memory
+
+#### Binary Representation of Numbers
+
+- Method `Integer.toBinaryString(x)` converts an integer (only) to its binary string representation. For byte and short, must first convert to int
+- Leading zeros are omitted in the output for positive numbers
+- Negative numbers are stored using 2's complement representation
+
+#### ASCII Values
+
+- ASCII only needs 7 bits
+
+  | Characters |   Range   |
+  | :--------: | :-------: |
+  |    A-Z     | 65 to 90  |
+  |    a-z     | 97 to 122 |
+  |    0-9     | 48 to 57  |
+
+### Reading Different Data Types
+
+```java
+int number = sc.nextInt();      // Integer
+float decimal = sc.nextFloat(); // Float
+String word = sc.next();        // String (single word)
+String line = sc.nextLine();    // String (full line)
+```
+
+### Literals
+
+- Literals are constant values used in a program
+- Every literal has a data type
+- **Integer Literals**: `int a = 100;`
+  - Used for `byte`, `short`, and `int` data types
+  - For `long` literals, append `L` or `l` (e.g., 125L)
+- **Floating-point Literals**: `float b = 10.5f;`
+  - By default, `double` literals
+  - For `float` literals, append `F` or `f` (e.g., 12.56F)
+- **Character Literals**: `char c = 'A';`
+- **String Literals**: `String s = "Hello";`
+  - Not a primitive data type, but a class
+  - Creates String objects
+- **Boolean Literals**: `boolean flag = true;` (predefined literals)
+
+### Type Compatibility
+
+- Integer literals can be assigned to `byte`, `short`, and `int` variables if within range
+- Long literals (`L` suffix) cannot be assigned to smaller integer types
+- Double literals (default decimal numbers) cannot be assigned to `float` without explicit casting
+
+### Variable Naming Rules
+
+- Variable names are case-sensitive.
+- Must begin with a letter (A-Z or a-z), dollar sign ($), or underscore (\_).
+- Subsequent characters can be letters, digits (0-9), dollar signs, or underscores.
+- Cannot be a reserved keyword.
+- Should be meaningful and self-descriptive.
+- Examples:
+
+  ```java
+  int age;
+  double $salary;
+  String _name;
+  boolean isValid;
+  ```
+
+### Final Variables
+
+- Use the `final` keyword to declare constants
+- Must be assigned exactly once before use
+- Example:
+
+  ```java
+  final double PI = 3.1415;
+  ```
+
+## Scanner Class
+
+### Overview
+
+- Located in `java.util` package
+- Introduced in Java version 5.0
+- Functions as a logical "pipe" between input source and program
+
+### Basic Usage
+
+```java
+import java.util.Scanner;
+Scanner s = new Scanner(System.in);  // System.in represents keyboard input
+```
+
+### Scanner with Decimal Points
+
+```java
+Scanner scanner = new Scanner(System.in).useLocale(Locale.US);
+```
+
+## Input Methods
+
+### Numeric Input
+
+- `nextInt()` - reads integer
+- `nextFloat()` - reads float
+- `nextDouble()` - reads double
+- `nextByte()` - reads byte
+- `nextShort()` - reads short
+- `nextLong()` - reads long
+
+### Text Input
+
+- `next()` - reads single word
+- `nextLine()` - reads full line
+- `nextBoolean()` - reads boolean
+- `next().charAt(0)` - reads first character
+
+### Validation Methods
+
+- `hasNextInt()` and similar methods
+- Returns boolean (`true`/`false`)
+- Useful for input validation before reading
+
+### System References
+
+- `System.in` - built-in object reference to keyboard
+- `System.out` - built-in object reference to monitor/display
+
+### Command Line Arguments
+
+- Accessible through `args[]` in the program
+- Reference: See [Command Line example](Introduction/CommandLine.java)
+
+## Package Management
+
+### Key Points
+
+- `java.lang` package is automatically imported
+- Packages group related classes
+- Help distinguish between classes with same name
+
+### Modules
+
+- Configuration file: `module-info.java`
+- Benefits:
+  - True private access control
+  - Runtime independence from JRE
+
+## Operators and Expressions
+
+> NOTE: Decresing order of precedence
+
+|    Operator Types     |                   Examples                    | Associativity |
+| :-------------------: | :-------------------------------------------: | :-----------: |
+|         Unary         | ++, --, + (unary plus), - (unary minus), !, ~ | Right-to-left |
+|      Arithmetic       |                \*, /, %, +, -                 | Left-to-right |
+|         Shift         |                  <<, >>, >>>                  | Left-to-right |
+|      Relational       |             <, <=, >, >=, ==, !=              | Left-to-right |
+|        Bitwise        |                   &, \| , ^                   | Left-to-right |
+|        Logical        |                   &&, \|\|                    | Left-to-right |
+| Conditional (Ternary) |                      ? :                      | Right-to-left |
+|      Assignment       |            =, +=, -=, \*=, /=, %=             | Right-to-left |
+
+- **instanceof Operator:** Used to test if an object is an instance of a class (same precedence as of arithmetic)
+- **String Concatenation Operator:** Used to join strings (same precedence as of relational)
+
+### Increment/ Decrement Operators
+
+- **Pre (prefix):** `++x` or `--x` & **Post (postfix):** `x++` or `x--`
+- Cannot perform on `boolean` type variables
+
+### Bitwise Operators
+
+|       Operator       | Symbol |              Description               |
+| :------------------: | :----: | :------------------------------------: |
+|         AND          |  `&`   | Both bits must be 1 for result to be 1 |
+|          OR          |  `\|`  |      If any bit is 1, result is 1      |
+|         XOR          |  `^`   |  Result is 1 if exactly one bit is 1   |
+|         NOT          |  `~`   |            Inverts all bits            |
+|      LEFT SHIFT      |  `<<`  |            Shifts bits left            |
+|     RIGHT SHIFT      |  `>>`  |           Shifts bits right            |
+| UNSIGNED RIGHT SHIFT | `>>>`  |   Shifts bits right (Java-specific)    |
+
+### Bit Manipulation Techniques
+
+- Merging (Using OR operation)
+  1. Used to set (or marked) specific bits to 1
+  2. Preserves existing 1s while adding new ones
+- Masking (Using AND operation)
+  1. Used to check if specific bits are set (or marked)
+  2. Can check one or multiple bits at once
+
+### Type Conversion
+
+> RULE: Conversion from smaller data type to larger data type will be **implicit**. Whereas from a larger data type to a smaller one will be **explicit** cast.
+
+#### Techniques
+
+> Note: The terms "upcasting" and "downcasting" are also commonly used in OOP for class inheritance relationships, though the concept is similar
+
+1. Widening (Upcasting)
+   - Process of storing smaller data type into larger data type
+   - Happens automatically (implicit conversion)
+   - Also known as UPCASTING
+   - Source data type ≤ Destination data type
+   - No data loss
+   - Types must be compatible
+
+    ```java
+    // Valid Widening Examples
+    byte -> short -> int -> long -> float -> double
+    int num = 10;
+    double d = num;    // Automatically widened
+
+    char -> int -> long -> float -> double
+    char ch = 'A';
+    int n = ch;        // Automatically widened
+    ```
+
+2. Narrowing (Downcasting)
+   - Process of storing larger data type into smaller data type
+   - Must be done explicitly
+   - Also known as DOWNCASTING
+   - Source data type > Destination data type
+   - Data Loss can occur
+
+    ```java
+    // Narrowing Examples (Explicit Conversion Required)
+    double -> float -> long -> int -> short -> byte
+    double d = 100.04;
+    int n = (int)d;    // Explicit narrowing required
+
+    // Float to Integer Example
+    float f = 10.5f;
+    int x = (int)f;    // Requires explicit cast
+    ```
+
+## Printing
+
+- Java provides a built-in class called `System`. `System` has a statc object called `Out`. `Out` is an object of `PrintStream` class.
+- The `println()` method is overloaded to support different data types. (No separate methods for byte and short as they are treated as int)
+
+### Methods
+
+1. `print()` - prints without a new line
+2. `println()` - prints and moves cursor to next line
+3. `printf()` - similar to C language's printf
+   - Takes two main arguments: Format string; Variable arguments (varargs)
+   - See [more info about printf()](https://www.w3schools.com/java/ref_output_printf.asp)
+4. `format()` - for formatted output (similar to `printf()`)
+   - Returns a Formatter or String
+   - More flexibility for creating formatted strings
+
+## Strings
+
+m
