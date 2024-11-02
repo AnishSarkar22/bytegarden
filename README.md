@@ -1,4 +1,4 @@
-# Java Programming Notes
+# Java Notes
 
 ## Table of Contents
 
@@ -206,7 +206,7 @@ Scanner scanner = new Scanner(System.in).useLocale(Locale.US);
 - `next()` - reads single word
 - `nextLine()` - reads full line
 - `nextBoolean()` - reads boolean
-- `next().charAt(0)` - reads first character
+- `next().charAt(int index)` - reads character at index
 
 ### Validation Methods
 
@@ -291,42 +291,53 @@ Scanner scanner = new Scanner(System.in).useLocale(Locale.US);
 
 > Note: The terms "upcasting" and "downcasting" are also commonly used in OOP for class inheritance relationships, though the concept is similar
 
-1. Widening (Upcasting)
-   - Process of storing smaller data type into larger data type
+1. Widening (UPCASTING)
+
+   - Process of storing smaller data type into larger data type without data loss
    - Happens automatically (implicit conversion)
-   - Also known as UPCASTING
    - Source data type ≤ Destination data type
-   - No data loss
    - Types must be compatible
 
-    ```java
-    // Valid Widening Examples
-    byte -> short -> int -> long -> float -> double
-    int num = 10;
-    double d = num;    // Automatically widened
+   ```java
+   // Valid Widening Examples
+   byte -> short -> int -> long -> float -> double
+   int num = 10;
+   double d = num;    // Automatically widened
 
-    char -> int -> long -> float -> double
-    char ch = 'A';
-    int n = ch;        // Automatically widened
-    ```
+   char -> int -> long -> float -> double
+   char ch = 'A';
+   int n = ch;        // Automatically widened
+   ```
 
-2. Narrowing (Downcasting)
-   - Process of storing larger data type into smaller data type
+2. Narrowing (DOWNCASTING)
+
+   - Process of storing larger data type into smaller data type which lead to data loss
    - Must be done explicitly
-   - Also known as DOWNCASTING
    - Source data type > Destination data type
-   - Data Loss can occur
 
-    ```java
-    // Narrowing Examples (Explicit Conversion Required)
-    double -> float -> long -> int -> short -> byte
-    double d = 100.04;
-    int n = (int)d;    // Explicit narrowing required
+   ```java
+   // Narrowing Examples (Explicit Conversion Required)
+   double -> float -> long -> int -> short -> byte
+   double d = 100.04;
+   int n = (int)d;    // Explicit narrowing required
 
-    // Float to Integer Example
-    float f = 10.5f;
-    int x = (int)f;    // Requires explicit cast
-    ```
+   // Float to Integer Example
+   float f = 10.5f;
+   int x = (int)f;    // Requires explicit cast
+   ```
+
+- Source is in right hand side, destination is on left hand side
+
+|             | byte | short | int | long | float | double | char | boolean |
+| :---------: | :--: | :---: | :-: | :--: | :---: | :----: | :--: | :-----: |
+|  **byte**   |  ✓   |   ✓   |  ✓  |  ✓   |   ✓   |   ✓    |  ✗   |    ✗    |
+|  **short**  |  ✗   |   ✓   |  ✓  |  ✓   |   ✓   |   ✓    |  ✗   |    ✗    |
+|   **int**   |  ✗   |   ✗   |  ✓  |  ✓   |   ✓   |   ✓    |  ✗   |    ✗    |
+|  **long**   |  ✗   |   ✗   |  ✗  |  ✓   |   ✓   |   ✓    |  ✗   |    ✗    |
+|  **float**  |  ✗   |   ✗   |  ✗  |  ✗   |   ✓   |   ✓    |  ✗   |    ✗    |
+| **double**  |  ✗   |   ✗   |  ✗  |  ✗   |   ✗   |   ✓    |  ✗   |    ✗    |
+|  **char**   |  ✗   |   ✗   |  ✗  |  ✗   |   ✗   |   ✗    |  ✓   |    ✗    |
+| **boolean** |  ✗   |   ✗   |  ✗  |  ✗   |   ✗   |   ✗    |  ✗   |    ✓    |
 
 ## Printing
 
@@ -346,4 +357,97 @@ Scanner scanner = new Scanner(System.in).useLocale(Locale.US);
 
 ## Strings
 
-m
+### Creating Strings
+
+> [example of creating strings of different types](Introduction/string.java)
+
+1. Using String Literal (Simplest Method)
+2. Using Constructors
+   - From Character Array
+   - From Byte Array
+   - From String Literal with `new`
+
+### Memory Management
+
+- String variables are references that hold/point to string objects
+- References store the address of objects (though Java doesn't expose addresses)
+- Same literals are reused from String pool for memory efficiency
+
+#### String Constant Pool
+
+Java maintains a pool of string constants. When using string literals, objects are created in the pool. Identical literals reuse the same object in the pool.
+
+#### Heap Memory
+
+Using the `new` keyword creates objects in the heap. This can result in two objects:
+
+- One in the heap (new object)
+- One in the string constant pool (if the literal is new)
+- String Literal version exists in String Pool
+
+  ```java
+  String str1 = "Java";  // Creates object in pool
+  String str2 = "Java";  // Points to same object in pool i.e to "Java"
+  String str3 = new String("Java");  // Creates new object in heap
+  System.out.println(str1 == str2);  // true
+  System.out.println(str1 == str3);  // false
+  ```
+
+### String Methods
+
+#### Basic Methods
+
+```java
+length()              → int  // "Hello" → 5
+charAt(i)             → char // "Hello".charAt(0) → 'H'
+indexOf(String s)     → int  // "Hello".indexOf('e') → 1 (if not found then -1)
+lastIndexOf(String s) → int  // "Hello".lastIndexOf('l') → 3 (if not found then -1)
+```
+
+#### Case Methods
+
+```java
+toLowerCase() → String  // "Hello" → "hello"
+toUpperCase() → String  // "hello" → "HELLO"
+```
+
+#### Substring Methods
+
+```java
+substring(int start)     → String  // "Hello".substring(2) → "llo"
+substring(int start,end) → String  // "Hello".substring(1,4) → "ell"
+```
+
+#### Modification Methods
+
+```java
+trim()                          → String  // "  Hi  ".trim() → "Hi"
+replace(char old, char new)     → String  // "Hello".replace('l','w') → "Hewwo"
+```
+
+#### Comparison Methods
+
+```java
+equals(String str)           → boolean  // Case-sensitive comparison
+equalsIgnoreCase(String str) → boolean  // "Hello".equalsIgnoreCase("hello") → true
+startsWith(String prefix)    → boolean  // "Hello".startsWith("He") → true
+endsWith(String suffix)      → boolean  // "Hello".endsWith("lo") → true
+compareTo(String s)          → int      // "abc".compareTo("abc") → 0, "abc".compareTo("abd") → -1, "abc".compareTo("abb") → 1
+```
+
+#### Conversion Methods
+
+```java
+valueOf(int i)       → String  // String.valueOf(123) → "123"
+valueOf(double d)    → String  // String.valueOf(123.45) → "123.45"
+valueOf(boolean b)   → String  // String.valueOf(true) → "true"
+valueOf(char c)      → String  // String.valueOf('c') → "c"
+```
+
+#### Common Pitfalls
+
+- Use `equals()` not `==` for comparison
+  - `equals()` - Compares string contents (for string comparison)
+  - `==` Compares reference addresses (not for string comparison)
+- Check for null before method calls
+- String methods create new strings (immutable)
