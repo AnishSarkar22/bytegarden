@@ -1,4 +1,4 @@
-public class string {
+public class string1 {
     public static void main(String[] args) {
         
         // Using String Literal

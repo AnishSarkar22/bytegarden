@@ -10,6 +10,7 @@
 - [Operators and Expressions](#operators-and-expressions)
 - [Printing](#printing)
 - [Strings](#strings)
+- [Regular Expressions](#regular-expressions)
 
 ## Java Virtual Machine (JVM)
 
@@ -253,7 +254,7 @@ Scanner scanner = new Scanner(System.in).useLocale(Locale.US);
 |         Shift         |                  <<, >>, >>>                  | Left-to-right |
 |      Relational       |             <, <=, >, >=, ==, !=              | Left-to-right |
 |        Bitwise        |                   &, \| , ^                   | Left-to-right |
-|        Logical        |                   &&, \|\|                    | Left-to-right |
+|        Logical        |                  &&, \|\|, !                  | Left-to-right |
 | Conditional (Ternary) |                      ? :                      | Right-to-left |
 |      Assignment       |            =, +=, -=, \*=, /=, %=             | Right-to-left |
 
@@ -495,6 +496,7 @@ str1.matches(regex) // Returns boolean (true/false)
 ### Quantifiers
 
 - Quantifiers specify how many times a symbol or pattern can occur in a string
+- Extend pattern matching from single characters to multiple characters
 
 | Regular Expression |                     Description                     |
 | :----------------: | :-------------------------------------------------: |
@@ -505,3 +507,63 @@ str1.matches(regex) // Returns boolean (true/false)
 |      `{X, Y}`      |           Between X & Y times (inclusive)           |
 |       `{X,}`       |            At least X times (X or more)             |
 
+## Conditional Statements
+
+### If-Else
+
+  ```java
+  if (condition) {
+    // code executed if condition is true
+  } else {
+    // code executed if condition is false
+  }
+  ```
+
+### Nested If
+
+  ```java
+  if (condition1) {
+      // Code to execute if condition1 is true
+      if (condition2) {
+          // Code to execute if condition2 is true
+      } else {
+          // Code to execute if condition2 is false
+      }
+  } else {
+      // Code to execute if condition1 is false
+  }
+  ```
+
+### If-Else If Ladder
+
+  ```java
+  if (condition1) {
+      // code block for condition1
+  } else if (condition2) {
+      // code block for condition2
+  } else {
+      // code block if none of the conditions are true
+  }
+  ```
+
+### Switch
+
+  ```java
+  switch (expression) {
+      case value1:
+          // code block for value1
+          break;
+      case value2:
+          // code block for value2
+          break;
+      // more cases...
+      default:
+          // code block if none of the cases match
+  }
+  ```
+
+### Ternary
+
+  ```java
+  variable = (condition) ? valueIfTrue : valueIfFalse;
+  ```
