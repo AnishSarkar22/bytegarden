@@ -14,6 +14,8 @@
 - [Conditional Statements](#conditional-statements)
 - [Loops](#loops)
 - [Arrays](#arrays)
+- [Methods](#methods)
+- [Varargs](#variable-arguments-varargs)
 
 ## Java Virtual Machine (JVM)
 
@@ -75,15 +77,16 @@ class First {
 
 ## Data Types and Variables
 
+> NOTE: Java’s pass-by-value approach is designed for simplicity and consistency. By always passing a copy (either of the value or the reference), Java avoids the complexities of pass-by-reference, which can lead to unexpected behaviors in some cases. **Java is not pass-by-reference**
+
 ### Primitive Data Types
 
-Primitive data types in Java have the following characteristics:
-
-- Maximum and Minimum values different data types:
-  - `data-type.MAX_VALUE` & `data-type.MIN_VALUE` are used to find max and min values of data types
-  - It can be applied to Integer, Long, Short, Byte, Float, Double
+- Pass-by-value (copy of value)
+- `data-type.MAX_VALUE` & `data-type.MIN_VALUE` are used to find max and min values of data types
+- It can be applied to Integer, Long, Short, Byte, Float, Double
 - Cannot store `null` values
 - **nibble** is group of four bits or half of a byte
+- **Not modifiable Within Methods**
 - Increasing order of size:
 
 |   Type   |       Size        |                 Range                  |
@@ -102,6 +105,13 @@ Primitive data types in Java have the following characteristics:
 - Find 1's complement (invert all bits): `11111010`
 - Add 1 to get 2's complement: `11111011`
 - Result: `11111011` represents -5 in memory
+
+### Reference Data Types
+
+- Pass-by-value (copy of reference to the actual data)
+- Can store `null` values
+- Examples include: `String`, Arrays, Classes, Interfaces, Enums
+- Passed by value, but the reference points to the same memory location, allowing **modifications within Methods** to reflect outside
 
 #### Binary Representation of Numbers
 
@@ -361,6 +371,7 @@ Scanner scanner = new Scanner(System.in).useLocale(Locale.US);
 4. `format()` - for formatted output (similar to `printf()`)
    - Returns a Formatter or String
    - More flexibility for creating formatted strings
+5. See [print examples](Introduction/print.java)
 
 ## Strings
 
@@ -514,62 +525,62 @@ str1.matches(regex) // Returns boolean (true/false)
 
 ### If-Else
 
-  ```java
-  if (condition) {
-    // code executed if condition is true
-  } else {
-    // code executed if condition is false
-  }
-  ```
+```java
+if (condition) {
+  // code executed if condition is true
+} else {
+  // code executed if condition is false
+}
+```
 
 ### Nested If
 
-  ```java
-  if (condition1) {
-      // Code to execute if condition1 is true
-      if (condition2) {
-          // Code to execute if condition2 is true
-      } else {
-          // Code to execute if condition2 is false
-      }
-  } else {
-      // Code to execute if condition1 is false
-  }
-  ```
+```java
+if (condition1) {
+    // Code to execute if condition1 is true
+    if (condition2) {
+        // Code to execute if condition2 is true
+    } else {
+        // Code to execute if condition2 is false
+    }
+} else {
+    // Code to execute if condition1 is false
+}
+```
 
 ### If-Else If Ladder
 
-  ```java
-  if (condition1) {
-      // code block for condition1
-  } else if (condition2) {
-      // code block for condition2
-  } else {
-      // code block if none of the conditions are true
-  }
-  ```
+```java
+if (condition1) {
+    // code block for condition1
+} else if (condition2) {
+    // code block for condition2
+} else {
+    // code block if none of the conditions are true
+}
+```
 
 ### Switch
 
-  ```java
-  switch (expression) {
-      case value1:
-          // code block for value1
-          break;
-      case value2:
-          // code block for value2
-          break;
-      // more cases...
-      default:
-          // code block if none of the cases match
-  }
-  ```
+```java
+switch (expression) {
+    case value1:
+        // code block for value1
+        break;
+    case value2:
+        // code block for value2
+        break;
+    // more cases...
+    default:
+        // code block if none of the cases match
+}
+```
 
 ### Ternary
 
-  ```java
-  variable = (condition) ? valueIfTrue : valueIfFalse;
-  ```
+```java
+variable = (condition) ? valueIfTrue : valueIfFalse;
+```
 
 ## Loops
 
@@ -626,16 +637,16 @@ str1.matches(regex) // Returns boolean (true/false)
 
 ### One Dimensional
 
-#### Creating 1D Arrays
+#### Initialization of 1D Arrays
 
 - Specifying Size (n is the size)
 
 ```java
 int[] Arrayname = new int[n];
 
-or 
+or
 
-Arrayname = new int[n]; 
+Arrayname = new int[n];
 ```
 
 - Direct Initialization
@@ -647,16 +658,17 @@ System.out.println(Arrayname[2]); // prints 2
 
 #### Accessing elements (1D)
 
+- Array length: `Arrayname.length`
 - For Loop
 
   ```java
   // Forward traversal
-  for(int i = 0; i < A.length; i++) {
+  for(int i = 0; i < Arrayname.length; i++) {
       System.out.println(A[i]);
   }
 
   // Reverse traversal
-  for(int i = A.length-1; i >= 0; i--) {
+  for(int i = Arrayname.length-1; i >= 0; i--) {
       System.out.println(A[i]);
   }
   ```
@@ -664,7 +676,7 @@ System.out.println(Arrayname[2]); // prints 2
 - For-Each Loop
 
   ```java
-  for(int x : A) {
+  for(int x : Arrayname) {
       System.out.println(x);
   }
   ```
@@ -673,22 +685,22 @@ System.out.println(Arrayname[2]); // prints 2
 
 - Structure: `reference -> array of references -> arrays of elements`
 
-#### Creating 2D Arrays
+#### Initialization of 2D Arrays
 
 - Specifying Size
 
 ```java
-int[][] A = new int[3][4]; // Creates 3 rows, 4 columns
+int[][] Arrayname = new int[3][4]; // Creates 3 rows, 4 columns
 
-or 
+or
 
-int A[][] = new int[3][4]; // Creates 3 rows, 4 columns
+int Arrayname[][] = new int[3][4]; // Creates 3 rows, 4 columns
 ```
 
 - Direct Initialization
 
 ```java
-int[][] A = {
+int[][] Arrayname = {
     {1, 2, 3, 4},
     {2, 4, 6, 8},
     {3, 5, 7, 9}
@@ -699,8 +711,8 @@ System.out.println(Arrayname[2]); // prints 2
 - Split Declaration and Initialization
 
 ```java
-int[][] A;         // Reference declaration
-A = new int[3][4]; // Array creation
+int[][] Arrayname;         // Reference declaration
+Arrayname = new int[3][4]; // Array creation
 ```
 
 #### Accessing elements (2D)
@@ -708,8 +720,8 @@ A = new int[3][4]; // Array creation
 - For Loop
 
 ```java
-for(int i = 0; i < A.length; i++) {        // Rows
-    for(int j = 0; j < A[0].length; j++) { // Columns
+for(int i = 0; i < Arrayname.length; i++) {  // Rows
+    for(int j = 0; j < A[0].length; j++) {   // Columns
         System.out.println(A[i][j]);
     }
     System.out.println("\n");    // New line after each row
@@ -719,8 +731,8 @@ for(int i = 0; i < A.length; i++) {        // Rows
 - For-Each Loop
 
 ```java
-for(int[] x : A) {       // x is reference to each row array
-    for(int y : x) {     // y gets actual elements
+for(int[] x : Arrayname) {  // x is reference to each row array
+    for(int y : x) {        // y gets actual elements
         System.out.println(y);
     }
 }
@@ -742,4 +754,186 @@ A[2] = new int[3];        // Third row has 3 elements
 ## Methods
 
 - Methods are **members of classes** that provide functionality (behavior) for the class. They are the Java equivalent of functions in other programming languages, but with object-oriented principles applied.
-- 
+- Early (Monolithic) programming involved writing programs as a single piece, making large codebases difficult to manage and limiting maintainability.
+- **Benefits** in OOPS:
+  - Functions in classes are called **methods**
+  - Better organization for large-scale software
+  - Enhanced maintainability
+
+### Method Structure
+
+![Method declaration](images/method.jpg)
+
+- Method Header or Signature of a method
+- **Access Specifier (modifier):** Controls where the method can be accessed from. Common access modifiers are:
+  - public: Accessible from any other class.
+  - private: Accessible only within the class it is defined.
+  - protected: Accessible within its own package and by subclasses.
+  - (default): Accessible within the same package.
+
+### Types of Methods
+
+1. **Instance Methods (Non-Static):**
+   1. Requires creating an object instance to be called
+   2. Can access _both_ static and non-static members
+   3. These methods can access and modify instance variables
+   4. Associated with an _instance of a class_
+2. **Static Methods:**
+   1. using the `static` keyword
+   2. Can _only_ directly access other static members
+   3. Can be called without creating an object
+   4. Belong to the _class_ itself rather than instances
+
+```java
+// example of methods
+public class Calculator {
+    // Instance method
+    public int multiply(int a, int b) {
+        return a * b;
+    }
+
+    // Static method
+    public static int subtract(int a, int b) {
+        return a - b;
+    }
+}
+// Usage
+public class Main {
+    public static void main(String[] args) {
+        // Calling static method
+        int difference = Calculator.subtract(10, 4);
+
+        // Calling instance method
+        Calculator calc = new Calculator();
+        int product = calc.multiply(4, 5);
+    }
+}
+```
+
+### Important Considerations for Return Types
+
+1. Memory Management
+   1. Returned objects remain in heap memory
+   2. Garbage collector handles cleanup when no references remain
+   3. Method local variables are destroyed after method execution
+2. String Immutability
+   1. Strings are immutable in Java
+   2. String methods always return new String objects
+   3. Original String objects are never modified
+3. Return Type Rules
+   1. Must match declared return type exactly
+   2. Can return subtypes of declared return type
+   3. Cannot return multiple values directly (use container objects or arrays)
+
+### Common Pitfalls to Avoid
+
+1. Returning References to Private Data
+
+   ```java
+   // BAD - exposes internal array
+   private int[] data;
+   public int[] getData() {
+       return data;
+   }
+
+   // GOOD - returns copy
+   public int[] getData() {
+       return Arrays.copyOf(data, data.length);
+   }
+   ```
+
+2. Null Returns
+   1. Avoid returning **null** when possible
+   2. Use empty collections instead of null for collections
+   3. Consider using `Optional<T>` for potentially absent values
+3. Parameter Modification
+   1. Document any modifications to parameters
+   2. Make defensive copies of mutable parameters if necessary
+
+### Methods and Parameters
+
+#### Method Invocation Terminology
+
+- Calling Method (Caller): The method that invokes another method
+- Called Method: The method being invoked
+- Parameters/Arguments: Values passed between methods
+
+#### Parameter Types
+
+- **Formal Parameters:** Parameters declared in the method definition (inside the called method)
+- **Actual Parameters (Arguments):** Parameters passed in the method call (inside the calling method)
+- **Input:** Parameters passed to the method (inside parenthesis of first line)
+- **Output:** Return value from the method
+
+#### Parameter Passing
+
+- The contents of actual parameters are copied into formal parameters i.e formal parameters reference to the object that is created for actual parameters.
+- For objects (reference types), the reference (memory address) is copied, so both variables **point to the same object**. Changes to the object through either variable affect both.
+- For primitive types (e.g., integers, floats, booleans), the **actual value is copied**, so each variable holds its own copy. Changes to one variable do not affect the other.
+
+### Method Overloading
+
+- It is a feature in Java that allows you to define multiple methods with the _same name_ but with _different parameter lists_. This enables you to perform similar operations with different types or numbers of parameters. See [method overloading example](Methods/overloading.java)
+
+#### Rules for Overloading
+
+1. Methods must have the same name
+2. Methods must have different parameter lists through either:
+   1. Different data types of parameters
+   2. Different number of parameters
+
+### Method Overriding
+
+![Overrriding v/s Overloading](images/overriding-overloading.png)
+
+- Overriding means having two methods with the **same name and parameters**: one in the parent class and one in the child class. It allows the child class to provide a specific implementation for a method already defined in the parent class
+- At runtime, the actual object type determines which overridden method is used, while the reference type determines the overloaded method at compile time
+- **Polymorphism** applies to overriding, not to overloading
+- Overriding is a _run-time concept_ while overloading is a _compile-time concept_
+
+## Variable Arguments (Varargs)
+
+- Eliminates the need for method overloading when you want to handle different numbers of parameters of the same type
+- Varargs parameter is treated as an **array internally**
+- `...` converts multiple arguments into an array
+
+```java
+public static void printNumberOfArguments(int... numbers) {
+    System.out.println(numbers.length);
+}
+
+// Usage examples: (prints length i.e no. of arguments passed)
+// can pass either multiple arguments or an array directly
+printNumberOfArguments();
+printNumberOfArguments(1);
+printNumberOfArguments(1, 2);
+printNumberOfArguments(new int[] { 1, 2, 3, 4 }); 
+```
+
+### Rules
+
+- Must be the last parameter in the method
+- Only one varargs parameter allowed per method
+- Can combine with regular parameters:
+
+    ```java
+    public void show(int required, int... optional) {
+        // 'required' is mandatory
+        // 'optional' can have 0 or more values
+    }
+    ```
+
+### Advantages of Varargs
+
+1. Flexibility
+   - Handle varying numbers of parameters
+   - No need for multiple overloaded methods
+  
+2. Clean Code
+   - Reduces code duplication
+   - More maintainable than multiple overloaded methods
+
+3. Backward Compatibility
+   - Works with existing array-based code
+   - Seamless integration with legacy systems
+

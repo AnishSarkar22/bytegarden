@@ -1,40 +1,4 @@
-## Methods and Parameters
-
-### Method Components
-
-1. Modifiers
-2. Return type or void
-3. Method name
-4. Parameter list
-5. Method body
-
-### Varargs (Variable-Length Arguments)
-
-```java
-public static void printNumberOfArguments(int... numbers) {
-    System.out.println(numbers.length);
-}
-
-// Usage examples:
-printNumberOfArguments(1);
-printNumberOfArguments(1, 2);
-printNumberOfArguments(new int[] { 1, 2 });
-```
-
-### Method Overloading
-
-- Multiple methods can share the same name with different parameters
-- Return type alone cannot distinguish overloaded methods
-
-  ```java
-  public static int abs(int a) {
-      return (a < 0) ? -a : a;
-  }
-
-  public static float abs(float a) {
-      return (a <= 0.0F) ? 0.0F - a : a;
-  }
-  ```
+# Java Notes temp
 
 ## Classes and Objects
 
