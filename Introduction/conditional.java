@@ -1,4 +1,5 @@
 // This Java program calculates the average of marks from three subjects and assigns a grade based on the average using conditional statements
+package introduction;
 
 import java.util.Scanner;
 

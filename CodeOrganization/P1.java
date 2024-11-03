@@ -2,7 +2,7 @@
 /* Create a program that analyzes temperature readings stored in an array. The program should accept an integer 'n' for the number of readings, then read 'n' float values as temperatures. Calculate and print the average temperature, the highest temperature, and the count of readings above 30.0°C. Format float outputs to one decimal place.
  */
 
-package CodeOrganization;
+package codeOrganization;
 import java.util.Scanner;
 
 public class P1 {

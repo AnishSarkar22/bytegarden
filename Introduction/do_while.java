@@ -1,4 +1,5 @@
 // Example of "do-while"
+package introduction;
 
 import java.util.Scanner;
 

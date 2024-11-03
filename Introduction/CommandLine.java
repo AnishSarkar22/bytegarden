@@ -1,4 +1,6 @@
 // using command line arguments in a java program
+package introduction;
+
 public class CommandLine {
     public static void main(String[] args) {
         System.out.println("Command Line Arguments");

@@ -1,4 +1,4 @@
-package Methods;
+package methods;
 
 public class overloading {
     // this method is being compared with the other two methods

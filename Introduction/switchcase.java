@@ -1,4 +1,6 @@
 // This Java program performs basic arithmetic operations (addition, subtraction, multiplication, division) based on user input using a switch-case statement
+package introduction;
+
 import java.util.*;
 
 public class switchcase {

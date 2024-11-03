@@ -6,7 +6,9 @@ The program gets number n as the first line of input. This means there will be n
 Create a program to count the the occurrence of each grade and output four numbers in a single line: the number of D, C, B, and A grades (in that order), separated by blank space characters.
  */
 
-import java.util.Scanner;
+ package introduction.examples;
+
+ import java.util.Scanner;
 
 public class P2 {
     public static void main(String[] args) {

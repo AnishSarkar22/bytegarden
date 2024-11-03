@@ -1,5 +1,6 @@
 // armstrong number
-package Loops;
+package loops;
+
 import java.util.Scanner;
 
 public class armstrong {

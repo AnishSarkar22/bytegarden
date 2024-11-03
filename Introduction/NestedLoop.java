@@ -1,4 +1,5 @@
 // Example to stop the outer loop using "!stopped".
+package introduction;
 
 public class NestedLoop {
     boolean stopped = false;

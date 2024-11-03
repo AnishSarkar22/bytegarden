@@ -4,6 +4,8 @@
 For example, if n = 7, then the program should output 1 2 2 3 3 3 4.
  */
 
+package introduction.examples;
+
 import java.util.Scanner;
 
 public class P3 {

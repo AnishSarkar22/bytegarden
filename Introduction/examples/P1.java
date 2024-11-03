@@ -8,6 +8,7 @@ The first line of the input contains the height of the bus and the number of bri
 You should output "Will not crash" if everything will be alright; otherwise, output "Will crash on bridge i" (where i is the number of the bridge) into which the bus will crash. If the height of a bridge equals the height of the bus, the bus will crash.
  */
 
+package introduction.examples;
 
 import java.util.Scanner;
 

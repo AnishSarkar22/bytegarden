@@ -11,6 +11,8 @@ owner: (login: "demo-user", firstName: "Alexander", lastName: "Schmidt").
 Note that the owner is an instance of the User class.
 */
 
+package introduction.examples;
+
 import java.util.*;
 
 

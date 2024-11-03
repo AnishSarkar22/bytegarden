@@ -1,4 +1,5 @@
 //check 2 strings is they are equal or not
+package introduction;
 
 public class Compare {
     public static void main (String args[]){

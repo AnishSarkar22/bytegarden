@@ -1,3 +1,5 @@
+package introduction;
+
 public class regex {
     //Cheking if a string is Binary number
     public static void main(String[] args) 
