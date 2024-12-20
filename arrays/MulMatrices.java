@@ -1,7 +1,7 @@
 // multiply 2 matrices
-package Arrays;
+package arrays;
 
-public class matrix1 {
+public class MulMatrices {
     public static void main(String[] args) {
         int A[][] = { { 3, 5, 9 }, { 7, 6, 2 }, { 4, 3, 5 } };
         int B[][] = { { 1, 0, 0 }, { 0, 1, 0 }, { 0, 0, 1 } };

@@ -1,8 +1,9 @@
+// Write a program that reads three integers and checks if they are in non-decreasing order (i.e. in ascending order) or not. The program should print true if they are sorted in non-decreasing order, otherwise, it should print false.
 package introduction;
 
 import java.util.Scanner;
 
-class sorting {
+class Sorting {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         

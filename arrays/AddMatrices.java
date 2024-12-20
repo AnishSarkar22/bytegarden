@@ -1,7 +1,7 @@
 // adding 2 matrices
-package Arrays;
+package arrays;
 
-public class matrix2 {
+public class AddMatrices {
     public static void main(String[] args) {
         int A[][] = { { 3, 5, 9 }, { 7, 6, 2 }, { 4, 3, 5 } };
         int B[][] = { { 1, 5, 2 }, { 6, 8, 4 }, { 3, 9, 7 } };

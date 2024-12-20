@@ -1,6 +1,7 @@
+// Checking if a string is binary number or not
 package introduction;
 
-public class regex {
+public class Regex {
     //Cheking if a string is Binary number
     public static void main(String[] args) 
     {

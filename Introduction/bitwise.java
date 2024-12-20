@@ -1,6 +1,6 @@
 package introduction;
 
-public class bitwise {
+public class Bitwise {
     public static void main(String[] args) {
         int x=-0b1010;
         int y;

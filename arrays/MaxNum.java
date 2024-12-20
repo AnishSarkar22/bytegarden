@@ -1,7 +1,7 @@
 // find second maximum number in an array
-package Arrays;
+package arrays;
 
-public class array1 {
+public class MaxNum {
 
     public static void main(String[] args) {
         int A[] = { 3, 9, 7, 8, 12, 6, 15, 5, 4, 10 };

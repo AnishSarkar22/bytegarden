@@ -1,6 +1,7 @@
+// program to demonstrate method overriding
 package methods;
 
-public class overriding {
+public class Overriding {
     public static void main(String[] args) {
         Animal myDog = new Dog();
         myDog.sound();

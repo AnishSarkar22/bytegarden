@@ -379,6 +379,7 @@ Scanner scanner = new Scanner(System.in).useLocale(Locale.US);
 
 ### Creating Strings
 
+> NOTE: Strings are immutable in Java
 > [example of creating strings of different types](Introduction/string.java)
 
 1. Using String Literal (Simplest Method)
@@ -452,6 +453,7 @@ equals(String str)           → boolean  // Case-sensitive comparison
 equalsIgnoreCase(String str) → boolean  // "Hello".equalsIgnoreCase("hello") → true
 startsWith(String prefix)    → boolean  // "Hello".startsWith("He") → true
 endsWith(String suffix)      → boolean  // "Hello".endsWith("lo") → true
+contains(CharSequence s)     → boolean  // "Hello".contains("el") → true
 compareTo(String s)          → int      // "abc".compareTo("abc") → 0, "abc".compareTo("abd") → -1, "abc".compareTo("abb") → 1
 ```
 
@@ -886,12 +888,47 @@ public class Main {
 
 ### Method Overriding
 
-![Overrriding v/s Overloading](images/overriding-overloading.png)
+> NOTE: Always use @Override annotation. Clearly indicates intention to override.
 
 - Overriding means having two methods with the **same name and parameters**: one in the parent class and one in the child class. It allows the child class to provide a specific implementation for a method already defined in the parent class
 - At runtime, the actual object type determines which overridden method is used, while the reference type determines the overloaded method at compile time
 - **Polymorphism** applies to overriding, not to overloading
-- Overriding is a _run-time concept_ while overloading is a _compile-time concept_
+- Overriding is a _run-time concept (Dynamic Binding)_ while overloading is a _compile-time concept (Static Binding)_
+- Overriding in Inheritance ([example](methods/OverridingInherit.java))
+  - The overridden method in subclass has the same signature as the superclass method
+- When a subclass inherits from a superclass:
+  - It initially gets all methods from the superclass
+  - If it overrides a method, the superclass version is "shadowed" or hidden
+  - Only one version of the method can be active - the subclass version takes precedence
+
+![Overriding v/s Overloading](images/overriding-overloading.png)
+
+| Feature           | Method Overloading        | Method Overriding           |
+| ----------------- | ------------------------- | --------------------------- |
+| Timing            | Compile-time              | Runtime                     |
+| Parameters        | Must be different         | Must be same                |
+| Return Type       | Can be different          | Must be same (or covariant) |
+| Scope             | Same class or inheritance | Only through inheritance    |
+| Binding           | Static binding            | Dynamic binding             |
+| Method Resolution | Based on parameter list   | Based on object type        |
+
+### Dynamic Method Dispatch
+
+- **Definition:** When a superclass reference holds a subclass object and an overridden method is called
+- **Key Rule:** Method call is determined by the actual _object type_, not the reference type
+- This enables runtime polymorphism
+- The overridden method in superclass becomes hidden for subclass objects
+- A superclass reference can have an object of subclass
+
+```java
+Superclass_name s = new Subclass_name();
+```
+
+- A subclass reference cannot have an object of superclass
+
+```java
+Subclass_name su = new Superclass_name();
+```
 
 ## Variable Arguments (Varargs)
 
@@ -909,7 +946,7 @@ public static void printNumberOfArguments(int... numbers) {
 printNumberOfArguments();
 printNumberOfArguments(1);
 printNumberOfArguments(1, 2);
-printNumberOfArguments(new int[] { 1, 2, 3, 4 }); 
+printNumberOfArguments(new int[] { 1, 2, 3, 4 });
 ```
 
 ### Rules
@@ -918,20 +955,22 @@ printNumberOfArguments(new int[] { 1, 2, 3, 4 });
 - Only one varargs parameter allowed per method
 - Can combine with regular parameters:
 
-    ```java
-    public void show(int required, int... optional) {
-        // 'required' is mandatory
-        // 'optional' can have 0 or more values
-    }
-    ```
+  ```java
+  public void show(int required, int... optional) {
+      // 'required' is mandatory
+      // 'optional' can have 0 or more values
+  }
+  ```
 
 ### Advantages of Varargs
 
 1. Flexibility
+
    - Handle varying numbers of parameters
    - No need for multiple overloaded methods
-  
+
 2. Clean Code
+
    - Reduces code duplication
    - More maintainable than multiple overloaded methods
 
@@ -964,4 +1003,191 @@ printNumberOfArguments(new int[] { 1, 2, 3, 4 });
    - Loops are generally more efficient
 
 ## Object-Oriented Programming
+
+### Core Principles
+
+1. Abstraction: Hiding internal details and showing only required features
+2. Encapsulation: Bundling all related components into a single unit
+3. Inheritance (Specialization): Building upon existing features to create something new
+4. Polymorphism (Generalization): Ability to treat different specific types as one general type
+
+|                   Specialization                    |                Generalization                 |
+| :-------------------------------------------------: | :-------------------------------------------: |
+|      Taking existing features and adding more       |  Grouping similar things under one category   |
+|    Creating specific versions of general things     | Makes handling multiple similar items easier  |
+| Example: Basic car → Luxury car with extra features | Example: All vehicles stopping at a red light |
+
+### Classes vs Objects
+
+#### Objects
+
+An object is a fundamental concept in Object-Oriented Programming (OOP) that represents anything in the real world. Objects are defined by two main characteristics:
+
+1. Properties (What it has)
+   1. Represent attributes or characteristics
+   2. Implemented as variables/data members
+   3. Examples: Television- width, height, color, brand name, current channel, volume level
+2. Behaviour (What it can do)
+   1. Represent actions or operations
+   2. Implemented as methods/functions
+   3. Examples: Television- switch on/off, change channel, adjust volume
+
+#### Class
+
+A class is the blueprint or design from which objects are created. Key points about classes:
+
+1. Class vs Object Relationship
+
+   - Class = Design/Definition (logical)
+   - Object = Real instance (physical)
+   - Example analogies: Television- Circuit design → Actual TV
+
+2. One-to-Many Relationship
+   - One class can create multiple objects
+   - All objects share the same design/structure
+   - Each object can have different property values
+
+```java
+//class structure
+class Television {
+    // Properties (data members)
+    int channel;    // current channel number
+    int volume;     // current volume level
+
+    // Behaviors (methods)
+    public void changeChannel(int newChannel) {
+        // implementation
+    }
+
+    public void changeVolume(int newVolume) {
+        // implementation
+    }
+}
+
+//object creation & usage
+Television t = new Television();    // Create object
+t.changeChannel(10);               // Call method
+```
+
+#### Memory Areas
+
+1. Method Area
+
+   - Contains class definitions
+   - Stores methods and class information
+
+2. Stack
+
+   - Contains method variables
+   - Stores references to objects
+   - Example: 't' reference variable
+
+3. Heap
+   - Contains actual objects
+   - Created when using 'new' keyword
+   - Multiple objects can exist simultaneously
+   - Each object has its own copy of properties
+
+### Data Hiding
+
+It separates an object's internal implementation from its external interface. This concept is inspired by real-world engineering products.
+
+#### Benefits of Data Hiding
+
+- Simplicity: Makes products easier to use
+
+  - Users don't need technical knowledge
+  - Focus on operations rather than implementation
+
+- Protection: Prevents direct manipulation of internal components
+
+  - Reduces risk of damage
+  - Ensures proper usage
+
+- Abstraction: Separates what something does from how it does it
+  - Users only need to know available operations
+  - Implementation details are hidden
+
+#### Getters
+
+- Start with `get` (or `is` for boolean)
+- Provide read-only access to fields
+- e.g., `getLength()`
+
+#### Setters
+
+- Start with `set`
+- Provide write access to fields
+- e.g., `setLength()`
+
+#### Benefits of Getters & Setters
+
+1. Control field access (read-only/write-only)
+2. Validate values
+3. Encapsulate implementation details
+
+### Constructors
+
+- Special methods for object initialization
+- Characteristics:
+
+  - Same name as class
+  - No return type
+  - Can be overloaded
+  - Use `this` keyword to reference current object
+
+- A constructor is a special method that:
+  - Is automatically called whenever an object is created
+  - Initializes object properties during object creation
+  - Has the same name as the class
+  - Does not have a return type (not even void)
+  - Is usually declared as public (can be private in special cases)
+- Default Constructor
+  - Every Java class has a default constructor provided by the compiler
+  - It's automatically available if no constructor is explicitly defined
+  - When you define your own constructor(s), the default constructor is removed
+- Types of Constructors
+  - Non-Parameterized Constructor
+  - Parameterized Constructor
+- Constructor Overloading
+  - Multiple constructors can be defined in a class
+  - Must have different parameter lists (since names are always the same)
+  - Allows for flexible object creation
+  - Similar to **method overloading**
+
+### Generalization VS specialization
+
+Common thing in Generalisation and Specialisation is they are in the form of Hierarchy
+
+#### Generalization
+
+- In Generalization group of classes are referred with Super class with single name
+- Generalisation means **Bottom Up**
+- In Generalization, a Super Class is made by grouping multiple Sub Classes
+- Achieved using **Interfaces**
+- For achieving Generalisation, **Abstract Classes** are used
+
+#### Specialization
+
+- In Specialisation a new Sub Class is Generated by borrowing the features of existing concrete class and adding new features to it
+- Specialisation means **Top Down**
+- In specialisation a new Class is derived from an existing Super Class
+- Specialisation is achieved using **Inheritance**
+
+### Inheritance
+
+- Inheritance is the process of acquiring features of an existing Class into a New Class.
+- A Class will have Properties and Method
+- For Example, A cylinder can acquire all the properties of circle Plus it can have extra feature. Where we can write a class cylinder inheriting from class circle
+
+### this vs super
+
+- super is used to call the parent class with its properties
+
+### Polymorphism
+
+- "Poly" means many, "morphism" means forms. One name, different actions
+- Achieved through two mechanisms:
+  - Method Overloading (Compile-time Polymorphism)
+  - Method Overriding (Runtime Polymorphism)
 

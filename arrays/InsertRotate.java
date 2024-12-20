@@ -1,6 +1,7 @@
-package Arrays;
+// program to insert an element in an array and left rotate an array
+package arrays;
 
-public class array2 
+public class InsertRotate
 {
     public static void main(String[] args) 
     {

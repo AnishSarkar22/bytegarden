@@ -1,5 +1,5 @@
-package Arrays;
-public class ragged_array {
+package arrays;
+public class RaggedArray {
     public static void main(String[] args) {
         int[][] A = new int[3][];
         A[0] = new int[5];

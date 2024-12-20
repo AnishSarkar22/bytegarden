@@ -1,8 +1,9 @@
+// Find Radix of a given number
 package introduction;
 
 import java.util.*;
 
-public class conditional2 {
+public class Conditional2 {
     
     public static void main(String[] args) {
         Scanner scan=new Scanner(System.in);

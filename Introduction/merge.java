@@ -1,5 +1,6 @@
+// program to merge two numbers without using a third variable
 package introduction;
-public class merge {
+public class Merge {
 
     /*
     public static void main(String[] args) 

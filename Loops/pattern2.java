@@ -1,6 +1,6 @@
 package loops;
 
-public class pattern2 {
+public class Pattern2 {
 
     public static void main(String[] args) {
         printPattern1();

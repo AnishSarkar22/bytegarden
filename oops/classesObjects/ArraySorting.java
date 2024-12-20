@@ -1,5 +1,5 @@
-package classes_Objects;
 // sort an array without using any import statement
+package oops.classesObjects;
 
 class ArraySorting {
     /**

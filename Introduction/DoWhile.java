@@ -3,7 +3,7 @@ package introduction;
 
 import java.util.Scanner;
 
-public class do_while {
+public class DoWhile {
     public static void main(String[] args) {
         Scanner scanner = new Scanner(System.in);
         int sum = 0;

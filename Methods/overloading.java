@@ -1,6 +1,7 @@
+// program to demonstrate method overloading
 package methods;
 
-public class overloading {
+public class Overloading {
     // this method is being compared with the other two methods
     public int max(int x, int y) {
         return (x > y) ? x : y;

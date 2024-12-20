@@ -1,6 +1,7 @@
+// Using String Literals, Character Array, and new keyword to create a string
 package introduction;
 
-public class string1 {
+public class String1 {
     public static void main(String[] args) {
         
         // Using String Literal
