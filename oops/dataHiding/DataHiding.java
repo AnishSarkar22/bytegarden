@@ -1,5 +1,6 @@
 // Demonstrate data hiding/encapsulation in Java by creating a Rectangle class with private fields (length, breadth) and public methods (getters/setters) to access these fields. Also, add methods to calculate area, perimeter, and to check if it is a square.
-package oops;
+package oops.dataHiding;
+
 class Rectangle
 {
     private double length;

@@ -178,15 +178,18 @@ String line = sc.nextLine();    // String (full line)
   boolean isValid;
   ```
 
-### Final Variables
+### Final Keyword
 
 - Use the `final` keyword to declare constants
-- Must be assigned exactly once before use
-- Example:
+- Must be assigned exactly once before use either via an initializer or an assignment statement
+- Cannot be extended. This is done for security and efficiency
+- For eg, see [this code](introduction/StaticFinal.java)
 
-  ```java
-  final double PI = 3.1415;
-  ```
+### Static Keyword
+
+- Use the `static` keyword to declare static variables
+- The variable or method can be accessed without creating an instance of the class
+- For example, static variables can be accessed by using `useColor(Color.BLACK)` instead of using `Color myColorBlack = new Color()`. See [this code](introduction/StaticFinal.java) to understand better
 
 ## Scanner Class
 
@@ -864,8 +867,18 @@ public class Main {
 
 #### Parameter Types
 
-- **Formal Parameters:** Parameters declared in the method definition (inside the called method)
-- **Actual Parameters (Arguments):** Parameters passed in the method call (inside the calling method)
+- **Formal Parameters:** Parameters declared in the method or a function definition (inside the called method). Syntax:
+
+  ```java
+  function_name(datatype variable_name)
+  ```
+
+- **Actual Parameters (Arguments):** Parameters passed in the method or function call (inside the calling method). Syntax:
+
+  ```java
+  func_name(variable name(s));
+  ```
+
 - **Input:** Parameters passed to the method (inside parenthesis of first line)
 - **Output:** Return value from the method
 
@@ -874,6 +887,9 @@ public class Main {
 - The contents of actual parameters are copied into formal parameters i.e formal parameters reference to the object that is created for actual parameters.
 - For objects (reference types), the reference (memory address) is copied, so both variables **point to the same object**. Changes to the object through either variable affect both.
 - For primitive types (e.g., integers, floats, booleans), the **actual value is copied**, so each variable holds its own copy. Changes to one variable do not affect the other.
+- Java supports 2 types of paramenter passing techniques:
+  1. Call-by-value
+  2. Call-by-reference
 
 ### Method Overloading
 
@@ -1011,11 +1027,14 @@ printNumberOfArguments(new int[] { 1, 2, 3, 4 });
 3. Inheritance (Specialization): Building upon existing features to create something new
 4. Polymorphism (Generalization): Ability to treat different specific types as one general type
 
-|                   Specialization                    |                Generalization                 |
-| :-------------------------------------------------: | :-------------------------------------------: |
-|      Taking existing features and adding more       |  Grouping similar things under one category   |
-|    Creating specific versions of general things     | Makes handling multiple similar items easier  |
-| Example: Basic car → Luxury car with extra features | Example: All vehicles stopping at a red light |
+| **Aspect**      | **Generalization**                   | **Specialization**                         |
+| --------------- | ------------------------------------ | ------------------------------------------ |
+| **Approach**    | Bottom-Up                            | Top-Down                                   |
+| **Purpose**     | Create a shared Superclass           | Create a more specific Subclass            |
+| **Focus**       | Combining common features            | Adding new features                        |
+| **Achieved by** | Abstract Classes, Interfaces         | Inheritance                                |
+| **Result**      | General Superclass                   | Specialized Subclass                       |
+| **Example**     | All vehicles stopping at a red light | Basic car → Luxury car with extra features |
 
 ### Classes vs Objects
 
@@ -1088,6 +1107,21 @@ t.changeChannel(10);               // Call method
    - Multiple objects can exist simultaneously
    - Each object has its own copy of properties
 
+### Message Passing
+
+- Communication mechanism between objects in OOP
+- We mostly use **Queue** to implement communication between threads
+- Objects communicate by sending messages (method calls)
+- Fundamental to object collaboration
+- Types of Message Passing
+  1. Synchronous (Blocking)
+     - Sender waits for response
+     - Like method calls that return values
+  2. Asynchronous (Nono-blocking)
+     - Sender waits for response
+     - Like method calls that return values
+- ![Example of message passing](images/message-passing.png)
+
 ### Data Hiding
 
 It separates an object's internal implementation from its external interface. This concept is inspired by real-world engineering products.
@@ -1155,31 +1189,6 @@ It separates an object's internal implementation from its external interface. Th
   - Allows for flexible object creation
   - Similar to **method overloading**
 
-### Generalization VS specialization
-
-Common thing in Generalisation and Specialisation is they are in the form of Hierarchy
-
-#### Generalization
-
-- In Generalization group of classes are referred with Super class with single name
-- Generalisation means **Bottom Up**
-- In Generalization, a Super Class is made by grouping multiple Sub Classes
-- Achieved using **Interfaces**
-- For achieving Generalisation, **Abstract Classes** are used
-
-#### Specialization
-
-- In Specialisation a new Sub Class is Generated by borrowing the features of existing concrete class and adding new features to it
-- Specialisation means **Top Down**
-- In specialisation a new Class is derived from an existing Super Class
-- Specialisation is achieved using **Inheritance**
-
-### Inheritance
-
-- Inheritance is the process of acquiring features of an existing Class into a New Class.
-- A Class will have Properties and Method
-- For Example, A cylinder can acquire all the properties of circle Plus it can have extra feature. Where we can write a class cylinder inheriting from class circle
-
 ### this vs super
 
 - super is used to call the parent class with its properties
@@ -1191,3 +1200,288 @@ Common thing in Generalisation and Specialisation is they are in the form of Hie
   - Method Overloading (Compile-time Polymorphism)
   - Method Overriding (Runtime Polymorphism)
 
+### Abstraction
+
+**Abstraction:** "To represent the essential feature without representing the background details"
+
+#### Abstract Class
+
+- Declared using the `abstract` keyword before the class declaration
+- Purpose of abstract class is only to achieve polymorphism and inheritance by other classes
+- Cannot instantiate objects directly
+- Can have abstract and non-abstract methods
+- Can declare references of abstract class type
+
+#### Abstract Methods
+
+- Methods without a body (implementation)
+- Declared with abstract keyword
+- End with semicolon instead of curly braces
+
+```java
+abstract void methodTwo();
+```
+
+- Can declare references of abstract class type:
+
+```java
+Test t;  // Allowed
+```
+
+- Cannot create objects of abstract class:
+
+```java
+Test t = new Test();  // Not allowed
+```
+
+- **Abstract Class Cannot Be Final:** Final prevents inheritance. Abstract classes are meant to be inherited. Therefore, abstract and final cannot be used together
+- **Abstract Class Cannot Be Static:** Static classes are typically nested classes. Abstract classes cannot be declared static
+- **Abstraction Function:** A function from an object's concrete representation to the abstract value it represents. ![Abstraction Function](images/abstraction-fn.png)
+
+#### 3 Types of ADT
+
+- **List ADT:** The data is generally stored in key sequence in a list which has a head structure consisting of _count_, _pointers_ and _address_ of compare function needed to compare the data in the list. The data node contains the pointer to a data structure and a self-referential pointer which points to the next node in the list.  
+  ![List ADT](images/list-adt.png).  
+  The list of ADT Functions is given below:  
+  ![Functions of ADT](images/list-function-adt.png)
+
+- **Stack ADT:** In Stack ADT Implementation instead of data being stored in each node, the pointer to data is stored. The program allocates memory for the _data_ and _address_ is passed to the stack ADT. The head node and the data nodes are encapsulated in the ADT. The calling function can only see the pointer to the stack. Operations: push(), pop(), peek(), size(), isEmpty(), isFull()  
+  ![Stack ADT](images/stack-adt.png)
+
+- **Queue ADT:** Each node contains a void pointer to the _data_ and the _link pointer_ to the next element in the queue. The program’s responsibility is to allocate memory for storing the data. Operations: enqueue(), dequeue(), peek(), size(), isEmpty(), isFull()  
+  ![Queue ADT](images/queue-adt.png)
+
+#### Concrete Class
+
+- Regular classes without the `abstract` keyword
+- Can instantiate objects
+- Can have references
+- Must implement all inherited abstract methods
+
+### Relationships between Classes
+
+- There are 2 types of relationship between classes
+  1. Inheritance
+     - Generalization (parent-child relationship, "is-a" relationship)
+     - Specialization (child class inherits and adds specific features)
+  2. Association
+     - Basic Association (objects are independent but related)
+     - Aggregation (whole-part relationship, parts can exist independently)
+     - Composition (stronger whole-part relationship, parts cannot exist independently)
+     - Qualified Association (association with a qualifier attribute)
+
+#### Inheritance
+
+- Inheritance is the process of acquiring features of an existing Class into a New Class
+- "**is-a**" relationship
+- A Class will have Properties and Method
+- For Example, A cylinder can acquire all the properties of circle Plus it can have extra feature. Where we can write a class cylinder inheriting from class circle
+
+#### Generalization
+
+- Generalization is a form of _inheritance_ that starts with specific classes (subclasses) and groups common features into a more general class (superclass)
+- In Generalization group of classes are referred with Super class with single name
+- Generalization means **Bottom Up**
+- In Generalization, a Super Class is made by grouping multiple Sub Classes
+- Can use **Interfaces** or **Abstract Classes**. The primary focus of generalization is usually creating a superclass. Interfaces focus more on defining common methods that need to be implemented, while generalization focuses on combining shared attributes and behaviors in a superclass
+- For example, if you have several classes like Dog, Cat, and Horse, they could all inherit from a more general class like Animal
+
+#### Specialization
+
+- Specialization (also a form of _inheritance_) is the reverse, where you start with a general superclass and create more specific subclasses by adding unique features or behaviors
+- In Specialization a new Sub Class is Generated by borrowing the features of existing concrete class and adding new features to it
+- Specialization means **Top Down**
+- In specialization a new Class is derived from an existing Super Class
+- For example, a Dog class could be a specialized version of a more general Animal class
+
+#### Association
+
+- Describes relationship between independent classes
+- "**uses-a**" relationship
+- Classes can exist _independently_ of each other
+- Represents how objects interact or communicate with each other
+- **Qualified Association:** Uses a key to efficiently locate associated objects. The qualifier acts as a lookup key, typically implemented using a Map or Dictionary. For example, a Bank looking up accounts by account number
+- [Example of Association](oops/relationships/BankAssociation.java). Also see this image for better understanding. ![bank employee association](images/bank-employee-association.png)
+- Cardinality of Association:
+
+  1. **Unidirectional:** _(One-way relationship)_. One class is aware but other is not. For eg, the Student class can be associated with the LibraryCard class, for the association where the student has a library card; a LibraryCard does not need to ‘know about’ a Student
+
+     ```java
+       class LibraryCard {
+         private int cardNumber;
+         private Date expiryDate;
+
+       // LibraryCard doesn't know about Student
+       }
+
+       class Student {
+         private String name;
+         private LibraryCard card; // Student knows about LibraryCard
+
+         public void issueCard(LibraryCard card) {
+           this.card = card;
+         }
+       }
+     ```
+
+  2. **Bidirectional:** _(Two-way relationship)_. Classes are aware of each other and interact with one another. For eg, a Teacher class and a Classroom class may be associated bidirectionally; there would be a teacher assigned to a classroom, and a classroom would know to which teacher it is assigned
+
+     ```java
+     class Doctor {
+         private String name;
+         private List<Patient> patients;  // Doctor knows their patients
+
+         public void addPatient(Patient patient) {
+             if (patients == null) {
+                 patients = new ArrayList<>();
+             }
+             patients.add(patient);
+         }
+     }
+
+     class Patient {
+         private String name;
+         private Doctor doctor;  // Patient knows their doctor
+
+         public void assignDoctor(Doctor doctor) {
+             this.doctor = doctor;
+             doctor.addPatient(this);
+         }
+     }
+     ```
+
+#### Aggregation
+
+Key Points:
+
+- Represents "**has-a**" relationship
+- Special form of Association
+- Container and contained objects can exist _independently_
+- Weaker form of relationship compared to Composition
+- Unidirectional in nature
+- [Example of aggregation](oops/relationships/InstituteManagement.java)
+  ![Aggregation is denoted by this](images/aggregation.png)
+
+Characteristics:
+
+1. Container object doesn't control lifetime of contained objects
+2. Objects can exist independently
+3. Contained objects can be shared among multiple containers
+4. Represents a part-whole relationship
+
+#### Composition
+
+Key Points:
+
+- Represents "**part-of**" relationship
+- Strongest form of association
+- Child (part) cannot exist without Parent (whole)
+- Parts are _dependent_ on the whole
+- Lifetime of parts controlled by whole
+- [Example of composition](oops/relationships/CompanyStructure.java)
+  ![Composition is denoted by this](images/composition.png)
+
+Characteristics:
+
+1. When parent is deleted, all child parts are deleted
+2. Child cannot belong to multiple parents
+3. Strong lifecycle dependency
+4. Denotes exclusive ownership
+
+![Difference in Association, Aggregation & Composition](images/difference-in-relations.png)
+
+### Java Interface
+
+- Unlike regular inheritance, interfaces don't provide implementation details to their implementing classes.
+- Pure abstraction - contains only abstract methods
+- Used solely for achieving polymorphism
+- Can be thought of as an abstract class with all abstract methods
+- Declared using the `interface` keyword instead of `class`
+- Classes use `implements` keyword (not `extends`) to implement interfaces
+- Methods are implicitly: public, abstract i.e when implementing methods of interface you need to make them `public`
+- A class can implement **multiple interfaces** (unlike class inheritance which can extend from only one class)
+- Can create a property in interface but cannot assign a value to final variable of the property which is created in a interface
+- See [this](oops/interfaces/InterfacePractice.java) for example of interface
+- Abstract Class v/s Interface
+
+| Comparison Point            | Abstract Class                                      | Interface  |
+|------------------------- |----------------------------------------------------|------------------------------------------------------------|
+| **Definition**              | Cannot be instantiated; contains both abstract (without implementation) and concrete methods (with implementation) | Specifies a set of methods a class must implement; methods are abstract by default |
+| **Implementation Method**   | Can have both implemented and abstract methods      | Methods are abstract by default; Java 8 can have default and static methods |
+| **Inheritance**             | A class can inherit from only one abstract class    | A class can implement multiple interfaces |
+| **Access Modifiers**        | Methods and properties can have any access modifier (public, protected, private) | Methods and properties are implicitly public |
+| **Variables**               | Can have member variables (final, non-final, static, non-static) | Variables are implicitly public, static, and final (constants) |
+|**Keyword Used**             | The `abstract` keyword is used to declare abstract class | The `interface` keyword is used to declare interface |
+
+## Exception Handling
+
+- Exception is an unwanted or unexpected event, which occurs during the execution of a program, i.e. at run time, that disrupts the normal flow of the program’s instructions. Exceptions can be caught and handled by the program
+- When an exception occurs within a method, it creates an object - **exception object**. It contains information about the exception, such as the name and description of the exception and the state of the program when the exception occurred
+- Error v/s Exception
+  - **Error:** An Error indicates a serious problem that a reasonable application should not try to catch
+  - **Exception:** Exception indicates conditions that a reasonable application might try to catch
+- Types of exceptions  
+![Types of exceptions](images/exception-types.png)  
+
+1. Checked Exceptions:
+   1. **IOException:** An exception is thrown when an input/output operation fails, such as when reading from or writing to a file
+   2. **SQLException:** It is thrown when an error occurs while accessing a database
+   3. **ParseException:** Indicates a problem while parsing a string into another data type, such as parsing a date
+   4. **ClassNotFoundException:** It is thrown when an application tries to load a class through its string name using methods like Class.forName(), but the class with the specified name cannot be found in the classpath
+2. Unchecked Exceptions (Runtime Exceptions):
+   1. **NullPointerException:** It is thrown when trying to access or call a method on an object reference that is null
+   2. **ArrayIndexOutOfBoundsException:** It occurs when we try to access an array element with an invalid index
+   3. **ArithmeticException:** It is thrown when an arithmetic operation fails, such as division by zero
+   4. **IllegalArgumentException:** It indicates that a method has been passed an illegal or inappropriate argument
+3. Errors:
+   1. **OutOfMemoryError:** It occurs when the Java Virtual Machine (JVM) cannot allocate enough memory for the application
+   2. **StackOverflowError:** It is thrown when the stack memory is exhausted due to excessive recursion
+   3. **NoClassDefFoundError:** It indicates that the JVM cannot find the definition of a class that was available at compile-time
+
+| Feature                | Checked Exceptions                              | Unchecked Exceptions                         |
+|------------------------|------------------------------------------------|---------------------------------------------|
+| **Definition**         | Exceptions that are checked at compile-time   | Exceptions that occur at runtime           |
+| **Examples**           | `IOException`, `SQLException`, etc.           | `NullPointerException`, `ArithmeticException`, etc. |
+| **Handling Requirement** | Must be handled using `try-catch` or declared using `throws` | Not mandatory to handle or declare explicitly |
+| **Compile-Time Check** | Checked by the compiler                       | Not checked by the compiler                |
+| **Inheritance**        | Subclasses of `Exception` (excluding `RuntimeException`) | Subclasses of `RuntimeException`          |
+| **Use Case**           | Used for predictable but unavoidable conditions (e.g., file not found) | Used for programming errors (e.g., divide by zero, null references) |
+| **Impact on Code**     | Forces the programmer to address the exception | Provides flexibility to handle errors only when necessary |
+
+### JVM Exception Handling Mechanism
+
+- **Initial Exception Creation**: When an exception occurs within a method, the JVM creates an Exception Object containing three key pieces of information:
+  - The exception's name and description
+  - The current state of the program
+  - The point where the exception occurred
+
+- **Call Stack Formation**: The JVM maintains a Call Stack, which is an ordered list of all methods that were called leading up to the exception. This stack trace helps in tracking the exception's origin and propagation path
+
+- **Search for Exception Handler**: The runtime system begins a systematic search through the call stack to locate an appropriate exception handler. This search process has specific characteristics:
+  - Starts from the method where the exception occurred
+  - Moves backwards through the call stack
+  - Looks for handlers that match the specific exception type
+
+- **Handler Matching Process**: When searching for an appropriate handler, the JVM checks for compatibility between the thrown exception type and the handler's capability. A match occurs when the handler can process the specific type of exception object that was thrown
+
+- **Default Exception Handling**: If no appropriate handler is found after searching the entire call stack, the JVM activates its default exception handler, which:
+  - Prints the exception information in a standardized format
+  - Displays the complete stack trace
+  - Terminates the program abnormally
+
+- **Program Termination**: The final step in unhandled exceptions involves the JVM performing an abnormal program termination, ensuring that all resources are properly released and the program state is logged for debugging purposes
+- Let us see the below picutre to understand the flow of the call stack:  
+![call stack](images/call-stack.png)
+- See [this example](oops/exceptions/ExceptionJvm.java) for better understanding
+
+### Java Exception Keywords
+
+- See [this example](oops/exceptions/AgeValidator.java) for better understanding
+
+| **Keyword** | **Description**                                                                                                                                   |
+|-------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
+| **try**     | The "try" keyword is used to specify a block where we should place an exception code. It means we can't use the try block alone. The try block must be followed by either `catch` or `finally`  |
+| **catch**   | The "catch" block is used to handle the exception. It must be preceded by a `try` block, which means we can't use the `catch` block alone. It can be followed by a `finally` block later  |
+| **finally** | The `finally` block is used to execute the necessary code of the program. It is executed whether an exception is handled or not                    |
+| **throw**   | The `throw` keyword is used to throw an exception                                                          |
+| **throws**  | The `throws` keyword is used to declare exceptions. It specifies that there may occur an exception in the method. It doesn't throw an exception. It is always used with a method signature                                                          |

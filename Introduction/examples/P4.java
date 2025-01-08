@@ -1,5 +1,5 @@
 /*
-There are two classes: Account with three fields (code, balance, owner) and User with three fields (login, firstName, lastName). Both classes have parameterized constructors. See the full declarations of these classes in the code template. Do not be afraid of the static keyword. It's not important now.
+There are two classes: Account with three fields (code, balance, owner) and User with three fields (login, firstName, lastName). Both classes have parameterized constructors.
 
 In the main method, create an instance of the Account class and pass it to the process method by calling process(account). This method is already defined.
 
