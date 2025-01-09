@@ -1,16 +1,13 @@
 # Java Notes
 
-## Table of Contents
-
 - [Java Notes](#java-notes)
-  - [Table of Contents](#table-of-contents)
   - [Java Virtual Machine (JVM)](#java-virtual-machine-jvm)
     - [Key Features of JVM](#key-features-of-jvm)
     - [JVM Architecture](#jvm-architecture)
     - [Memory Structure](#memory-structure)
   - [Data Types and Variables](#data-types-and-variables)
     - [Primitive Data Types](#primitive-data-types)
-      - [2's Complement Process (Example: -5)](#2s-complement-process-example--5)
+      - [2's Complement Process](#2s-complement-process)
     - [Reference Data Types](#reference-data-types)
       - [Binary Representation of Numbers](#binary-representation-of-numbers)
       - [ASCII Values](#ascii-values)
@@ -212,8 +209,9 @@ class First {
 |  `long`  | 64 bits (8 bytes) |           -(2⁶³) to (2⁶³-1)            |
 | `double` | 64 bits (8 bytes) | Approximately ±1.7976931348623157E+308 |
 
-#### 2's Complement Process (Example: -5)
+#### 2's Complement Process
 
+- Example: -5
 - Take positive number (5): `00000101`
 - Find 1's complement (invert all bits): `11111010`
 - Add 1 to get 2's complement: `11111011`
@@ -1133,10 +1131,12 @@ printNumberOfArguments(new int[] { 1, 2, 3, 4 });
 
 ### Core Principles
 
-1. Abstraction: Hiding internal details and showing only required features
-2. Encapsulation: Bundling all related components into a single unit
-3. Inheritance (Specialization): Building upon existing features to create something new
-4. Polymorphism (Generalization): Ability to treat different specific types as one general type
+1. Classes: Blueprint for creating objects that defines attributes and behaviors
+2. Objects: Instances of a class that represent real-world entities
+3. Abstraction: Hiding internal details and showing only required features
+4. Encapsulation: Bundling all related components into a single unit
+5. Inheritance (Specialization): Building upon existing features to create something new
+6. Polymorphism (Generalization): Ability to treat different specific types as one general type
 
 | **Aspect**      | **Generalization**                   | **Specialization**                         |
 | --------------- | ------------------------------------ | ------------------------------------------ |
@@ -1322,6 +1322,12 @@ It separates an object's internal implementation from its external interface. Th
 - Does not specify internal data organization in memory
 - Does not define algorithms used for operations
 - Separates behavior specification from implementation details
+- **Features:**
+  - Abstraction: The user does not need to know the implementation of the data structure only essentials are provided
+  - Better Conceptualization: ADT gives us a better conceptualization of the real world
+  - Robust: The program is robust and has the ability to catch errors
+  - Data Structure Independence: ADTs can be implemented using different data structures, such as arrays or linked lists, without affecting the functionality of the ADT
+  - Information Hiding: ADTs can protect the integrity of the data by allowing access only to authorized users and operations. This helps prevent errors and misuse of the data
 
 #### 3 Types of ADT
 
