@@ -2,22 +2,133 @@
 
 ## Table of Contents
 
-- [Java Virtual Machine (JVM)](#java-virtual-machine-jvm)
-- [Data Types and Variables](#data-types-and-variables)
-- [Scanner Class](#scanner-class)
-- [Input Methods](#input-methods)
-- [Package Management](#package-management)
-- [Operators and Expressions](#operators-and-expressions)
-- [Printing](#printing)
-- [Strings](#strings)
-- [Regular Expressions](#regular-expressions)
-- [Conditional Statements](#conditional-statements)
-- [Loops](#loops)
-- [Arrays](#arrays)
-- [Methods](#methods)
-- [Varargs](#variable-arguments-varargs)
-- [Recursion](#recursion)
-- [Object-Oriented Programming](#object-oriented-programming)
+- [Java Notes](#java-notes)
+  - [Table of Contents](#table-of-contents)
+  - [Java Virtual Machine (JVM)](#java-virtual-machine-jvm)
+    - [Key Features of JVM](#key-features-of-jvm)
+    - [JVM Architecture](#jvm-architecture)
+    - [Memory Structure](#memory-structure)
+  - [Data Types and Variables](#data-types-and-variables)
+    - [Primitive Data Types](#primitive-data-types)
+      - [2's Complement Process (Example: -5)](#2s-complement-process-example--5)
+    - [Reference Data Types](#reference-data-types)
+      - [Binary Representation of Numbers](#binary-representation-of-numbers)
+      - [ASCII Values](#ascii-values)
+    - [Reading Different Data Types](#reading-different-data-types)
+    - [Literals](#literals)
+    - [Type Compatibility](#type-compatibility)
+    - [Variable Naming Rules](#variable-naming-rules)
+    - [Final Keyword](#final-keyword)
+    - [Static Keyword](#static-keyword)
+  - [Scanner Class](#scanner-class)
+    - [Overview](#overview)
+    - [Basic Usage](#basic-usage)
+    - [Scanner with Decimal Points](#scanner-with-decimal-points)
+  - [Input Methods](#input-methods)
+    - [Numeric Input](#numeric-input)
+    - [Text Input](#text-input)
+    - [Validation Methods](#validation-methods)
+    - [System References](#system-references)
+    - [Command Line Arguments](#command-line-arguments)
+  - [Package Management](#package-management)
+    - [Key Points](#key-points)
+    - [Modules](#modules)
+  - [Operators and Expressions](#operators-and-expressions)
+    - [Increment/Decrement Operators](#incrementdecrement-operators)
+    - [Bitwise Operators](#bitwise-operators)
+    - [Bit Manipulation Techniques](#bit-manipulation-techniques)
+    - [Type Conversion](#type-conversion)
+      - [Techniques](#techniques)
+  - [Printing](#printing)
+    - [Printing Methods](#printing-methods)
+  - [Strings](#strings)
+    - [Creating Strings](#creating-strings)
+    - [Memory Management](#memory-management)
+      - [String Constant Pool](#string-constant-pool)
+      - [Heap Memory](#heap-memory)
+    - [String Methods](#string-methods)
+      - [Basic Methods](#basic-methods)
+      - [Case Methods](#case-methods)
+      - [Substring Methods](#substring-methods)
+      - [Modification Methods](#modification-methods)
+      - [Comparison Methods](#comparison-methods)
+      - [Conversion Methods](#conversion-methods)
+      - [Common Pitfalls](#common-pitfalls)
+  - [Regular Expressions](#regular-expressions)
+    - [Matching Symbols](#matching-symbols)
+    - [Meta Characters](#meta-characters)
+    - [Quantifiers](#quantifiers)
+  - [Conditional Statements](#conditional-statements)
+    - [If-Else](#if-else)
+    - [Nested If](#nested-if)
+    - [If-Else If Ladder](#if-else-if-ladder)
+    - [Switch](#switch)
+    - [Ternary](#ternary)
+  - [Loops](#loops)
+    - [For](#for)
+    - [While](#while)
+    - [Do-While](#do-while)
+    - [For-Each (Enhanced For)](#for-each-enhanced-for)
+  - [Arrays](#arrays)
+    - [Memory Structure of Arrays](#memory-structure-of-arrays)
+    - [One Dimensional](#one-dimensional)
+      - [Initialization of 1D Arrays](#initialization-of-1d-arrays)
+      - [Accessing elements (1D)](#accessing-elements-1d)
+    - [Two Dimensional](#two-dimensional)
+      - [Initialization of 2D Arrays](#initialization-of-2d-arrays)
+      - [Accessing elements (2D)](#accessing-elements-2d)
+    - [Jagged Arrays (Ragged Arrays)](#jagged-arrays-ragged-arrays)
+  - [Methods](#methods)
+    - [Method Structure](#method-structure)
+    - [Types of Methods](#types-of-methods)
+    - [Important Considerations for Return Types](#important-considerations-for-return-types)
+    - [Common Pitfalls to Avoid](#common-pitfalls-to-avoid)
+    - [Methods and Parameters](#methods-and-parameters)
+      - [Method Invocation Terminology](#method-invocation-terminology)
+      - [Parameter Types](#parameter-types)
+      - [Parameter Passing](#parameter-passing)
+    - [Method Overloading](#method-overloading)
+      - [Rules for Overloading](#rules-for-overloading)
+    - [Method Overriding](#method-overriding)
+    - [Dynamic Method Dispatch](#dynamic-method-dispatch)
+  - [Variable Arguments (Varargs)](#variable-arguments-varargs)
+    - [Rules](#rules)
+    - [Advantages of Varargs](#advantages-of-varargs)
+  - [Recursion](#recursion)
+    - [Tradeoffs of Recursion](#tradeoffs-of-recursion)
+  - [Object-Oriented Programming](#object-oriented-programming)
+    - [Core Principles](#core-principles)
+    - [Classes vs Objects](#classes-vs-objects)
+      - [Objects](#objects)
+      - [Class](#class)
+      - [Memory Areas](#memory-areas)
+    - [Message Passing](#message-passing)
+    - [Data Hiding](#data-hiding)
+      - [Benefits of Data Hiding](#benefits-of-data-hiding)
+      - [Getters](#getters)
+      - [Setters](#setters)
+      - [Benefits of Getters \& Setters](#benefits-of-getters--setters)
+    - [Constructors](#constructors)
+    - [this vs super](#this-vs-super)
+    - [Polymorphism](#polymorphism)
+    - [Abstraction](#abstraction)
+      - [Abstract Data Types (ADT)](#abstract-data-types-adt)
+      - [3 Types of ADT](#3-types-of-adt)
+      - [Difference Between ADTs and UDTs](#difference-between-adts-and-udts)
+      - [Abstract Class](#abstract-class)
+      - [Abstract Methods](#abstract-methods)
+      - [Concrete Class](#concrete-class)
+    - [Relationships between Classes](#relationships-between-classes)
+      - [Inheritance](#inheritance)
+      - [Generalization](#generalization)
+      - [Specialization](#specialization)
+      - [Association](#association)
+      - [Aggregation](#aggregation)
+      - [Composition](#composition)
+    - [Java Interface](#java-interface)
+  - [Exception Handling](#exception-handling)
+    - [JVM Exception Handling Mechanism](#jvm-exception-handling-mechanism)
+    - [Java Exception Keywords](#java-exception-keywords)
 
 ## Java Virtual Machine (JVM)
 
@@ -279,7 +390,7 @@ Scanner scanner = new Scanner(System.in).useLocale(Locale.US);
 - **instanceof Operator:** Used to test if an object is an instance of a class (same precedence as of arithmetic)
 - **String Concatenation Operator:** Used to join strings (same precedence as of relational)
 
-### Increment/ Decrement Operators
+### Increment/Decrement Operators
 
 - **Pre (prefix):** `++x` or `--x` & **Post (postfix):** `x++` or `x--`
 - Cannot perform on `boolean` type variables
@@ -1204,6 +1315,39 @@ It separates an object's internal implementation from its external interface. Th
 
 **Abstraction:** "To represent the essential feature without representing the background details"
 
+#### Abstract Data Types (ADT)
+
+- Defines **what** operations can be performed, not **how** they are implemented
+- Provides an implementation-independent view
+- Does not specify internal data organization in memory
+- Does not define algorithms used for operations
+- Separates behavior specification from implementation details
+
+#### 3 Types of ADT
+
+- **List ADT:** The data is generally stored in key sequence in a list which has a head structure consisting of _count_, _pointers_ and _address_ of compare function needed to compare the data in the list. The data node contains the pointer to a data structure and a self-referential pointer which points to the next node in the list.  Operations: `get()`, `insert()`, `remove()`, `removeAt()`, `replace()`, `size()`, `isEmpty()`, `isFull()`  
+  ![List ADT](images/list-adt.png)  
+  The list of ADT Functions is given below:  
+  ![Functions of ADT](images/list-function-adt.png)
+
+- **Stack ADT:** In Stack ADT Implementation instead of data being stored in each node, the pointer to data is stored. The program allocates memory for the _data_ and _address_ is passed to the stack ADT. The head node and the data nodes are encapsulated in the ADT. The calling function can only see the pointer to the stack. Operations: `push()`, `pop()`, `peek()`, `size()`, `isEmpty()`, `isFull()`  
+
+  ![Stack ADT](images/stack-adt.png)
+
+- **Queue ADT:** Each node contains a void pointer to the _data_ and the _link pointer_ to the next element in the queue. The program’s responsibility is to allocate memory for storing the data. Operations: `enqueue()`, `dequeue()`, `peek()`, `size()`, `isEmpty()`, `isFull()`  
+
+  ![Queue ADT](images/queue-adt.png)
+
+#### Difference Between ADTs and UDTs
+
+| Aspect | Abstract Data Types (ADTs) | User-Defined Data Types (UDTs) |
+|--------|---------------------------|--------------------------------|
+| Focus | Abstraction of data and operations | Custom data types created by programmers |
+| Purpose | Provides a high-level conceptual view of data structures and functionalities | Models specific data structures based on primitive types or other UDTs |
+| Implementation Details | Does not specify how operations are implemented or how data is structured | Specifies how to create and organize data types to implement the structure |
+| Usage | Used to design and conceptualize data structures | Used to implement data structures that realize the abstract concepts defined by ADTs |
+| Example | List ADT, Stack ADT, Queue ADT | Structures, classes, enumerations, records |
+
 #### Abstract Class
 
 - Declared using the `abstract` keyword before the class declaration
@@ -1237,19 +1381,6 @@ Test t = new Test();  // Not allowed
 - **Abstract Class Cannot Be Final:** Final prevents inheritance. Abstract classes are meant to be inherited. Therefore, abstract and final cannot be used together
 - **Abstract Class Cannot Be Static:** Static classes are typically nested classes. Abstract classes cannot be declared static
 - **Abstraction Function:** A function from an object's concrete representation to the abstract value it represents. ![Abstraction Function](images/abstraction-fn.png)
-
-#### 3 Types of ADT
-
-- **List ADT:** The data is generally stored in key sequence in a list which has a head structure consisting of _count_, _pointers_ and _address_ of compare function needed to compare the data in the list. The data node contains the pointer to a data structure and a self-referential pointer which points to the next node in the list.  
-  ![List ADT](images/list-adt.png).  
-  The list of ADT Functions is given below:  
-  ![Functions of ADT](images/list-function-adt.png)
-
-- **Stack ADT:** In Stack ADT Implementation instead of data being stored in each node, the pointer to data is stored. The program allocates memory for the _data_ and _address_ is passed to the stack ADT. The head node and the data nodes are encapsulated in the ADT. The calling function can only see the pointer to the stack. Operations: push(), pop(), peek(), size(), isEmpty(), isFull()  
-  ![Stack ADT](images/stack-adt.png)
-
-- **Queue ADT:** Each node contains a void pointer to the _data_ and the _link pointer_ to the next element in the queue. The program’s responsibility is to allocate memory for storing the data. Operations: enqueue(), dequeue(), peek(), size(), isEmpty(), isFull()  
-  ![Queue ADT](images/queue-adt.png)
 
 #### Concrete Class
 
