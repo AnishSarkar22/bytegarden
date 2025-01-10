@@ -16,7 +16,13 @@
     - [Type Compatibility](#type-compatibility)
     - [Variable Naming Rules](#variable-naming-rules)
     - [Final Keyword](#final-keyword)
+      - [Purpose of Final](#purpose-of-final)
+      - [Characteristics of Final](#characteristics-of-final)
+      - [Usage for Final](#usage-for-final)
     - [Static Keyword](#static-keyword)
+      - [Purpose of Static](#purpose-of-static)
+      - [Characteristics of Static](#characteristics-of-static)
+      - [Usage for Static](#usage-for-static)
   - [Scanner Class](#scanner-class)
     - [Overview](#overview)
     - [Basic Usage](#basic-usage)
@@ -87,7 +93,8 @@
     - [Method Overloading](#method-overloading)
       - [Rules for Overloading](#rules-for-overloading)
     - [Method Overriding](#method-overriding)
-    - [Dynamic Method Dispatch](#dynamic-method-dispatch)
+    - [Static Binding v/s Dynamic Binding](#static-binding-vs-dynamic-binding)
+    - [Dynamic Method Dispatch (or run-time polymorphism)](#dynamic-method-dispatch-or-run-time-polymorphism)
   - [Variable Arguments (Varargs)](#variable-arguments-varargs)
     - [Rules](#rules)
     - [Advantages of Varargs](#advantages-of-varargs)
@@ -100,6 +107,10 @@
       - [Class](#class)
       - [Memory Areas](#memory-areas)
     - [Message Passing](#message-passing)
+    - [Object Identity](#object-identity)
+      - [Identity vs Equality](#identity-vs-equality)
+      - [Object References](#object-references)
+      - [HashCode](#hashcode)
     - [Data Hiding](#data-hiding)
       - [Benefits of Data Hiding](#benefits-of-data-hiding)
       - [Getters](#getters)
@@ -122,10 +133,12 @@
       - [Association](#association)
       - [Aggregation](#aggregation)
       - [Composition](#composition)
-    - [Java Interface](#java-interface)
+    - [Java Interfaces](#java-interfaces)
   - [Exception Handling](#exception-handling)
     - [JVM Exception Handling Mechanism](#jvm-exception-handling-mechanism)
     - [Java Exception Keywords](#java-exception-keywords)
+
+---
 
 ## Java Virtual Machine (JVM)
 
@@ -151,7 +164,7 @@
 - **Bytecode Verifier**: Ensures the loaded bytecode is valid and does not violate Java's security constraints
 - **Interpreter**: Executes bytecode instructions directly
 - **Just-In-Time (JIT) Compiler**: Converts bytecode into native machine code for better performance
-- Image of JVM architecture
+- Image of JVM architecture:  
   ![JVM Architecture](images/jvm.png)
 
 ### Memory Structure
@@ -289,16 +302,88 @@ String line = sc.nextLine();    // String (full line)
 
 ### Final Keyword
 
-- Use the `final` keyword to declare constants
-- Must be assigned exactly once before use either via an initializer or an assignment statement
-- Cannot be extended. This is done for security and efficiency
-- For eg, see [this code](introduction/StaticFinal.java)
+#### Purpose of Final
+
+- Create immutable values (constants)
+- Prevent method overriding in inheritance
+- Stop class inheritance
+- Ensure design integrity
+- Enhance security in APIs
+- To understand better, see [this code](introduction/StaticFinal.java)
+
+#### Characteristics of Final
+
+- Must be initialized at declaration or in constructor
+- Value cannot be changed after initialization
+- Final classes cannot be extended
+- Final methods cannot be overridden
+- Compiler optimizes final code for better performance
+
+#### Usage for Final
+
+1. **Variables:** Once assigned, their value cannot be changed
+
+    ```java
+    final double PI = 3.14;   // Constant
+    final String NAME;        // Must initialize in constructor
+    ```
+
+2. **Methods:** Cannot be overridden by subclasses
+
+    ```java
+    final void display() { }   // Cannot be overridden
+    ```
+
+3. **Classes:** Cannot be subclassed
+
+    ```java
+    final class Secure { }  // Cannot be inherited
+    ```
 
 ### Static Keyword
 
-- Use the `static` keyword to declare static variables
-- The variable or method can be accessed without creating an instance of the class
-- For example, static variables can be accessed by using `useColor(Color.BLACK)` instead of using `Color myColorBlack = new Color()`. See [this code](introduction/StaticFinal.java) to understand better
+#### Purpose of Static
+
+- Declares members that belong to the class itself, not to instances
+- Creates shared resources across all instances
+- Enables utility functionality without object creation
+- For example, static variables can be accessed by using `useColor(Color.BLACK)` instead of using `Color myColorBlack = new Color()`. To understand better, see [this code](introduction/StaticFinal.java)
+
+#### Characteristics of Static
+
+- Belongs to class, not instances
+- Can be accessed without object creation
+- Memory efficient (single copy shared by all instances)
+- Cannot access non-static members directly
+
+#### Usage for Static
+
+1. **Variables:** Shared among all instances of a class
+
+    ```java
+    static int counter = 0;           // Shared across instances
+    static final double PI = 3.14;    // Constant
+    ```
+
+2. **Methods:** Can be called without creating an instance of the class
+
+    ```java
+    static void utility() { }  // Called without instance
+    ```
+
+3. **Blocks:** Used for static initialization of a class
+
+    ```java
+    static {      // Runs when class loads
+      // initialization code
+    }
+    ```
+
+4. **Nested Class:** Classes that do not have a reference to an instance of the outer class
+
+    ```java
+    static class InnerHelper { }
+    ```
 
 ## Scanner Class
 
@@ -878,14 +963,14 @@ A[2] = new int[3];        // Third row has 3 elements
 
 ### Method Structure
 
-![Method declaration](images/method.jpg)
+![Method declaration](images/method.jpg)  
 
 - Method Header or Signature of a method
-- **Access Specifier (modifier):** Controls where the method can be accessed from. Common access modifiers are:
-  - public: Accessible from any other class.
-  - private: Accessible only within the class it is defined.
-  - protected: Accessible within its own package and by subclasses.
-  - (default): Accessible within the same package.
+- **Access Specifier (modifier):** Controls where the method can be accessed from. Common access modifiers are (Least to Most Restrictive):
+  - public: Accessible from any other class
+  - protected: Accessible within its own package and by subclasses
+  - (default): Accessible within the same package
+  - private: Accessible only within the class it is defined
 
 ### Types of Methods
 
@@ -1030,19 +1115,33 @@ public class Main {
 
 | Feature           | Method Overloading        | Method Overriding           |
 | ----------------- | ------------------------- | --------------------------- |
-| Timing            | Compile-time              | Runtime                     |
+| Timing            | Compile-time              | Run-time                     |
 | Parameters        | Must be different         | Must be same                |
 | Return Type       | Can be different          | Must be same (or covariant) |
 | Scope             | Same class or inheritance | Only through inheritance    |
 | Binding           | Static binding            | Dynamic binding             |
 | Method Resolution | Based on parameter list   | Based on object type        |
 
-### Dynamic Method Dispatch
+### Static Binding v/s Dynamic Binding
+
+| Aspect | Static Binding | Dynamic Binding |
+|--------|---------------|-----------------|
+| Resolution Time | Compile-time | Run-time |
+| Method Type | Final, static, private methods | Virtual/overridden methods |
+| Performance | Faster | Relatively slower |
+| Polymorphism | Method overloading | Method overriding |
+| Example | `Math.max(10, 20)` | `animal.makeSound()` where animal could be Dog/Cat |
+| Type Checking | Based on reference type | Based on object type |
+| Memory | Less memory | More memory (virtual table) |
+| Also Known As | Early binding | Late binding |
+
+### Dynamic Method Dispatch (or run-time polymorphism)
 
 - **Definition:** When a superclass reference holds a subclass object and an overridden method is called
+- **Definition:** A runtime mechanism where Java determines which method implementation to call based on the actual object type rather than the reference type
 - **Key Rule:** Method call is determined by the actual _object type_, not the reference type
-- This enables runtime polymorphism
-- The overridden method in superclass becomes hidden for subclass objects
+- When a subclass overrides a method from its superclass, the overridden method in the subclass is executed when called on an instance of the subclass, even if the reference to the object is of the superclass type
+- For example, the overridden method in superclass becomes hidden for subclass objects
 - A superclass reference can have an object of subclass
 
 ```java
@@ -1153,14 +1252,18 @@ printNumberOfArguments(new int[] { 1, 2, 3, 4 });
 
 An object is a fundamental concept in Object-Oriented Programming (OOP) that represents anything in the real world. Objects are defined by two main characteristics:
 
-1. Properties (What it has)
+1. **_Properties_** (What it has)
    1. Represent attributes or characteristics
    2. Implemented as variables/data members
    3. Examples: Television- width, height, color, brand name, current channel, volume level
-2. Behaviour (What it can do)
+2. **_Behaviour_** (What it can do)
    1. Represent actions or operations
    2. Implemented as methods/functions
    3. Examples: Television- switch on/off, change channel, adjust volume
+3. **_Identity_** (What makes it unique)
+   1. Unique identification during object lifetime
+   2. Distinguished from other objects
+   3. See [Object Identity](#object-identity) for details
 
 #### Class
 
@@ -1232,6 +1335,45 @@ t.changeChannel(10);               // Call method
      - Sender waits for response
      - Like method calls that return values
 - ![Example of message passing](images/message-passing.png)
+
+### Object Identity
+
+Object identity in Java refers to the unique identification of an object during its lifetime. Each object in Java has a unique identity that distinguishes it from all other objects
+
+#### Identity vs Equality
+
+- **Identity (==)**: Tests if two references point to the exact same object in memory
+- **Equality (.equals())**: Tests if two objects have the same content/state
+- Example:
+
+  ```java
+  String s1 = new String("hello");
+  String s2 = new String("hello");
+  System.out.println(s1 == s2);        // false (different objects)
+  System.out.println(s1.equals(s2));   // true (same content)
+  ```
+
+#### Object References
+
+- References are variables that point to objects in memory
+- Multiple references can point to the same object
+- When no references point to an object, it becomes eligible for garbage collection
+- Example:
+
+  ```java
+  Person p1 = new Person("John");
+  Person p2 = p1;                // Both p1 and p2 point to same object
+  p1 = null;                     // Object still accessible through p2
+  p2 = null;                     // Object now eligible for garbage collection
+  ```
+
+#### HashCode
+
+- Every object has a hashCode() method inherited from Object class
+- Returns an integer value that represents the object's memory address
+- Contract between equals() and hashCode():
+  - If two objects are equal, they MUST have the same hashCode
+  - If two objects have same hashCode, they MAY or MAY NOT be equal
 
 ### Data Hiding
 
@@ -1322,12 +1464,19 @@ It separates an object's internal implementation from its external interface. Th
 - Does not specify internal data organization in memory
 - Does not define algorithms used for operations
 - Separates behavior specification from implementation details
-- **Features:**
-  - Abstraction: The user does not need to know the implementation of the data structure only essentials are provided
-  - Better Conceptualization: ADT gives us a better conceptualization of the real world
-  - Robust: The program is robust and has the ability to catch errors
-  - Data Structure Independence: ADTs can be implemented using different data structures, such as arrays or linked lists, without affecting the functionality of the ADT
-  - Information Hiding: ADTs can protect the integrity of the data by allowing access only to authorized users and operations. This helps prevent errors and misuse of the data
+- **_Advantages:_**
+  - **Abstraction:** Users only see essential operations
+  - **Conceptualization:** Better models real-world scenarios
+  - **Robust:** Effective error handling
+  - **Independence:** Works with multiple data structures
+  - **Information Hiding:** Controls data access
+
+- **_Disadvantages:_**
+  - **Overhead:** Extra memory and processing costs
+  - **Complexity:** Harder to implement large structures
+  - **Learning Curve:** Takes time to master
+  - **Cost:** Needs extra development resources
+  - **Limited Flexibility:** May not fit all use cases
 
 #### 3 Types of ADT
 
@@ -1527,9 +1676,9 @@ Characteristics:
 
 ![Difference in Association, Aggregation & Composition](images/difference-in-relations.png)
 
-### Java Interface
+### Java Interfaces
 
-- Unlike regular inheritance, interfaces don't provide implementation details to their implementing classes.
+- Unlike regular inheritance, interfaces don't provide implementation details to their implementing classes
 - Pure abstraction - contains only abstract methods
 - Used solely for achieving polymorphism
 - Can be thought of as an abstract class with all abstract methods
@@ -1538,7 +1687,7 @@ Characteristics:
 - Methods are implicitly: public, abstract i.e when implementing methods of interface you need to make them `public`
 - A class can implement **multiple interfaces** (unlike class inheritance which can extend from only one class)
 - Can create a property in interface but cannot assign a value to final variable of the property which is created in a interface
-- See [this](oops/interfaces/InterfacePractice.java) for example of interface
+- See [this example](oops/interfaces/InterfacePractice.java) of interface
 - Abstract Class v/s Interface
 
 | Comparison Point            | Abstract Class                                      | Interface  |
@@ -1620,5 +1769,5 @@ Characteristics:
 | **try**     | The "try" keyword is used to specify a block where we should place an exception code. It means we can't use the try block alone. The try block must be followed by either `catch` or `finally`  |
 | **catch**   | The "catch" block is used to handle the exception. It must be preceded by a `try` block, which means we can't use the `catch` block alone. It can be followed by a `finally` block later  |
 | **finally** | The `finally` block is used to execute the necessary code of the program. It is executed whether an exception is handled or not                    |
-| **throw**   | The `throw` keyword is used to throw an exception                                                          |
-| **throws**  | The `throws` keyword is used to declare exceptions. It specifies that there may occur an exception in the method. It doesn't throw an exception. It is always used with a method signature                                                          |
+| **throw**   | The `throw` keyword is used to throw an exception. Propagate _unchecked exception_                                                          |
+| **throws**  | The `throws` keyword is used to declare exceptions. It specifies that there may occur an exception in the method. It doesn't throw an exception. It is always used with a method signature. Propagate _checked exception_                                                          |
