@@ -1,4 +1,7 @@
-package oops.inheritance;
+// multiple inheritance is not supported in Java, but it can be achieved by using interfaces
+
+package oops.interfaces;
+
 // First Interface
 interface Printable {
     void print();

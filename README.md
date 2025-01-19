@@ -123,7 +123,7 @@
       - [Abstract Data Types (ADT)](#abstract-data-types-adt)
       - [3 Types of ADT](#3-types-of-adt)
       - [Difference Between ADTs and UDTs](#difference-between-adts-and-udts)
-      - [Abstract Class](#abstract-class)
+      - [Abstract Classes](#abstract-classes)
       - [Abstract Methods](#abstract-methods)
       - [Concrete Class](#concrete-class)
     - [Relationships between Classes](#relationships-between-classes)
@@ -133,7 +133,17 @@
       - [Association](#association)
       - [Aggregation](#aggregation)
       - [Composition](#composition)
-    - [Java Interfaces](#java-interfaces)
+      - [Java Interfaces](#java-interfaces)
+      - [Abstract Class v/s Interface](#abstract-class-vs-interface)
+  - [Multithreading](#multithreading)
+    - [Thread Basics](#thread-basics)
+    - [Thread Lifecycle](#thread-lifecycle)
+    - [Creating Threads](#creating-threads)
+      - [Using Thread Class](#using-thread-class)
+      - [Using Runnable Interface](#using-runnable-interface)
+    - [Thread Methods](#thread-methods)
+    - [Thread Synchronization](#thread-synchronization)
+    - [Thread Pool](#thread-pool)
   - [Exception Handling](#exception-handling)
     - [JVM Exception Handling Mechanism](#jvm-exception-handling-mechanism)
     - [Java Exception Keywords](#java-exception-keywords)
@@ -323,22 +333,22 @@ String line = sc.nextLine();    // String (full line)
 
 1. **Variables:** Once assigned, their value cannot be changed
 
-    ```java
-    final double PI = 3.14;   // Constant
-    final String NAME;        // Must initialize in constructor
-    ```
+   ```java
+   final double PI = 3.14;   // Constant
+   final String NAME;        // Must initialize in constructor
+   ```
 
 2. **Methods:** Cannot be overridden by subclasses
 
-    ```java
-    final void display() { }   // Cannot be overridden
-    ```
+   ```java
+   final void display() { }   // Cannot be overridden
+   ```
 
 3. **Classes:** Cannot be subclassed
 
-    ```java
-    final class Secure { }  // Cannot be inherited
-    ```
+   ```java
+   final class Secure { }  // Cannot be inherited
+   ```
 
 ### Static Keyword
 
@@ -360,30 +370,30 @@ String line = sc.nextLine();    // String (full line)
 
 1. **Variables:** Shared among all instances of a class
 
-    ```java
-    static int counter = 0;           // Shared across instances
-    static final double PI = 3.14;    // Constant
-    ```
+   ```java
+   static int counter = 0;           // Shared across instances
+   static final double PI = 3.14;    // Constant
+   ```
 
 2. **Methods:** Can be called without creating an instance of the class
 
-    ```java
-    static void utility() { }  // Called without instance
-    ```
+   ```java
+   static void utility() { }  // Called without instance
+   ```
 
 3. **Blocks:** Used for static initialization of a class
 
-    ```java
-    static {      // Runs when class loads
-      // initialization code
-    }
-    ```
+   ```java
+   static {      // Runs when class loads
+     // initialization code
+   }
+   ```
 
 4. **Nested Class:** Classes that do not have a reference to an instance of the outer class
 
-    ```java
-    static class InnerHelper { }
-    ```
+   ```java
+   static class InnerHelper { }
+   ```
 
 ## Scanner Class
 
@@ -963,7 +973,7 @@ A[2] = new int[3];        // Third row has 3 elements
 
 ### Method Structure
 
-![Method declaration](images/method.jpg)  
+![Method declaration](images/method.jpg)
 
 - Method Header or Signature of a method
 - **Access Specifier (modifier):** Controls where the method can be accessed from. Common access modifiers are (Least to Most Restrictive):
@@ -1115,7 +1125,7 @@ public class Main {
 
 | Feature           | Method Overloading        | Method Overriding           |
 | ----------------- | ------------------------- | --------------------------- |
-| Timing            | Compile-time              | Run-time                     |
+| Timing            | Compile-time              | Run-time                    |
 | Parameters        | Must be different         | Must be same                |
 | Return Type       | Can be different          | Must be same (or covariant) |
 | Scope             | Same class or inheritance | Only through inheritance    |
@@ -1124,16 +1134,16 @@ public class Main {
 
 ### Static Binding v/s Dynamic Binding
 
-| Aspect | Static Binding | Dynamic Binding |
-|--------|---------------|-----------------|
-| Resolution Time | Compile-time | Run-time |
-| Method Type | Final, static, private methods | Virtual/overridden methods |
-| Performance | Faster | Relatively slower |
-| Polymorphism | Method overloading | Method overriding |
-| Example | `Math.max(10, 20)` | `animal.makeSound()` where animal could be Dog/Cat |
-| Type Checking | Based on reference type | Based on object type |
-| Memory | Less memory | More memory (virtual table) |
-| Also Known As | Early binding | Late binding |
+| Aspect          | Static Binding                 | Dynamic Binding                                    |
+| --------------- | ------------------------------ | -------------------------------------------------- |
+| Resolution Time | Compile-time                   | Run-time                                           |
+| Method Type     | Final, static, private methods | Virtual/overridden methods                         |
+| Performance     | Faster                         | Relatively slower                                  |
+| Polymorphism    | Method overloading             | Method overriding                                  |
+| Example         | `Math.max(10, 20)`             | `animal.makeSound()` where animal could be Dog/Cat |
+| Type Checking   | Based on reference type        | Based on object type                               |
+| Memory          | Less memory                    | More memory (virtual table)                        |
+| Also Known As   | Early binding                  | Late binding                                       |
 
 ### Dynamic Method Dispatch (or run-time polymorphism)
 
@@ -1334,7 +1344,8 @@ t.changeChannel(10);               // Call method
   2. Asynchronous (Nono-blocking)
      - Sender waits for response
      - Like method calls that return values
-- ![Example of message passing](images/message-passing.png)
+
+![Example of message passing](images/message-passing.png)
 
 ### Object Identity
 
@@ -1434,8 +1445,8 @@ It separates an object's internal implementation from its external interface. Th
   - It's automatically available if no constructor is explicitly defined
   - When you define your own constructor(s), the default constructor is removed
 - Types of Constructors
-  - Non-Parameterized Constructor
-  - Parameterized Constructor
+  1. Default
+  2. Non-Parameterized/Parameterized
 - Constructor Overloading
   - Multiple constructors can be defined in a class
   - Must have different parameter lists (since names are always the same)
@@ -1459,12 +1470,32 @@ It separates an object's internal implementation from its external interface. Th
 
 #### Abstract Data Types (ADT)
 
-- Defines **what** operations can be performed, not **how** they are implemented
-- Provides an implementation-independent view
-- Does not specify internal data organization in memory
-- Does not define algorithms used for operations
-- Separates behavior specification from implementation details
+- Definition:
+  - A mathematical model for data types
+  - Defines a data type by its behavior from the user's perspective
+  - A logical representation focusing on what operations are available
+- Key Characteristics:
+  - Defines operations that can be performed (the "what")
+  - Hides implementation details (the "how")
+  - Provides implementation-independent view
+  - Abstracts internal data organization
+  - Specifies behavior without specifying mechanism
+- Relationship with Data Structures:
+  - Data structures are concrete implementations of ADTs
+  - Same ADT can have multiple data structure implementations
+  - ADT focuses on abstract properties, data structures focus on concrete representation
+- Encapsulation:
+  - Separates specification from implementation
+  - Hides internal complexity
+  - Enables modularity in program design
+  - Allows implementation changes without affecting user code
+- Example:
+  - List ADT defines operations like insert, delete, search
+  - Can be implemented as Array List or Linked List
+  - Stack ADT defines push, pop operations
+  - Queue ADT defines enqueue, dequeue operations
 - **_Advantages:_**
+
   - **Abstraction:** Users only see essential operations
   - **Conceptualization:** Better models real-world scenarios
   - **Robust:** Effective error handling
@@ -1472,44 +1503,75 @@ It separates an object's internal implementation from its external interface. Th
   - **Information Hiding:** Controls data access
 
 - **_Disadvantages:_**
+
   - **Overhead:** Extra memory and processing costs
   - **Complexity:** Harder to implement large structures
   - **Learning Curve:** Takes time to master
   - **Cost:** Needs extra development resources
   - **Limited Flexibility:** May not fit all use cases
 
-#### 3 Types of ADT
+- ADT:  
+  ![ADT](images/adt.png)
 
-- **List ADT:** The data is generally stored in key sequence in a list which has a head structure consisting of _count_, _pointers_ and _address_ of compare function needed to compare the data in the list. The data node contains the pointer to a data structure and a self-referential pointer which points to the next node in the list.  Operations: `get()`, `insert()`, `remove()`, `removeAt()`, `replace()`, `size()`, `isEmpty()`, `isFull()`  
-  ![List ADT](images/list-adt.png)  
-  The list of ADT Functions is given below:  
+- The list of ADT Functions is given below:  
   ![Functions of ADT](images/list-function-adt.png)
 
-- **Stack ADT:** In Stack ADT Implementation instead of data being stored in each node, the pointer to data is stored. The program allocates memory for the _data_ and _address_ is passed to the stack ADT. The head node and the data nodes are encapsulated in the ADT. The calling function can only see the pointer to the stack. Operations: `push()`, `pop()`, `peek()`, `size()`, `isEmpty()`, `isFull()`  
+#### 3 Types of ADT
+
+- **List ADT:** The data is generally stored in key sequence in a list which has a head structure consisting of _count_, _pointers_ and _address_ of compare function needed to compare the data in the list. The data node contains the pointer to a data structure and a self-referential pointer which points to the next node in the list. Operations: `get()`, `insert()`, `remove()`, `removeAt()`, `replace()`, `size()`, `isEmpty()`, `isFull()`  
+  ![List ADT](images/list-adt.png)
+
+- **Stack ADT:** In Stack ADT Implementation instead of data being stored in each node, the pointer to data is stored. The program allocates memory for the _data_ and _address_ is passed to the stack ADT. The head node and the data nodes are encapsulated in the ADT. The calling function can only see the pointer to the stack. Operations: `push()`, `pop()`, `peek()`, `size()`, `isEmpty()`, `isFull()`
 
   ![Stack ADT](images/stack-adt.png)
 
-- **Queue ADT:** Each node contains a void pointer to the _data_ and the _link pointer_ to the next element in the queue. The program’s responsibility is to allocate memory for storing the data. Operations: `enqueue()`, `dequeue()`, `peek()`, `size()`, `isEmpty()`, `isFull()`  
+- **Queue ADT:** Each node contains a void pointer to the _data_ and the _link pointer_ to the next element in the queue. The program’s responsibility is to allocate memory for storing the data. Operations: `enqueue()`, `dequeue()`, `peek()`, `size()`, `isEmpty()`, `isFull()`
 
   ![Queue ADT](images/queue-adt.png)
 
 #### Difference Between ADTs and UDTs
 
-| Aspect | Abstract Data Types (ADTs) | User-Defined Data Types (UDTs) |
-|--------|---------------------------|--------------------------------|
-| Focus | Abstraction of data and operations | Custom data types created by programmers |
-| Purpose | Provides a high-level conceptual view of data structures and functionalities | Models specific data structures based on primitive types or other UDTs |
-| Implementation Details | Does not specify how operations are implemented or how data is structured | Specifies how to create and organize data types to implement the structure |
-| Usage | Used to design and conceptualize data structures | Used to implement data structures that realize the abstract concepts defined by ADTs |
-| Example | List ADT, Stack ADT, Queue ADT | Structures, classes, enumerations, records |
+| Aspect                 | Abstract Data Types (ADTs)                                                   | User-Defined Data Types (UDTs)                                                       |
+| ---------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
+| Focus                  | Abstraction of data and operations                                           | Custom data types created by programmers                                             |
+| Purpose                | Provides a high-level conceptual view of data structures and functionalities | Models specific data structures based on primitive types or other UDTs               |
+| Implementation Details | Does not specify how operations are implemented or how data is structured    | Specifies how to create and organize data types to implement the structure           |
+| Usage                  | Used to design and conceptualize data structures                             | Used to implement data structures that realize the abstract concepts defined by ADTs |
+| Example                | List ADT, Stack ADT, Queue ADT                                               | Structures, classes, enumerations, records                                           |
 
-#### Abstract Class
+#### Abstract Classes
 
 - Declared using the `abstract` keyword before the class declaration
 - Purpose of abstract class is only to achieve polymorphism and inheritance by other classes
 - Cannot instantiate objects directly
 - Can have abstract and non-abstract methods
 - Can declare references of abstract class type
+- Example: `public abstract class Shape { ... }`
+
+- Declaration:
+  - Declared using the `abstract` keyword before the class declaration
+  - Example: `public abstract class Shape { ... }`
+- Purpose:
+  - Provides a base class with common functionality
+  - Enables code reuse through inheritance
+  - Achieves polymorphism
+  - Defines a common interface for related classes
+  - (The original point was incorrect - abstract classes serve more purposes than just polymorphism)
+- Instantiation:
+  - Cannot be instantiated directly
+  - Can declare references of abstract class type
+  - Must be extended by concrete classes to be used
+- Methods:
+  - Can have both abstract and non-abstract methods
+  - Abstract methods must be declared with abstract keyword
+  - Can provide default implementations for some methods
+  - Concrete classes must implement all abstract methods
+- Additional Features:
+  - Can have constructors and instance initializers
+  - Can have instance variables (fields)
+  - Can have static methods and variables
+  - Can have access modifiers for members
+  - Can implement interfaces
 
 #### Abstract Methods
 
@@ -1583,11 +1645,9 @@ Test t = new Test();  // Not allowed
 #### Association
 
 - Describes relationship between independent classes
-- "**uses-a**" relationship
 - Classes can exist _independently_ of each other
 - Represents how objects interact or communicate with each other
 - **Qualified Association:** Uses a key to efficiently locate associated objects. The qualifier acts as a lookup key, typically implemented using a Map or Dictionary. For example, a Bank looking up accounts by account number
-- [Example of Association](oops/relationships/BankAssociation.java). Also see this image for better understanding. ![bank employee association](images/bank-employee-association.png)
 - Cardinality of Association:
 
   1. **Unidirectional:** _(One-way relationship)_. One class is aware but other is not. For eg, the Student class can be associated with the LibraryCard class, for the association where the student has a library card; a LibraryCard does not need to ‘know about’ a Student
@@ -1636,6 +1696,18 @@ Test t = new Test();  // Not allowed
      }
      ```
 
+- [Example of Association](oops/relationships/BankAssociation.java). Also see this image for better understanding.  
+  ![bank employee association](images/bank-employee-association.png)
+
+- **Link:** Similar in concept but differ in their level of abstraction and context
+
+| **Aspect**       | **Association**                         | **Link**                                            |
+| ---------------- | --------------------------------------- | --------------------------------------------------- |
+| **Level**        | Class-level relationship                | Object-level relationship                           |
+| **Abstractness** | Conceptual relationship between classes | Concrete relationship between objects               |
+| **Time**         | Exists in design (static relationship)  | Exists at runtime (dynamic relationship)            |
+| **Example**      | Student is related to Course            | Alice (Student) is enrolled in Mathematics (Course) |
+
 #### Aggregation
 
 Key Points:
@@ -1643,7 +1715,7 @@ Key Points:
 - Represents "**has-a**" relationship
 - Special form of Association
 - Container and contained objects can exist _independently_
-- Weaker form of relationship compared to Composition
+- Weaker relationship (loosely coupled) compared to Composition
 - Unidirectional in nature
 - [Example of aggregation](oops/relationships/InstituteManagement.java)
   ![Aggregation is denoted by this](images/aggregation.png)
@@ -1660,44 +1732,183 @@ Characteristics:
 Key Points:
 
 - Represents "**part-of**" relationship
-- Strongest form of association
+- Strong relationship (tightly coupled). Strongest form of association
 - Child (part) cannot exist without Parent (whole)
 - Parts are _dependent_ on the whole
-- Lifetime of parts controlled by whole
-- [Example of composition](oops/relationships/CompanyStructure.java)
+- Lifetime of parts are controlled by whole
+- [Example of composition](oops/relationships/CompanyStructure.java)  
   ![Composition is denoted by this](images/composition.png)
 
-Characteristics:
+- Characteristics:
 
-1. When parent is deleted, all child parts are deleted
-2. Child cannot belong to multiple parents
-3. Strong lifecycle dependency
-4. Denotes exclusive ownership
+  1. When parent is deleted, all child parts are deleted
+  2. Child cannot belong to multiple parents
+  3. Strong lifecycle dependency
+  4. Denotes exclusive ownership
 
-![Difference in Association, Aggregation & Composition](images/difference-in-relations.png)
+- Difference b/w Association, Aggregation & Composition
 
-### Java Interfaces
+| Feature                   | Association                                        | Aggregation                                                       | Composition                                                  |
+| ------------------------- | -------------------------------------------------- | ----------------------------------------------------------------- | ------------------------------------------------------------ |
+| Definition                | General relationship between two classes           | A special form of association with a "has-a" relationship         | A stronger form of association with a "part-of" relationship |
+| Dependency                | Classes are related but can exist independently    | Contained objects can exist independently of the container object | Contained objects cannot exist without the container object  |
+| Lifecycle                 | Independent lifecycles                             | Independent lifecycles                                            | Dependent lifecycles                                         |
+| Ownership                 | No ownership implied                               | Shared ownership                                                  | Exclusive ownership                                          |
+| Strength                  | Weak                                               | Moderate                                                          | Strong                                                       |
+| Cardinality               | One-to-one, one-to-many, many-to-one, many-to-many | One-to-one, one-to-many, many-to-one, many-to-many                | One-to-one, one-to-many                                      |
+| Example                   | Teacher and Student                                | Library and Books                                                 | Car and Engine                                               |
+| Representation            | Uses a direct reference                            | Uses a reference to the contained object(s)                       | Contains instances of the contained object(s)                |
+| Illustrative Example Code | `java class Teacher { private Student student; }`  | `java class Library { private List<Book> books; }`                | `java class Car { private Engine engine; }`                  |
 
-- Unlike regular inheritance, interfaces don't provide implementation details to their implementing classes
-- Pure abstraction - contains only abstract methods
-- Used solely for achieving polymorphism
-- Can be thought of as an abstract class with all abstract methods
-- Declared using the `interface` keyword instead of `class`
-- Classes use `implements` keyword (not `extends`) to implement interfaces
-- Methods are implicitly: public, abstract i.e when implementing methods of interface you need to make them `public`
-- A class can implement **multiple interfaces** (unlike class inheritance which can extend from only one class)
-- Can create a property in interface but cannot assign a value to final variable of the property which is created in a interface
+- This is a visual representation of association, aggregation, and composition  
+  ![Visual representation of association, aggregation, composition](images/aac_difference.png)
+
+#### Java Interfaces
+
+- **Definition:** An interface is a reference type in Java that defines a contract of abstract behavior that classes must implement
+- Key Characteristics:
+  - Contains primarily abstract methods (no implementation details)
+  - Provides pure abstraction
+  - Enables polymorphism and loose coupling
+  - Similar to an abstract class but with stricter constraints
+- Syntax:
+  - Declared using the `interface` keyword
+  - Classes use `implements` keyword to implement interfaces
+  - Can extend multiple interfaces using `extends` keyword
+- Members:
+  - Methods are implicitly public abstract
+  - Properties are implicitly public static final
+  - Can include default methods (with implementation) since Java 8
+  - Can include private methods since Java 9
+- Multiple Implementation:
+  - A class can implement multiple interfaces
+  - Provides alternative to multiple inheritance
+  - Helps achieve polymorphic behavior
+- Properties of fields/variables in Interface:
+  - Must be constants (public static final)
+  - Must be initialized at declaration
+  - Cannot be modified after initialization
+- Static Methods:
+  - Loaded into memory at class loading time
+  - Stored in Method Area
+  - Can be called without object instantiation
+  - Cannot be overridden by implementing classes
 - See [this example](oops/interfaces/InterfacePractice.java) of interface
-- Abstract Class v/s Interface
 
-| Comparison Point            | Abstract Class                                      | Interface  |
-|------------------------- |----------------------------------------------------|------------------------------------------------------------|
-| **Definition**              | Cannot be instantiated; contains both abstract (without implementation) and concrete methods (with implementation) | Specifies a set of methods a class must implement; methods are abstract by default |
-| **Implementation Method**   | Can have both implemented and abstract methods      | Methods are abstract by default; Java 8 can have default and static methods |
-| **Inheritance**             | A class can inherit from only one abstract class    | A class can implement multiple interfaces |
-| **Access Modifiers**        | Methods and properties can have any access modifier (public, protected, private) | Methods and properties are implicitly public |
-| **Variables**               | Can have member variables (final, non-final, static, non-static) | Variables are implicitly public, static, and final (constants) |
-|**Keyword Used**             | The `abstract` keyword is used to declare abstract class | The `interface` keyword is used to declare interface |
+#### Abstract Class v/s Interface
+
+| Comparison Point          | Abstract Class                                                                                                     | Interface                                                                                                                             |
+| ------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
+| **Definition**            | Cannot be instantiated; contains both abstract (without implementation) and concrete methods (with implementation) | Specifies a set of methods a class must implement; methods are abstract by default                                                    |
+| **Implementation Method** | Can have both implemented and abstract methods                                                                     | Methods are abstract by default; Java 8 can have default and static methods                                                           |
+| **Inheritance**           | A class can inherit from only one abstract class                                                                   | A class can implement multiple interfaces                                                                                             |
+| **Access Modifiers**      | Methods and properties can have any access modifier (public, protected, private)                                   | Methods and properties are implicitly public                                                                                          |
+| **Variables**             | Can have member variables (final, non-final, static, non-static)                                                   | Variables are implicitly public, static, and final (constants)                                                                        |
+| **Keyword Used**          | The `abstract` keyword is used to declare abstract class                                                           | The `interface` keyword is used to declare interface                                                                                  |
+| **Usage**                 | when you have a group of closely related classes that share common functionality and fields                        | when you want unrelated classes to be able to perform a specific action, regardless of their inheritance hierarchy                    |
+| **Example**               | an `Animal` abstract class can have subclasses like `Cat` and `Dog` with shared fields like `age` and `name`       | an `AnimalStuff` interface with a `poop` method can be implemented by both `Animal` subclasses and other classes that are not animals |
+
+## Multithreading
+
+### Thread Basics
+
+- Multithreading allows concurrent execution of multiple parts of a program
+- Each thread represents an independent path of execution
+- Threads share the same memory space and resources
+
+### Thread Lifecycle
+
+1. **New:** Thread is created but not yet started
+2. **Runnable:** Thread is ready for execution and scheduled
+3. **Running:** Thread is currently executing
+4. **Blocked/Waiting:** Thread is temporarily inactive (waiting for I/O or another thread)
+5. **Terminated:** Thread has completed its execution
+
+### Creating Threads
+
+#### Using Thread Class
+
+```java
+class MyThread extends Thread {
+    public void run() {
+        // Code to be executed in thread
+    }
+}
+
+// Usage
+MyThread thread = new MyThread();
+thread.start();
+```
+
+#### Using Runnable Interface
+
+```java
+class MyRunnable implements Runnable {
+    public void run() {
+        // Code to be executed in thread
+    }
+}
+
+// Usage
+Thread thread = new Thread(new MyRunnable());
+thread.start();
+```
+
+### Thread Methods
+
+1. `start()` - Begins thread execution
+2. `sleep(long milliseconds)` - Pauses thread for specified milliseconds
+3. `join()` - Waits for thread to die
+4. `yield()` - Suggests thread to pause and let others execute
+
+### Thread Synchronization
+
+- Prevents multiple threads from accessing shared resources simultaneously
+- Example using `synchronized` keyword:
+
+  ```java
+  synchronized void method() {
+      // Only one thread can execute this at a time
+  }
+
+  // OR
+
+  synchronized(object) {
+      // Synchronized block
+  }
+  ```
+
+- Example using `Locks`:
+
+  ```java
+  import java.util.concurrent.locks.Lock;
+  import java.util.concurrent.locks.ReentrantLock;
+
+  class Counter {
+      private Lock lock = new ReentrantLock();
+      private int count = 0;
+
+      void increment() {
+          lock.lock();
+          try {
+              count++;
+          } finally {
+              lock.unlock();
+          }
+      }
+  }
+  ```
+
+### Thread Pool
+
+- Manages and reuses threads
+- Improves performance by reducing thread creation overhead
+- Example
+
+```java
+ExecutorService executor = Executors.newFixedThreadPool(5);
+executor.submit(new Task());
+```
 
 ## Exception Handling
 
@@ -1707,7 +1918,7 @@ Characteristics:
   - **Error:** An Error indicates a serious problem that a reasonable application should not try to catch
   - **Exception:** Exception indicates conditions that a reasonable application might try to catch
 - Types of exceptions  
-![Types of exceptions](images/exception-types.png)  
+  ![Types of exceptions](images/exception-types.png)
 
 1. Checked Exceptions:
    1. **IOException:** An exception is thrown when an input/output operation fails, such as when reading from or writing to a file
@@ -1724,19 +1935,20 @@ Characteristics:
    2. **StackOverflowError:** It is thrown when the stack memory is exhausted due to excessive recursion
    3. **NoClassDefFoundError:** It indicates that the JVM cannot find the definition of a class that was available at compile-time
 
-| Feature                | Checked Exceptions                              | Unchecked Exceptions                         |
-|------------------------|------------------------------------------------|---------------------------------------------|
-| **Definition**         | Exceptions that are checked at compile-time   | Exceptions that occur at runtime           |
-| **Examples**           | `IOException`, `SQLException`, etc.           | `NullPointerException`, `ArithmeticException`, etc. |
-| **Handling Requirement** | Must be handled using `try-catch` or declared using `throws` | Not mandatory to handle or declare explicitly |
-| **Compile-Time Check** | Checked by the compiler                       | Not checked by the compiler                |
-| **Inheritance**        | Subclasses of `Exception` (excluding `RuntimeException`) | Subclasses of `RuntimeException`          |
-| **Use Case**           | Used for predictable but unavoidable conditions (e.g., file not found) | Used for programming errors (e.g., divide by zero, null references) |
-| **Impact on Code**     | Forces the programmer to address the exception | Provides flexibility to handle errors only when necessary |
+| Feature                  | Checked Exceptions                                                     | Unchecked Exceptions                                                |
+| ------------------------ | ---------------------------------------------------------------------- | ------------------------------------------------------------------- |
+| **Definition**           | Exceptions that are checked at compile-time                            | Exceptions that occur at runtime                                    |
+| **Examples**             | `IOException`, `SQLException`, etc.                                    | `NullPointerException`, `ArithmeticException`, etc.                 |
+| **Handling Requirement** | Must be handled using `try-catch` or declared using `throws`           | Not mandatory to handle or declare explicitly                       |
+| **Compile-Time Check**   | Checked by the compiler                                                | Not checked by the compiler                                         |
+| **Inheritance**          | Subclasses of `Exception` (excluding `RuntimeException`)               | Subclasses of `RuntimeException`                                    |
+| **Use Case**             | Used for predictable but unavoidable conditions (e.g., file not found) | Used for programming errors (e.g., divide by zero, null references) |
+| **Impact on Code**       | Forces the programmer to address the exception                         | Provides flexibility to handle errors only when necessary           |
 
 ### JVM Exception Handling Mechanism
 
 - **Initial Exception Creation**: When an exception occurs within a method, the JVM creates an Exception Object containing three key pieces of information:
+
   - The exception's name and description
   - The current state of the program
   - The point where the exception occurred
@@ -1744,6 +1956,7 @@ Characteristics:
 - **Call Stack Formation**: The JVM maintains a Call Stack, which is an ordered list of all methods that were called leading up to the exception. This stack trace helps in tracking the exception's origin and propagation path
 
 - **Search for Exception Handler**: The runtime system begins a systematic search through the call stack to locate an appropriate exception handler. This search process has specific characteristics:
+
   - Starts from the method where the exception occurred
   - Moves backwards through the call stack
   - Looks for handlers that match the specific exception type
@@ -1751,23 +1964,24 @@ Characteristics:
 - **Handler Matching Process**: When searching for an appropriate handler, the JVM checks for compatibility between the thrown exception type and the handler's capability. A match occurs when the handler can process the specific type of exception object that was thrown
 
 - **Default Exception Handling**: If no appropriate handler is found after searching the entire call stack, the JVM activates its default exception handler, which:
+
   - Prints the exception information in a standardized format
   - Displays the complete stack trace
   - Terminates the program abnormally
 
 - **Program Termination**: The final step in unhandled exceptions involves the JVM performing an abnormal program termination, ensuring that all resources are properly released and the program state is logged for debugging purposes
 - Let us see the below picutre to understand the flow of the call stack:  
-![call stack](images/call-stack.png)
+  ![call stack](images/call-stack.png)
 - See [this example](oops/exceptions/ExceptionJvm.java) for better understanding
 
 ### Java Exception Keywords
 
 - See [this example](oops/exceptions/AgeValidator.java) for better understanding
 
-| **Keyword** | **Description**                                                                                                                                   |
-|-------------|---------------------------------------------------------------------------------------------------------------------------------------------------|
-| **try**     | The "try" keyword is used to specify a block where we should place an exception code. It means we can't use the try block alone. The try block must be followed by either `catch` or `finally`  |
-| **catch**   | The "catch" block is used to handle the exception. It must be preceded by a `try` block, which means we can't use the `catch` block alone. It can be followed by a `finally` block later  |
-| **finally** | The `finally` block is used to execute the necessary code of the program. It is executed whether an exception is handled or not                    |
-| **throw**   | The `throw` keyword is used to throw an exception. Propagate _unchecked exception_                                                          |
-| **throws**  | The `throws` keyword is used to declare exceptions. It specifies that there may occur an exception in the method. It doesn't throw an exception. It is always used with a method signature. Propagate _checked exception_                                                          |
+| **Keyword** | **Description**                                                                                                                                                                                                           |
+| ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| **try**     | The "try" keyword is used to specify a block where we should place an exception code. It means we can't use the try block alone. The try block must be followed by either `catch` or `finally`                            |
+| **catch**   | The "catch" block is used to handle the exception. It must be preceded by a `try` block, which means we can't use the `catch` block alone. It can be followed by a `finally` block later                                  |
+| **finally** | The `finally` block is used to execute the necessary code of the program. It is executed whether an exception is handled or not                                                                                           |
+| **throw**   | The `throw` keyword is used to throw an exception. Propagate _unchecked exception_                                                                                                                                        |
+| **throws**  | The `throws` keyword is used to declare exceptions. It specifies that there may occur an exception in the method. It doesn't throw an exception. It is always used with a method signature. Propagate _checked exception_ |

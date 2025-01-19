@@ -1,3 +1,4 @@
+// usage of keywords: 'throws', 'throw', 'try', 'catch', 'finally'
 package oops.exceptions;
 
 class CustomException extends Exception {
