@@ -1,4 +1,4 @@
-// program to calculate the volume and surface area of a cylinder using non parameterized as well as parameterized constructors
+// program to calculate the volume and surface area of a cylinder using non parameterized as well as parameterized constructor
 package oops.constructors;
 
 class Cylinder {

@@ -1,5 +1,7 @@
 # Java Notes
 
+[core concepts](core-concepts/sdf.java)
+
 - [Java Notes](#java-notes)
   - [Java Virtual Machine (JVM)](#java-virtual-machine-jvm)
     - [Key Features of JVM](#key-features-of-jvm)
@@ -144,9 +146,14 @@
     - [Thread Methods](#thread-methods)
     - [Thread Synchronization](#thread-synchronization)
     - [Thread Pool](#thread-pool)
+    - [Common Issues](#common-issues)
+      - [Deadlock](#deadlock)
+      - [Race Conditions](#race-conditions)
+      - [Thread Safety](#thread-safety)
   - [Exception Handling](#exception-handling)
     - [JVM Exception Handling Mechanism](#jvm-exception-handling-mechanism)
     - [Java Exception Keywords](#java-exception-keywords)
+  - [Collections Framework](#collections-framework)
 
 ---
 
@@ -1444,14 +1451,28 @@ It separates an object's internal implementation from its external interface. Th
   - Every Java class has a default constructor provided by the compiler
   - It's automatically available if no constructor is explicitly defined
   - When you define your own constructor(s), the default constructor is removed
-- Types of Constructors
+- Types of Constructors:
   1. Default
   2. Non-Parameterized/Parameterized
+- Why Java Creates Default Constructor:
+  1. Object Initialization
+     - Ensures every object has basic initialization
+     - Sets default values for fields
+     - Allows object creation without parameters
+  2. Default Values
+     - numeric types (int, double, etc.) → 0
+     - boolean → false
+     - object references → null
+  3. When Created
+     - Only when no constructor is explicitly defined
+     - Automatically inserted by compiler
+     - Has no parameters and empty bodv
 - Constructor Overloading
   - Multiple constructors can be defined in a class
   - Must have different parameter lists (since names are always the same)
   - Allows for flexible object creation
   - Similar to **method overloading**
+- For example, see [this code](oops/constructors/CylinderTest.java)
 
 ### this vs super
 
@@ -1857,46 +1878,66 @@ thread.start();
 ### Thread Methods
 
 1. `start()` - Begins thread execution
-2. `sleep(long milliseconds)` - Pauses thread for specified milliseconds
+2. `sleep(long millis)` - Pauses thread for specified milliseconds
 3. `join()` - Waits for thread to die
 4. `yield()` - Suggests thread to pause and let others execute
 
 ### Thread Synchronization
 
 - Prevents multiple threads from accessing shared resources simultaneously
-- Example using `synchronized` keyword:
 
-  ```java
-  synchronized void method() {
-      // Only one thread can execute this at a time
-  }
+1. Example using `synchronized` keyword:
 
-  // OR
+   ```java
+   synchronized void method() {
+       // Only one thread can execute this at a time
+   }
 
-  synchronized(object) {
-      // Synchronized block
-  }
-  ```
+   // OR
 
-- Example using `Locks`:
+   synchronized(object) {
+       // Synchronized block
+   }
+   ```
 
-  ```java
-  import java.util.concurrent.locks.Lock;
-  import java.util.concurrent.locks.ReentrantLock;
+2. Example using `Locks`:
 
-  class Counter {
-      private Lock lock = new ReentrantLock();
-      private int count = 0;
+   ```java
+   import java.util.concurrent.locks.Lock;
+   import java.util.concurrent.locks.ReentrantLock;
 
-      void increment() {
-          lock.lock();
-          try {
-              count++;
-          } finally {
-              lock.unlock();
-          }
+   class Counter {
+       private Lock lock = new ReentrantLock();
+       private int count = 0;
+
+       void increment() {
+           lock.lock();
+           try {
+               count++;
+           } finally {
+               lock.unlock();
+           }
+       }
+   }
+   ```
+
+3, Example using `wait()` and `notify()`:
+
+   ```java
+    class SharedResource {
+      synchronized void consume() {
+        while (/* condition */) {
+            wait();
+        }
+        // Consume resource
+        notify();
       }
-  }
+
+      synchronized void produce() {
+        // Produce resource
+        notify();
+      }
+    }
   ```
 
 ### Thread Pool
@@ -1909,6 +1950,102 @@ thread.start();
 ExecutorService executor = Executors.newFixedThreadPool(5);
 executor.submit(new Task());
 ```
+
+### Common Issues
+
+#### Deadlock
+
+- Deadlock occurs when two or more threads are blocked forever, waiting for each other
+- Prevention:
+  1. Lock ordering
+  2. Timeout mechanisms
+  3. Deadlock detection
+- Example:
+
+  ```java
+  class DeadlockExample {
+    private Object lock1 = new Object();
+    private Object lock2 = new Object();
+    
+    void method1() {
+        synchronized(lock1) {
+            synchronized(lock2) {
+                // Method code
+            }
+        }
+    }
+    
+    void method2() {
+        synchronized(lock2) {
+            synchronized(lock1) {
+                // Method code
+            }
+        }
+    }
+  }
+  ```
+
+- For another example, see [this code](threads/DeadlockExample.java)
+
+#### Race Conditions
+
+- Race conditions occur when multiple threads access shared resources simultaneously
+- Prevention:
+  1. Synchronization
+  2. Atomic operations
+  3. Thread-safe collections
+- Example:
+
+  ```java
+  class UnsafeCounter {
+    private int count = 0;
+    
+    // This method is not thread-safe
+    void increment() {
+        count++; // This is not an atomic operation
+    }
+  }
+  ```
+
+#### Thread Safety
+
+Strategies of achieving thread safety:
+
+1. Synchronization
+
+      ```java
+      class ThreadSafeCounter {
+        private volatile int count = 0;
+    
+        synchronized void increment() {
+          count++;
+        }
+      } 
+      ```
+
+2. Using Atomic Classes
+
+      ```java
+      import java.util.concurrent.atomic.AtomicInteger;
+
+      class ThreadSafeCounter {
+        private AtomicInteger count = new AtomicInteger(0);
+    
+        void increment() {
+          count.incrementAndGet();
+        }
+      }
+      ```
+
+3. Using Thread-Safe Collections
+
+      ```java
+      import java.util.concurrent.ConcurrentHashMap;
+      import java.util.concurrent.CopyOnWriteArrayList;
+
+      ConcurrentHashMap<String, Integer> map = new ConcurrentHashMap<>();
+      CopyOnWriteArrayList<String> list = new CopyOnWriteArrayList<>();
+      ```
 
 ## Exception Handling
 
@@ -1985,3 +2122,5 @@ executor.submit(new Task());
 | **finally** | The `finally` block is used to execute the necessary code of the program. It is executed whether an exception is handled or not                                                                                           |
 | **throw**   | The `throw` keyword is used to throw an exception. Propagate _unchecked exception_                                                                                                                                        |
 | **throws**  | The `throws` keyword is used to declare exceptions. It specifies that there may occur an exception in the method. It doesn't throw an exception. It is always used with a method signature. Propagate _checked exception_ |
+
+## Collections Framework
