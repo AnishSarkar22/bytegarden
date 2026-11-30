@@ -188,6 +188,25 @@ For collectors, reference types and memory leaks, see [Garbage Collection](/docs
   Don't rely on `finalize()` to clean up. It was deprecated in Java 9 and marked for removal in Java 18. Use `try`-with-resources for things like files.
 </Callout>
 
+## Why Objects Live on the Heap
+
+- **Objects often outlive the method that creates them**
+  - A stack frame is thrown away when its method returns
+  - A method can return an array, store it in a field or hand it to another thread, so the array must survive the return. The heap keeps it until nothing refers to it
+- **Size is often only known at runtime**
+  - A frame's layout is fixed when the method is compiled, but `new int[n]` can be any size, and arrays can be huge
+- **The stack is small**
+  - Each thread's stack has a small, fixed limit (`-Xss`), while the heap can be far bigger (`-Xmx`)
+  - Large arrays on the stack would quickly cause `StackOverflowError`
+- **Sharing**
+  - Each thread has its own stack, but the heap is shared, so objects there can be used by many methods and threads through references
+- **Copying stays cheap**
+  - The object sits in one place, so passing it to a method or assigning it to a variable copies only the small reference, not the whole object
+
+<Callout>
+  As far as the Java language is concerned, objects live on the heap. Behind the scenes, HotSpot can sometimes skip the heap allocation for an object that never leaves its method (**escape analysis**). Your program behaves the same either way.
+</Callout>
+
 ## Stack vs Heap
 
 | Aspect              | Stack                                      | Heap                                      |
