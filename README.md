@@ -45,7 +45,7 @@ This project uses **pnpm** (npm is blocked).
 ## Writing a note
 
 - Add a topic folder with an `index.mdx` in the right group, and add the folder name to that group's `meta.json`.
-- Frontmatter holds the `title`, an optional `description`, and an `icon` (a [Hugeicons](https://hugeicons.com/icons) name like `VariableIcon`).
+- Frontmatter holds the `title`, an optional `description`, and an `icon` (a [Hugeicons](https://hugeicons.com/icons) name like `VariableIcon`). Only topic pages get an icon; a group's own `index.mdx` has none, so group labels in the sidebar stay plain.
 - Let readers run an example in the browser with the Java playground (CheerpJ, Java 21). Import the file next to the note and pass it in:
 
   ```mdx

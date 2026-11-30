@@ -67,7 +67,7 @@ Match the existing notes:
   ---
   ```
 
-  `description` is optional. `icon` is a Hugeicons export name from the free set (https://hugeicons.com/icons, for example `VariableIcon`). A misspelt icon name fails the build.
+  `description` is optional. `icon` is a Hugeicons export name from the free set (https://hugeicons.com/icons, for example `VariableIcon`). A misspelt icon name fails the build. Give an icon to topic pages only: a group's own `index.mdx` gets no `icon`, so every group label in the sidebar stays icon-free.
 - `##` and `###` sections. No "Introduction" or "Conclusion" padding.
 - Short bullet points over long paragraphs. Nested bullets for sub-points.
 - Callouts use the Fumadocs component, not blockquotes: `<Callout>...</Callout>` for key facts or gotchas, `<Callout title="Rule">` for a rule, `<Callout type="warn">` for a common mistake.
