@@ -5,7 +5,7 @@ icon: BracketsIcon
 
 ## Memory Structure of Arrays
 
-- Array are objects which are always created in heap memory
+- Arrays are objects which are always created in heap memory
 - The reference variable (e.g., 'A') can be in stack or heap
 - Total memory = size of array × size of data type
 - Two-dimensional arrays are objects
@@ -29,7 +29,7 @@ Arrayname = new int[n];
 
 ```java
 int[] Arrayname = {1, 2, 3, 4, 5};
-System.out.println(Arrayname[2]); // prints 2
+System.out.println(Arrayname[2]); // prints 3 (indexes start at 0)
 ```
 
 ### Accessing elements (1D)
@@ -41,12 +41,12 @@ System.out.println(Arrayname[2]); // prints 2
   ```java
   // Forward traversal
   for(int i = 0; i < Arrayname.length; i++) {
-      System.out.println(A[i]);
+      System.out.println(Arrayname[i]);
   }
 
   // Reverse traversal
   for(int i = Arrayname.length-1; i >= 0; i--) {
-      System.out.println(A[i]);
+      System.out.println(Arrayname[i]);
   }
   ```
 
@@ -104,7 +104,7 @@ int[][] Arrayname = {
     {2, 4, 6, 8},
     {3, 5, 7, 9}
 };
-System.out.println(Arrayname[2]); // prints 2
+System.out.println(Arrayname[2][0]); // prints 3 (row 2, column 0)
 ```
 
 - Split Declaration and Initialization
@@ -120,10 +120,10 @@ Arrayname = new int[3][4]; // Array creation
 
 ```java
 for(int i = 0; i < Arrayname.length; i++) {  // Rows
-    for(int j = 0; j < A[0].length; j++) {   // Columns
-        System.out.println(A[i][j]);
+    for(int j = 0; j < Arrayname[i].length; j++) {  // Columns of row i
+        System.out.print(Arrayname[i][j] + " ");
     }
-    System.out.println("\n");    // New line after each row
+    System.out.println();  // New line after each row
 }
 ```
 
