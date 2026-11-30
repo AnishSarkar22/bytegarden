@@ -30,40 +30,57 @@ const PHASE_TEXT: Record<Phase, string> = {
  * - `runnable={false}` shows the code without a Run button, for programs that can't run in a
  *   browser (they never end, freeze the tab, or behave differently from a real JVM). `note` says
  *   why, and readers are told to run it with `java File.java` on their computer.
+ *
+ * A program split over several files takes `files` instead of `code`, shown as tabs and compiled
+ * together. The keys are the names on the tabs; the first file (in tab order) with a main method
+ * is the one that runs:
+ *   import book from './bookdetails/Book.java?raw';
+ *   import main from './bookdetails/Main.java?raw';
+ *   <JavaPlayground files={{ 'bookdetails/Main.java': main, 'bookdetails/Book.java': book }} />
  */
 export function JavaPlayground({
   code,
+  files,
   stdin = '',
   args,
   runnable = true,
   note,
 }: {
-  code: string;
+  code?: string;
+  files?: Record<string, string>;
   stdin?: string;
   args?: string;
   runnable?: boolean;
   note?: string;
 }) {
-  const original = code.replace(/\s+$/, '');
-  const [source, setSource] = useState(original);
+  // A single `code` file gets its name from the code itself (see fileName below).
+  const [originals] = useState(() =>
+    Object.entries(files ?? { '': code ?? '' }).map(([name, text]) => ({ name, source: text.replace(/\s+$/, '') })),
+  );
+  const multi = originals.length > 1;
+  const [sources, setSources] = useState(() => originals.map((f) => f.source));
+  const [active, setActive] = useState(0);
   const [input, setInput] = useState(stdin);
   const [argText, setArgText] = useState(args ?? '');
   const [copied, setCopied] = useState(false);
-  const [showInput, setShowInput] = useState(stdin !== '' || /System\.in\b/.test(code));
+  const [showInput, setShowInput] = useState(stdin !== '' || originals.some((f) => /System\.in\b/.test(f.source)));
   const [output, setOutput] = useState('');
   const [status, setStatus] = useState<Status>({ kind: 'idle' });
   const [editorKey, setEditorKey] = useState(0);
   const busy = status.kind === 'busy';
   const busyRef = useRef(false);
 
-  // follows the code as it's edited, falling back to the last name that could be worked out
+  // A single file's name follows its code as it's edited (the public class decides it), falling
+  // back to the last name that could be worked out.
   const lastName = useRef('Main.java');
   const fileName = useMemo(() => {
+    if (multi) return originals[active].name;
     try {
-      lastName.current = analyze(source).fileName;
+      lastName.current = analyze(sources[0]).fileName;
     } catch {}
     return lastName.current;
-  }, [source]);
+  }, [multi, originals, active, sources]);
+  const names = multi ? originals.map((f) => f.name) : [fileName];
 
   async function run() {
     if (busyRef.current) return;
@@ -73,7 +90,7 @@ export function JavaPlayground({
     setStatus({ kind: 'busy', phase: 'compiling', since: started });
     try {
       const result = await runJava(
-        source,
+        names.map((name, i) => ({ name, source: sources[i] })),
         input,
         splitArgs(argText),
         (phase) => setStatus({ kind: 'busy', phase, since: performance.now() }),
@@ -89,30 +106,58 @@ export function JavaPlayground({
   }
 
   function reset() {
-    setSource(original);
+    setSources(originals.map((f) => f.source));
     setInput(stdin);
     setArgText(args ?? '');
     setEditorKey((k) => k + 1);
   }
 
   async function copy() {
-    await navigator.clipboard.writeText(source);
+    await navigator.clipboard.writeText(sources[active]);
     setCopied(true);
     setTimeout(() => setCopied(false), 1500);
   }
 
-  const edited = source !== original;
+  const editedFiles = sources.map((src, i) => src !== originals[i].source);
+  const edited = editedFiles.some(Boolean);
   const failed = status.kind === 'error' || (status.kind === 'done' && status.result.exitCode !== 0);
 
   return (
     <div className="not-prose my-6 overflow-hidden rounded-xl border border-fd-border bg-fd-card text-fd-card-foreground">
-      {/* On phones the buttons show icons only, and the file name wraps onto its own line if it's long */}
+      {/* On phones the buttons show icons only, and a long file name or the file tabs get a row of their own */}
       <div className="flex flex-wrap items-center gap-2 border-b border-fd-border px-3 py-2">
-        <div className="flex min-w-0 items-baseline gap-2">
-          <span className="truncate font-mono text-sm text-fd-muted-foreground">{fileName}</span>
-          {edited && <span className="shrink-0 text-xs text-fd-muted-foreground">(edited)</span>}
-        </div>
-        <div className="ms-auto flex items-center gap-1.5">
+        {multi ? (
+          // a row of its own on phones, so every tab is visible and not squeezed beside the buttons
+          <div role="tablist" aria-label="Files" className="-my-1 flex min-w-0 flex-1 gap-1 overflow-x-auto py-1 max-sm:basis-full">
+            {originals.map((f, i) => {
+              const slash = f.name.lastIndexOf('/') + 1;
+              return (
+                <button
+                  key={f.name}
+                  type="button"
+                  role="tab"
+                  aria-selected={i === active}
+                  title={f.name}
+                  onClick={() => setActive(i)}
+                  className={`shrink-0 whitespace-nowrap rounded-md px-2.5 py-1 font-mono text-sm transition-colors ${
+                    i === active ? 'bg-fd-accent text-fd-foreground' : 'text-fd-muted-foreground hover:text-fd-foreground'
+                  }`}
+                >
+                  {/* the folder part is left out on phones to save room */}
+                  <span className="max-sm:hidden">{f.name.slice(0, slash)}</span>
+                  {f.name.slice(slash)}
+                  {editedFiles[i] && <span aria-label="(edited)"> •</span>}
+                </button>
+              );
+            })}
+          </div>
+        ) : (
+          <div className="flex min-w-0 items-baseline gap-2">
+            <span className="truncate font-mono text-sm text-fd-muted-foreground">{fileName}</span>
+            {edited && <span className="shrink-0 text-xs text-fd-muted-foreground">(edited)</span>}
+          </div>
+        )}
+        <div className="ms-auto flex shrink-0 items-center gap-1.5">
           <ToolbarButton onClick={copy} icon={copied ? Tick02Icon : Copy01Icon} label={copied ? 'Copied' : 'Copy'} />
           {runnable && (
             <ToolbarButton
@@ -140,15 +185,17 @@ export function JavaPlayground({
         </div>
       </div>
 
-      <div className="bg-fd-card">
-        <JavaEditor
-          key={editorKey}
-          initial={original}
-          onChange={setSource}
-          onRun={runnable ? run : () => {}}
-          label={`Java code: ${fileName}`}
-        />
-      </div>
+      {/* Every file's editor stays mounted (only the active one is shown), so each keeps its own undo history */}
+      {originals.map((f, i) => (
+        <div key={`${editorKey}-${i}`} className="bg-fd-card" hidden={i !== active} role={multi ? 'tabpanel' : undefined}>
+          <JavaEditor
+            initial={f.source}
+            onChange={(src) => setSources((all) => all.map((old, j) => (j === i ? src : old)))}
+            onRun={runnable ? run : () => {}}
+            label={`Java code: ${names[i]}`}
+          />
+        </div>
+      ))}
 
       {runnable && args !== undefined && (
         <label className="flex items-center gap-2 border-t border-fd-border px-3 py-2">
@@ -164,7 +211,12 @@ export function JavaPlayground({
 
       {!runnable && (
         <p className="m-0 border-t border-fd-border px-3 py-2 text-xs text-fd-muted-foreground">
-          {note ? `${note} ` : ''}Run it on your computer with <code className="font-mono">java {fileName}</code>.
+          {note ? `${note} ` : ''}
+          {multi ? (
+            <>Run it on your computer: compile all the files together with <code className="font-mono">javac</code>, then run the class with <code className="font-mono">main</code>.</>
+          ) : (
+            <>Run it on your computer with <code className="font-mono">java {fileName}</code>.</>
+          )}
         </p>
       )}
 

@@ -50,9 +50,19 @@ function loadRuntime(): Promise<void> {
   return ready;
 }
 
-/** Run one program. Calls are queued, because CheerpJ can only run one program at a time. */
+/** One source file of a program. */
+export interface SourceFile {
+  /** what the reader sees, e.g. `bookdetails/Book.java` */
+  name: string;
+  source: string;
+}
+
+/**
+ * Run one program, made of one or more source files. Calls are queued, because CheerpJ can only
+ * run one program at a time.
+ */
 export function runJava(
-  source: string,
+  files: SourceFile[],
   stdin: string,
   args: string[],
   onPhase: (phase: Phase) => void,
@@ -62,7 +72,7 @@ export function runJava(
   const job = queue.then(async () => {
     busy = true;
     try {
-      return await run(source, stdin, args, onPhase, onOutput);
+      return await run(files, stdin, args, onPhase, onOutput);
     } finally {
       busy = false;
     }
@@ -72,13 +82,17 @@ export function runJava(
 }
 
 async function run(
-  source: string,
+  files: SourceFile[],
   stdin: string,
   args: string[],
   onPhase: (phase: Phase) => void,
   onOutput: (text: string) => void,
 ): Promise<RunResult> {
-  const { fileName, mainClass } = analyze(source);
+  const mainClass = findMainClass(files);
+  // javac is given each file directly, so folders don't matter to it: every file is written
+  // flat under /str/, named after its public type as javac requires.
+  const paths = files.map((f) => `/str/${fileNameOf(f.source)}`);
+  if (new Set(paths).size !== paths.length) throw new Error('Two files declare the same public class.');
 
   if (!ready) onPhase('starting');
   await loadRuntime();
@@ -100,13 +114,13 @@ async function run(
     // Fresh output folder per run, so classes from an earlier run can't leak in.
     const out = `/files/bytegarden/${Date.now()}-${++runs}/`;
     cheerpOSAddStringFile('/str/BytegardenRunner.java', RUNNER);
-    cheerpOSAddStringFile(`/str/${fileName}`, source);
+    files.forEach((f, i) => cheerpOSAddStringFile(paths[i], f.source));
     cheerpOSAddStringFile('/str/stdin.txt', stdin);
 
     sink.textContent = '';
     onPhase('compiling');
     const compiled = await cheerpjRunMain(
-      'com.sun.tools.javac.Main', out, `/str/${fileName}`, '/str/BytegardenRunner.java', '-d', out,
+      'com.sun.tools.javac.Main', out, ...paths, '/str/BytegardenRunner.java', '-d', out,
     );
     if (compiled !== 0) return { step: 'compile', exitCode: compiled, output: read() };
 
@@ -120,12 +134,27 @@ async function run(
   }
 }
 
+/** The class whose main method to run: the first file, in tab order, that has one. */
+function findMainClass(files: SourceFile[]): string {
+  for (const f of files) {
+    const main = analyze(f.source).mainClass;
+    if (main) return main;
+  }
+  throw new Error('No `public static void main(String[] args)` method found.');
+}
+
+/** The file name javac needs for this source: its public top-level type, or failing that its first type. */
+export function fileNameOf(source: string): string {
+  return analyze(source).fileName;
+}
+
 /**
  * Find the file name javac needs (the public top-level type) and the class whose main method
- * to run (as a binary name, e.g. `pkg.Outer$Inner`). Comments and string literals are blanked
- * first, so a commented-out main or a brace inside a string can't mislead it.
+ * to run (as a binary name, e.g. `pkg.Outer$Inner`), or null when there is no main. Comments and
+ * string literals are blanked first, so a commented-out main or a brace inside a string can't
+ * mislead it.
  */
-export function analyze(source: string): { fileName: string; mainClass: string } {
+export function analyze(source: string): { fileName: string; mainClass: string | null } {
   const code = source.replace(
     /"""[\s\S]*?"""|"(?:\\.|[^"\\\n])*"|'(?:\\.|[^'\\\n])*'|\/\*[\s\S]*?\*\/|\/\/[^\n]*/g,
     (m) => m.replace(/[^\n]/g, ' '),
@@ -134,6 +163,7 @@ export function analyze(source: string): { fileName: string; mainClass: string }
   const publicType = code.match(
     /\bpublic\s+(?:(?:abstract|final|sealed|non-sealed|strictfp|static)\s+)*(?:class|interface|enum|record)\s+(\w+)/,
   )?.[1];
+  const firstType = code.match(/\b(?:class|interface|enum|record)\s+(\w+)/)?.[1];
 
   // Walk declarations and braces to see which (possibly nested) type encloses main.
   const stack: (string | null)[] = [];
@@ -152,7 +182,6 @@ export function analyze(source: string): { fileName: string; mainClass: string }
       main = stack.filter(Boolean).join('$') || null;
     }
   }
-  if (!main) throw new Error('No `public static void main(String[] args)` method found.');
-  const fileName = `${publicType ?? main.split('$')[0]}.java`;
-  return { fileName, mainClass: pkg ? `${pkg}.${main}` : main };
+  const fileName = `${publicType ?? main?.split('$')[0] ?? firstType ?? 'Main'}.java`;
+  return { fileName, mainClass: main && (pkg ? `${pkg}.${main}` : main) };
 }

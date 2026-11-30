@@ -74,10 +74,13 @@ export function JavaEditor({
     });
     setMounted(true);
     return () => view.destroy();
-  }, [initial, label]);
+    // Only a new starting text rebuilds the editor. The label follows the file name, which changes
+    // as the reader renames the class, and rebuilding then would throw away their edits.
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [initial]);
 
   return (
-    <div className="relative max-h-[28rem] overflow-auto">
+    <div className="relative max-h-112 overflow-auto">
       {/* Shown before the editor loads (and without JavaScript) */}
       {!mounted && (
         <pre className="m-0 overflow-x-auto bg-transparent px-4 py-3 font-mono text-[13px] leading-[1.6]">{initial}</pre>
