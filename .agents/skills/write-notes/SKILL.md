@@ -1,6 +1,6 @@
 ---
 name: write-notes
-description: Write, expand, or revise a topic note (a README.md plus runnable example files) in this learning repository. Use when the user asks to add notes on a topic, turn their rough notes or outline into a proper note, add examples to a note, or fix or extend an existing note.
+description: Write, expand, or revise a topic note (a README.md plus runnable example files) or its practice questions (QUESTIONS.md) in this learning repository. Use when the user asks to add notes on a topic, turn their rough notes or outline into a proper note, add examples to a note, fix or extend an existing note, or write interview questions, tricky questions or Q&A for a topic.
 ---
 
 # Writing topic notes
@@ -13,6 +13,8 @@ These are the user's personal learning notes, and they will later be published o
 Before writing, read the language file for the note's language. It has the folder layout, the example-file conventions and how to compile and run code:
 
 - Java: [languages/java.md](languages/java.md)
+
+**Writing practice questions instead of a note?** Follow [questions.md](questions.md). It covers the `QUESTIONS.md` format, what makes a good tricky question, and how to verify every answer.
 
 ## Workflow
 
@@ -45,7 +47,7 @@ End with a short report:
 
 ## Note format
 
-Each topic is a folder holding a `README.md` and its example files. Match the existing notes:
+Each topic is a folder holding a `README.md`, its example files and, optionally, a `QUESTIONS.md` (see [questions.md](questions.md)). Match the existing notes:
 
 - `# Topic` as the H1, then `##` and `###` sections. No "Introduction" or "Conclusion" padding.
 - Short bullet points over long paragraphs. Nested bullets for sub-points.
