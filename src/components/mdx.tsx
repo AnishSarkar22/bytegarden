@@ -1,10 +1,12 @@
 import defaultMdxComponents from 'fumadocs-ui/mdx';
 import { DocsBody } from 'fumadocs-ui/layouts/spacious/page';
 import type { MDXComponents } from 'mdx/types';
+import { BitPlayground } from '@/components/widgets/bit-playground';
 
 export function getMDXComponents(components?: MDXComponents) {
   return {
     ...defaultMdxComponents,
+    BitPlayground,
     ...components,
   } satisfies MDXComponents;
 }
