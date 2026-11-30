@@ -1,6 +1,6 @@
 # Writing practice questions
 
-Each topic can have a `QUESTIONS.md` next to its `README.md`. It holds interview-style questions with full answers. It has two jobs:
+Each topic can have a `questions.mdx` page in its folder, next to its `index.mdx`. It shows in the sidebar under the topic, at `/docs/<language>/<group>/<topic>/questions`. It holds interview-style questions with full answers. It has two jobs:
 
 1. **Interview practice:** questions that are actually asked, especially the tricky ones where the obvious answer is wrong.
 2. **Deep understanding:** every answer explains *why* and *how*, not just *what*.
@@ -9,14 +9,14 @@ The accuracy rules in [SKILL.md](SKILL.md) apply in full. A wrong answer in a qu
 
 ## Workflow
 
-1. **Read the topic first.** Read the topic's `README.md`, its example files, and the language file's "Known traps". If the topic has no note yet, stop and offer to write the note first.
+1. **Read the topic first.** Read the topic's `index.mdx`, its example files, and the language file's "Known traps". If the topic has no note yet, stop and offer to write the note first.
 2. **Use the user's input.** If the user gave their own questions or guesses at answers, use them as the backbone. Keep their wording where it is correct, and correct their answers where they're wrong, explaining why.
 3. **Write the questions** following the format and mix below.
 4. **Verify every answer** (see [Verification](#verification)).
-5. **Link from the note.** Add one line at the end of the topic's `README.md`: `Practice: [interview questions on <topic>](QUESTIONS.md)`.
+5. **Link from the note.** Add one line at the end of the topic's `index.mdx`: `Practice: [interview questions on <topic>](/docs/<language>/<group>/<topic>/questions)`. Adding `questions.mdx` turns the topic into an expandable sidebar entry, so no `meta.json` change is needed.
 6. **Report back** as in SKILL.md, plus any **gaps**: questions whose answer needs something the note doesn't cover yet. List them as suggested additions to the note. Don't edit the note's content without asking.
 
-When editing an existing `QUESTIONS.md`, read it all first, add or fix only what was asked, and keep the numbering continuous.
+When editing an existing `questions.mdx`, read it all first, add or fix only what was asked, and keep the numbering continuous.
 
 ## What makes a good question
 
@@ -48,8 +48,11 @@ Avoid:
 
 ## Format
 
-````markdown
-# <Topic>: Practice Questions
+````mdx
+---
+title: "<Topic>: Practice Questions"
+icon: HelpCircleIcon
+---
 
 Answers are hidden. Try each question before opening its answer.
 
@@ -74,13 +77,13 @@ Is the `Box` object eligible for garbage collection?
 
 **Remember:** <one-line takeaway or the trap to watch for> (optional)
 
-Read more: [Reachability](README.md#reachability)
+Read more: [Reachability](/docs/java/under-the-hood/garbage-collection#reachability)
 
 </details>
 ````
 
 - Difficulty tag after the title: `Basic`, `Medium` or `Tricky`.
-- Keep a blank line after `<summary>...</summary>` and before `</details>`, or the markdown inside won't render.
+- Keep a blank line after `<summary>...</summary>` and before `</details>`, or the markdown inside won't render. The MDX gotchas in SKILL.md apply here too.
 - **Short answer first, in bold.** Then the explanation. Then a link to the section of the note that covers it.
 - For output questions, show the exact output in a `text` block inside the answer.
 - For "doesn't compile" answers, say which line fails and why, in plain words. Don't paste the full compiler message.
@@ -95,4 +98,5 @@ Before reporting, for every question:
 - [ ] Every "doesn't compile" answer was confirmed by actually compiling it.
 - [ ] Every snippet whose behaviour is non-deterministic (threads, GC, hash ordering) is asked as a question about what is **guaranteed**, never as "what does this print".
 - [ ] Every factual claim in an explanation is either checked with a test program or listed under "Needs your review".
-- [ ] Every "Read more" link points to a heading that exists in the README.
+- [ ] Every "Read more" link points to a heading that exists in the note.
+- [ ] `pnpm build` passes.

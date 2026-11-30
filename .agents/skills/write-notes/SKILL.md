@@ -1,11 +1,11 @@
 ---
 name: write-notes
-description: Write, expand, or revise a topic note (a README.md plus runnable example files) or its practice questions (QUESTIONS.md) in this learning repository. Use when the user asks to add notes on a topic, turn their rough notes or outline into a proper note, add examples to a note, fix or extend an existing note, or write interview questions, tricky questions or Q&A for a topic.
+description: Write, expand, or revise a topic note (an index.mdx page plus runnable example files) or its practice questions (questions.mdx) in this learning repository, which is also the Bytegarden site (Astro + Fumadocs). Use when the user asks to add notes on a topic, turn their rough notes or outline into a proper note, add examples to a note, fix or extend an existing note, or write interview questions, tricky questions or Q&A for a topic.
 ---
 
 # Writing topic notes
 
-These are the user's personal learning notes, and they will later be published on a public site. Two rules shape everything below:
+These are the user's personal learning notes, published as the Bytegarden site. The repo *is* the site: every note is an MDX page under `content/docs/`. Two rules shape everything below:
 
 1. **The user owns the content.** They decide what goes in and they write the key ideas in their own words. You structure, expand, add examples and verify. You do not replace their understanding with yours.
 2. **Every claim must be correct.** Readers trust notes. A wrong note is worse than a missing one.
@@ -14,7 +14,7 @@ Before writing, read the language file for the note's language. It has the folde
 
 - Java: [languages/java.md](languages/java.md)
 
-**Writing practice questions instead of a note?** Follow [questions.md](questions.md). It covers the `QUESTIONS.md` format, what makes a good tricky question, and how to verify every answer.
+**Writing practice questions instead of a note?** Follow [questions.md](questions.md). It covers the `questions.mdx` format, what makes a good tricky question, and how to verify every answer.
 
 ## Workflow
 
@@ -22,7 +22,7 @@ Before writing, read the language file for the note's language. It has the folde
 
 - **If the user gave rough notes, bullets or an outline:** use them as the backbone. Keep their wording wherever it is correct and clear.
 - **If the user gave only a topic name:** do not write the full note. Propose an outline (sections, the key points under each, and the planned example files) and stop for their approval or edits.
-- **If you are editing an existing note:** read the whole README and its example files first. Make targeted changes and do not rewrite sections the user didn't ask about. If you spot an error elsewhere, report it (see step 5) rather than silently changing it.
+- **If you are editing an existing note:** read the whole `index.mdx` and its example files first. Make targeted changes and do not rewrite sections the user didn't ask about. If you spot an error elsewhere, report it (see step 5) rather than silently changing it.
 
 ### 2. Draft the note
 
@@ -30,11 +30,11 @@ Follow the note format below. Pick examples that show the one idea being taught,
 
 ### 3. Write the example files
 
-Write the example files following the language file. Every code block in the README that shows output must come from a real run.
+Write the example files following the language file. Every code block in the note that shows output must come from a real run.
 
 ### 4. Verify (required)
 
-Run every check in the verification checklist below. If you can't compile or run code (for example, no toolchain installed), **stop and tell the user**. Do not present the note as finished, and do not invent output. The user can install the toolchain or explicitly accept an unverified draft. If they accept, put this comment at the top of the README: `<!-- UNVERIFIED: examples not executed -->`.
+Run every check in the verification checklist below. If you can't compile or run code (for example, no toolchain installed), **stop and tell the user**. Do not present the note as finished, and do not invent output. The user can install the toolchain or explicitly accept an unverified draft. If they accept, put this MDX comment right after the frontmatter: `{/* UNVERIFIED: examples not executed */}`.
 
 ### 5. Report back
 
@@ -47,12 +47,32 @@ End with a short report:
 
 ## Note format
 
-Each topic is a folder holding a `README.md`, its example files and, optionally, a `QUESTIONS.md` (see [questions.md](questions.md)). Match the existing notes:
+Each topic is a folder `content/docs/<language>/<group>/<topic>/` holding:
 
-- `# Topic` as the H1, then `##` and `###` sections. No "Introduction" or "Conclusion" padding.
+- `index.mdx`: the note. Its URL is `/docs/<language>/<group>/<topic>`.
+- The topic's example files, next to it.
+- Optionally `questions.mdx` (see [questions.md](questions.md)).
+
+The language file lists the groups. A group folder has a `meta.json` whose `pages` array sets the sidebar order. **Add every new topic's folder name to it**, or the page won't appear in the sidebar. A group's own `index.mdx` (like `oop/index.mdx`) is the overview page that opens the group.
+
+Match the existing notes:
+
+- Frontmatter instead of an H1. The page renders the title itself, so don't add a `#` heading:
+
+  ```mdx
+  ---
+  title: Operators and Expressions
+  description: Precedence, bitwise operators and type conversion.
+  icon: BinaryCodeIcon
+  ---
+  ```
+
+  `description` is optional. `icon` is a Hugeicons export name from the free set (https://hugeicons.com/icons, for example `VariableIcon`). A misspelt icon name fails the build.
+- `##` and `###` sections. No "Introduction" or "Conclusion" padding.
 - Short bullet points over long paragraphs. Nested bullets for sub-points.
-- Callouts as blockquotes: `> NOTE: ...` for key facts or gotchas.
-- Link to example files with a relative link: `[example of creating strings](String1.java)` or `For example, see [this code](CylinderTest.java)`.
+- Callouts use the Fumadocs component, not blockquotes: `<Callout>...</Callout>` for key facts or gotchas, `<Callout title="Rule">` for a rule, `<Callout type="warn">` for a common mistake.
+- Link to example files with their GitHub URL: `[this code](https://github.com/AnishSarkar22/java/blob/main/content/docs/java/oop/constructors/CylinderTest.java)`. A relative link to a `.java` file 404s on the site.
+- Link to other notes by site URL, with an anchor if needed: `[Stack and Heap Memory](/docs/java/under-the-hood/memory)`.
 - Short inline code blocks for illustration, with the language tag, and output as end-of-line comments:
 
   ```java
@@ -61,8 +81,10 @@ Each topic is a folder holding a `README.md`, its example files and, optionally,
   ```
 
 - Comparison tables when contrasting two or more concepts, with the aspect names in bold.
-- Images live in the repo-root `images/` folder and are referenced with a root-absolute path: `![Alt text](/images/name.png)`. Never reference an image that doesn't exist. If a diagram would help, say so in the report rather than linking a missing file.
+- Images live in `public/images/<language>/` and are referenced with a root-absolute path: `![Alt text](/images/java/name.png)`. Never reference an image that doesn't exist. If a diagram would help, say so in the report rather than linking a missing file.
 - Use bold sparingly, for the term being defined.
+- **MDX gotchas:** outside code, a `<` starts a component and `{` starts an expression. Put symbols like `<`, `<<`, `{}` and generics like `List<String>` in inline code, or escape them as `\<` and `\{`. HTML comments (`<!-- -->`) are invalid. Use `{/* */}`.
+- Interactive widgets (like `<BitPlayground />` in the operators note) are React components in `src/components/widgets/`, registered in `src/components/mdx.tsx`. Only use ones that exist.
 
 ### Content rules
 
@@ -84,9 +106,10 @@ Each topic is a folder holding a `README.md`, its example files and, optionally,
 Run through this before reporting:
 
 - [ ] Every example file compiles with no errors.
-- [ ] Every example file was run, and every output comment in the file and the README matches the real output.
-- [ ] Every snippet in the README is either taken from a verified example file or was checked with a scratch program.
-- [ ] Every relative link (example files, images, other notes) points to a file that exists.
+- [ ] Every example file was run, and every output comment in the file and the note matches the real output.
+- [ ] Every snippet in the note is either taken from a verified example file or was checked with a scratch program.
+- [ ] Every link (example files, images, other notes) points to a file or page that exists.
 - [ ] No compiled artifacts or scratch files were left in the repo (build in the scratchpad or a temp directory).
-- [ ] If a new topic folder was added, the repo-root `README.md` "Repository Structure" list was updated.
+- [ ] If a new topic folder was added, it is listed in its group's `meta.json`.
+- [ ] `pnpm build` passes (it catches MDX syntax errors, bad icon names and broken components).
 - [ ] Every uncertain or version-specific claim is listed in the report.

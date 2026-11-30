@@ -6,24 +6,28 @@ Write for **Java 21 (LTS)** unless the user says otherwise. When a feature is ne
 
 ## Folder layout
 
-Topics are grouped by area at the repo root:
+Java notes live in `content/docs/java/`, one folder per group, one folder per topic inside it:
 
-- `core-concepts/`: JVM, memory (stack and heap), data types, variables, operators, strings
-- `input-output/`: printing, input methods, Scanner
+- `basics/`: data types, variables, operators, strings
+- `input-output/`: printing, Scanner, input methods
 - `control-flow/`: conditional statements, loops
-- `data-structures/`: arrays, collections, sorting
-- `oops/`: classes and objects, constructors, inheritance, polymorphism, abstraction, interfaces, relationships, data hiding
-- `advanced-topics/`: multithreading, exception handling, garbage collection
-- `Methods/`, `recursion/`, `regular-expressions/`, `packageManagement/`
+- `methods/`: the methods note is the group's `index.mdx`; recursion
+- `data-structures/`: arrays, sorting
+- `oop/`: the OOP overview is the group's `index.mdx`; classes and objects, constructors, data hiding, abstraction, inheritance, interfaces, polymorphism, relationships
+- `under-the-hood/`: JVM, memory (stack and heap), garbage collection
+- `advanced/`: exception handling, multithreading, regular expressions, packages
+- `practice/`: standalone practice problems (no note)
 
-Put a new topic in a kebab-case subfolder of the closest area (for example, `data-structures/collections/`). Ask the user if no area fits. Don't create a new top-level area without asking.
+Some topic folders hold examples but no note yet (`oop/inheritance/`, `data-structures/sorting/`, `advanced/packages/`). When writing their note, add `index.mdx` there and list the folder in the group's `meta.json`.
+
+Put a new topic in a kebab-case folder in the closest group (for example, `data-structures/collections/`). Ask the user if no group fits. Don't create a new group without asking.
 
 ## Example files
 
 - One concept per file. Name it in PascalCase after what it shows (`StringPool.java`, `ConstructorChaining.java`). The public class name must match the file name.
 - Start each file with a one-line `//` comment saying what the file demonstrates.
 - Include a `public static void main(String[] args)` so it runs on its own.
-- Use the default package (no `package` line), except under `packageManagement/`, where packages are the point of the example.
+- Use the default package (no `package` line), except in `advanced/packages/`, where packages are the point of the example (`package bookdetails;`, compiled from the `packages/` folder).
 - Helper classes may live in the same file as non-public classes.
 - Put the real output next to the line that prints it, as a comment: `System.out.println(str3); // CD`.
 - Use Java naming conventions, 4-space indentation, and opening braces on the same line.
