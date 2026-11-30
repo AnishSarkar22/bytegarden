@@ -1,0 +1,23 @@
+@import 'tailwindcss';
+@import 'fumadocs-ui/css/neutral.css';
+@import 'fumadocs-ui/css/generated/spacious.css';
+@import 'fumadocs-ui/css/preset.css';
+
+/* Accent colour, the same amber fumadocs.dev uses */
+:root {
+  --color-fd-primary: hsl(41, 100%, 40%);
+  --color-fd-primary-foreground: hsl(41, 100%, 8%);
+}
+
+.dark {
+  --color-fd-primary: #fff383;
+  --color-fd-primary-foreground: hsl(41, 100%, 8%);
+}
+
+html {
+  scrollbar-gutter: stable;
+}
+
+body {
+  background-color: var(--color-fd-background);
+}
