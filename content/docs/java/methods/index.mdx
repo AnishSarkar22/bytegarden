@@ -3,6 +3,9 @@ title: "Methods"
 icon: FunctionIcon
 ---
 
+import overloadingCode from './overloading.java?raw';
+import overridingInheritCode from './OverridingInherit.java?raw';
+
 - Methods are **members of classes** that provide functionality (behavior) for the class. They are the Java equivalent of functions in other programming languages, but with object-oriented principles applied.
 - Early (Monolithic) programming involved writing programs as a single piece, making large codebases difficult to manage and limiting maintainability.
 - **Benefits** in OOPS:
@@ -138,7 +141,9 @@ public class Main {
 
 ## Method Overloading
 
-- It is a feature in Java that allows you to define multiple methods with the _same name_ but with _different parameter lists_. This enables you to perform similar operations with different types or numbers of parameters. See [method overloading example](https://github.com/AnishSarkar22/java/blob/main/content/docs/java/methods/overloading.java)
+- It is a feature in Java that allows you to define multiple methods with the _same name_ but with _different parameter lists_. This enables you to perform similar operations with different types or numbers of parameters. See method overloading example (`overloading.java`, below)
+
+  <JavaPlayground code={overloadingCode} runnable={false} note={"It has no main method; it only shows the overloaded methods."} />
 
 ### Rules for Overloading
 
@@ -157,8 +162,11 @@ public class Main {
 - At runtime, the actual object type determines which overridden method is used, while the reference type determines the overloaded method at compile time
 - **Polymorphism** applies to overriding, not to overloading
 - Overriding is a _run-time concept (Dynamic Binding)_ while overloading is a _compile-time concept (Static Binding)_
-- Overriding in Inheritance ([example](https://github.com/AnishSarkar22/java/blob/main/content/docs/java/methods/OverridingInherit.java))
+- Overriding in Inheritance (example (`OverridingInherit.java`, below))
   - The overridden method in subclass has the same signature as the superclass method
+
+  <JavaPlayground code={overridingInheritCode} />
+
 - When a subclass inherits from a superclass:
   - It initially gets all methods from the superclass
   - If it overrides a method, the superclass version is "shadowed" or hidden

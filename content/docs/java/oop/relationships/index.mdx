@@ -3,6 +3,10 @@ title: "Relationships between Classes"
 icon: HierarchyIcon
 ---
 
+import bankAssociationCode from './BankAssociation.java?raw';
+import instituteManagementCode from './InstituteManagement.java?raw';
+import companyStructureCode from './CompanyStructure.java?raw';
+
 - There are 2 types of relationship between classes
   1. Inheritance
      - Generalization (parent-child relationship, "is-a" relationship)
@@ -95,8 +99,10 @@ icon: HierarchyIcon
      }
      ```
 
-- [Example of Association](https://github.com/AnishSarkar22/java/blob/main/content/docs/java/oop/relationships/BankAssociation.java). Also see this image for better understanding.\
+- Example of Association (`BankAssociation.java`, below). Also see this image for better understanding.\
   ![bank employee association](/images/java/bank-employee-association.png)
+
+  <JavaPlayground code={bankAssociationCode} />
 
 - **Link:** Similar in concept but differ in their level of abstraction and context
 
@@ -116,8 +122,10 @@ Key Points:
 - Container and contained objects can exist _independently_
 - Weaker relationship (loosely coupled) compared to Composition
 - Unidirectional in nature
-- [Example of aggregation](https://github.com/AnishSarkar22/java/blob/main/content/docs/java/oop/relationships/InstituteManagement.java)
+- Example of aggregation (`InstituteManagement.java`, below)
   ![Aggregation is denoted by this](/images/java/aggregation.png)
+
+  <JavaPlayground code={instituteManagementCode} />
 
 Characteristics:
 
@@ -140,8 +148,10 @@ Key Points:
 
 - Lifetime of parts are controlled by whole
 
-- [Example of composition](https://github.com/AnishSarkar22/java/blob/main/content/docs/java/oop/relationships/CompanyStructure.java)\
+- Example of composition (`CompanyStructure.java`, below)\
   ![Composition is denoted by this](/images/java/composition.png)
+
+  <JavaPlayground code={companyStructureCode} />
 
 - Characteristics:
 

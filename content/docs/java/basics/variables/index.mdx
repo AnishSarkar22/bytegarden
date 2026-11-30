@@ -3,6 +3,8 @@ title: "Variables"
 icon: VariableIcon
 ---
 
+import staticFinalCode from './StaticFinal.java?raw';
+
 <Callout>
   Java’s pass-by-value approach is designed for simplicity and consistency. By always passing a copy (either of the value or the reference), Java avoids the complexities of pass-by-reference, which can lead to unexpected behaviors in some cases. **Java is not pass-by-reference**
 </Callout>
@@ -32,7 +34,9 @@ icon: VariableIcon
 - Stop class inheritance
 - Ensure design integrity
 - Enhance security in APIs
-- To understand better, see [this code](https://github.com/AnishSarkar22/java/blob/main/content/docs/java/basics/variables/StaticFinal.java)
+- To understand better, see this code (`StaticFinal.java`, below)
+
+  <JavaPlayground code={staticFinalCode} />
 
 ### Characteristics of Final
 
@@ -70,7 +74,7 @@ icon: VariableIcon
 - Declares members that belong to the class itself, not to instances
 - Creates shared resources across all instances
 - Enables utility functionality without object creation
-- For example, static variables can be accessed by using `useColor(Color.BLACK)` instead of using `Color myColorBlack = new Color()`. To understand better, see [this code](https://github.com/AnishSarkar22/java/blob/main/content/docs/java/basics/variables/StaticFinal.java)
+- For example, static variables can be accessed by using `useColor(Color.BLACK)` instead of using `Color myColorBlack = new Color()`. To understand better, see this code (`StaticFinal.java`, above)
 
 ### Characteristics of Static
 

@@ -3,6 +3,10 @@ title: "Stack and Heap Memory"
 icon: RamMemoryIcon
 ---
 
+import stackFrameDemoCode from './StackFrameDemo.java?raw';
+import stackOverflowDemoCode from './StackOverflowDemo.java?raw';
+import heapReferenceDemoCode from './HeapReferenceDemo.java?raw';
+
 - While a program runs, the JVM splits its memory into separate areas
 - The two you deal with all the time are the **stack** (method calls and their local variables) and the **heap** (objects)
 - Knowing what lives where explains how references work, why `==` compares objects the way it does, and where `StackOverflowError` and `OutOfMemoryError` come from
@@ -45,10 +49,14 @@ static void first(int x) {
 }
 ```
 
-For example, see [this code](https://github.com/AnishSarkar22/java/blob/main/content/docs/java/under-the-hood/memory/StackFrameDemo.java). From inside `second()` the call stack is `[second, first, main]`, and `main`'s `x` is still `10` after `first` changes its own `x` to `15`.
+For example, see this code (`StackFrameDemo.java`, below). From inside `second()` the call stack is `[second, first, main]`, and `main`'s `x` is still `10` after `first` changes its own `x` to `15`.
+
+<JavaPlayground code={stackFrameDemoCode} />
 
 - The spec allows stacks to be either fixed-size or growable. In HotSpot, each thread's stack has a fixed maximum size, set when the thread starts. The default depends on the platform and can be changed with `-Xss` (for example `java -Xss4m MyProgram`)
-- If calls go too deep, there is no room for another frame and the JVM throws **`StackOverflowError`**. The usual cause is recursion with no base case or a wrong one. See [this code](https://github.com/AnishSarkar22/java/blob/main/content/docs/java/under-the-hood/memory/StackOverflowDemo.java)
+- If calls go too deep, there is no room for another frame and the JVM throws **`StackOverflowError`**. The usual cause is recursion with no base case or a wrong one. See this code (`StackOverflowDemo.java`, below)
+
+  <JavaPlayground code={stackOverflowDemoCode} runnable={false} note={"Recursion this deep freezes the browser tab."} />
 
 <Callout>
   The depth at which the stack overflows is not fixed. It changes with the JVM, the platform, `-Xss`, and even from one run to the next.
@@ -98,7 +106,9 @@ System.out.println(p1 == p2);    // true (same object)
 - `new` always creates a new object, so two objects with the same content are still different: `==` on them is `false`
 - `==` on references checks whether they point to the **same object**. To compare content, use `equals()` (see [Strings](/docs/java/basics/strings))
 
-For the full example, see [this code](https://github.com/AnishSarkar22/java/blob/main/content/docs/java/under-the-hood/memory/HeapReferenceDemo.java).
+For the full example, see this code (`HeapReferenceDemo.java`, below).
+
+<JavaPlayground code={heapReferenceDemoCode} />
 
 ## Where Each Kind of Variable Lives
 

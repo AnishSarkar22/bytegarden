@@ -3,6 +3,10 @@ title: "Operators and Expressions"
 icon: BinaryCodeIcon
 ---
 
+import bitwise from './Bitwise.java?raw';
+import swap from './Swap.java?raw';
+import merge from './Merge.java?raw';
+
 <Callout>
   Decresing order of precedence
 </Callout>
@@ -40,6 +44,10 @@ icon: BinaryCodeIcon
 
 <BitPlayground />
 
+Unsigned right shift on a negative number:
+
+<JavaPlayground code={bitwise} />
+
 ## Bit Manipulation Techniques
 
 - Merging (Using OR operation)
@@ -48,6 +56,12 @@ icon: BinaryCodeIcon
 - Masking (Using AND operation)
   1. Used to check if specific bits are set (or marked)
   2. Can check one or multiple bits at once
+
+Swapping two numbers with XOR, without a third variable:
+
+<JavaPlayground code={swap} />
+
+<JavaPlayground code={merge} />
 
 ## Type Conversion
 
