@@ -1,7 +1,6 @@
 {
-  "title": "Input and output",
+  "title": "Input",
   "pages": [
-    "printing",
     "scanner",
     "input-methods"
   ]

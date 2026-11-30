@@ -37,7 +37,7 @@ true
 
 **Remember:** `==` asks "same object?", `equals()` asks "same text?". For strings you almost always mean `equals()`.
 
-Read more: [String Constant Pool](/docs/java/basics/strings#string-constant-pool)
+Read more: [String Constant Pool](/docs/java/data-memory/strings#string-constant-pool)
 
 </details>
 
@@ -65,7 +65,7 @@ To keep the result, assign it: `s = s.toUpperCase();` makes `s` refer to the new
 
 **Remember:** a `String` method that "changes" the text always returns a new string. If you don't use the return value, nothing happened.
 
-Read more: [Common Pitfalls](/docs/java/basics/strings#common-pitfalls)
+Read more: [Common Pitfalls](/docs/java/data-memory/strings#common-pitfalls)
 
 </details>
 
@@ -101,7 +101,7 @@ System.out.println(new String(chars)); // Java
 System.out.println(s);                 // java (the original is untouched)
 ```
 
-Read more: [Basic Methods](/docs/java/basics/strings#basic-methods)
+Read more: [Basic Methods](/docs/java/data-memory/strings#basic-methods)
 
 </details>
 
@@ -139,7 +139,7 @@ Valid indexes for `substring` run from `0` to `length()`, both included. `charAt
 
 **Remember:** start is included, end is excluded, and `length()` is a legal boundary for `substring` but not for `charAt`.
 
-Read more: [Substring Methods](/docs/java/basics/strings#substring-methods)
+Read more: [Substring Methods](/docs/java/data-memory/strings#substring-methods)
 
 </details>
 
@@ -173,7 +173,7 @@ What does this print?
 
 **Remember:** only rely on the **sign**: negative means "comes before", 0 means equal, positive means "comes after". Code like `if (a.compareTo(b) == -1)` is a bug, because the result can be `-32`.
 
-Read more: [Comparison Methods](/docs/java/basics/strings#comparison-methods), [ASCII Values](/docs/java/basics/data-types#ascii-values)
+Read more: [Comparison Methods](/docs/java/data-memory/strings#comparison-methods), [ASCII Values](/docs/java/getting-started/data-types#ascii-values)
 
 </details>
 
@@ -208,7 +208,7 @@ Putting the literal first is a common habit: if `answer` is `null`, `"yes".equal
 
 **Remember:** `==` on strings sometimes *seems* to work in tests that only use literals, then fails with real input. Use `equals()`.
 
-Read more: [Common Pitfalls](/docs/java/basics/strings#common-pitfalls)
+Read more: [Common Pitfalls](/docs/java/data-memory/strings#common-pitfalls)
 
 </details>
 
@@ -242,7 +242,7 @@ cab
 
 **Remember:** a `char` plus a `char` is an `int`, not a two-letter string. Start with `""` or a string if you want text.
 
-Read more: [Type Conversion](/docs/java/basics/operators#type-conversion)
+Read more: [Type Conversion](/docs/java/getting-started/operators#type-conversion)
 
 </details>
 
@@ -276,7 +276,7 @@ true
 
 **Remember:** literals and constant expressions are pooled. Anything joined at runtime is a new object. One more reason never to compare strings with `==`.
 
-Read more: [String Constant Pool](/docs/java/basics/strings#string-constant-pool)
+Read more: [String Constant Pool](/docs/java/data-memory/strings#string-constant-pool)
 
 </details>
 
@@ -310,7 +310,7 @@ false
 
 **Remember:** `intern()` returns the pooled copy. It doesn't turn the object you call it on into a pooled one.
 
-Read more: [String Constant Pool](/docs/java/basics/strings#string-constant-pool)
+Read more: [String Constant Pool](/docs/java/data-memory/strings#string-constant-pool)
 
 </details>
 
@@ -338,7 +338,7 @@ In HotSpot (the usual JVM), the pooled object for a literal is created lazily, t
 
 **Remember:** `new` makes one object. The pool only grows if the literal is new to it.
 
-Read more: [Heap Memory](/docs/java/basics/strings#heap-memory)
+Read more: [Heap Memory](/docs/java/data-memory/strings#heap-memory)
 
 </details>
 
@@ -367,7 +367,7 @@ Compare that with `s.concat("x")`, which calls a method on `s` and throws a `Nul
 
 **Remember:** `+` on strings never throws for `null`, but it quietly puts the word `null` into your text. That's usually a bug that's harder to spot than an exception.
 
-Read more: [Common Pitfalls](/docs/java/basics/strings#common-pitfalls)
+Read more: [Common Pitfalls](/docs/java/data-memory/strings#common-pitfalls)
 
 </details>
 
@@ -401,7 +401,7 @@ This is safe only because strings are immutable: sharing an object is harmless w
 
 **Remember:** "string methods return a new string" means "they never change the old one". It doesn't promise a different object every time.
 
-Read more: [Modification Methods](/docs/java/basics/strings#modification-methods)
+Read more: [Modification Methods](/docs/java/data-memory/strings#modification-methods)
 
 </details>
 
@@ -439,7 +439,7 @@ Java!
 
 **Remember:** a method can change an object you pass in (if the object is mutable), but it can never make the caller's variable point somewhere else.
 
-Read more: [Java Is Always Pass-by-Value](/docs/java/under-the-hood/memory#java-is-always-pass-by-value)
+Read more: [Java Is Always Pass-by-Value](/docs/java/data-memory/memory#java-is-always-pass-by-value)
 
 </details>
 
@@ -495,6 +495,6 @@ Give the main reasons Java's designers made `String` immutable.
 
 **Remember:** immutability is what makes sharing safe. When you need text that changes, use `StringBuilder`.
 
-Read more: [Creating Strings](/docs/java/basics/strings#creating-strings)
+Read more: [Creating Strings](/docs/java/data-memory/strings#creating-strings)
 
 </details>

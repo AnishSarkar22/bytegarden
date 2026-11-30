@@ -102,7 +102,7 @@ System.out.println(p1 == p2);    // true (same object)
 ```
 
 - `new` always creates a new object, so two objects with the same content are still different: `==` on them is `false`
-- `==` on references checks whether they point to the **same object**. To compare content, use `equals()` (see [Strings](/docs/java/basics/strings))
+- `==` on references checks whether they point to the **same object**. To compare content, use `equals()` (see [Strings](/docs/java/data-memory/strings))
 
 For the full example, see this code (`HeapReferenceDemo.java`, below).
 
@@ -162,7 +162,7 @@ System.out.println(p1.name); // Meera (p1 still points to the old object)
 
 - String literals are kept in a **String pool** so identical literals share one object
 - The pool has been on the heap since Java 7
-- Details and examples are in the [Strings](/docs/java/basics/strings) note
+- Details and examples are in the [Strings](/docs/java/data-memory/strings) note
 
 ## Garbage Collection
 

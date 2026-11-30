@@ -5,14 +5,14 @@
   "root": true,
   "pages": [
     "index",
-    "basics",
-    "input-output",
+    "getting-started",
+    "input",
     "control-flow",
     "methods",
-    "data-structures",
+    "data-memory",
     "oop",
-    "under-the-hood",
     "advanced",
+    "under-the-hood",
     "practice"
   ]
 }

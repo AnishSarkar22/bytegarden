@@ -108,7 +108,7 @@ Match the existing notes:
   - `X.out`: its output. **Never write it by hand.** After adding or changing an example, run `pnpm examples`, which compiles and runs every example whose output a note shows (with its `.in` and `.args`) on a real JDK and saves the output. `pnpm examples:check` changes nothing and fails if any output is out of date, any example doesn't compile, or any `.java` file isn't shown by a note. GitHub runs it on every push.
 
   Leave out the Output tab (show only the code) when the output isn't the same on every run (threads, timings, hash ordering, garbage collection), when the program never ends (a deadlock demo), when it has no `main`, or when the output is huge (a `StackOverflowError` trace). Say in the text what to look for instead.
-- Link to other notes by site URL, with an anchor if needed: `[Stack and Heap Memory](/docs/java/under-the-hood/memory)`.
+- Link to other notes by site URL, with an anchor if needed: `[Stack and Heap Memory](/docs/java/data-memory/memory)`.
 - Short inline code blocks for illustration, with the language tag, and output as end-of-line comments:
 
   ```java

@@ -11,7 +11,7 @@ content/docs/
 └── java/
     ├── meta.json                 course title, icon, order of groups
     ├── index.mdx                 course overview
-    └── basics/                   one folder per group
+    └── getting-started/          one folder per group
         ├── meta.json             group title and page order
         └── operators/            one folder per topic
             ├── index.mdx         the note
@@ -21,14 +21,14 @@ public/images/java/               images used in the notes
 src/                              site code (layout, widgets, search)
 ```
 
-Groups in the Java course: `basics`, `input-output`, `control-flow`, `methods`, `data-structures`, `oop`, `under-the-hood`, `advanced`, plus `practice` for standalone problems.
+Groups in the Java course, in route order: `getting-started`, `input`, `control-flow`, `methods`, `data-memory`, `oop`, `advanced`, `under-the-hood`, plus `practice` for standalone problems. The route map on the course overview page is drawn from this order (the `meta.json` files), so it updates itself when you add a note.
 
 ## Running an example
 
 Each example runs on its own from its topic folder:
 
 ```bash
-cd content/docs/java/basics/operators
+cd content/docs/java/getting-started/operators
 java Swap.java
 ```
 

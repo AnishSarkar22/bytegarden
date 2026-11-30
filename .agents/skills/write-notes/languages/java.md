@@ -6,21 +6,23 @@ Write for **Java 21 (LTS)** unless the user says otherwise. When a feature is ne
 
 ## Folder layout
 
-Java notes live in `content/docs/java/`, one folder per group, one folder per topic inside it:
+Java notes live in `content/docs/java/`, one folder per group, one folder per topic inside it.
 
-- `basics/`: data types, variables, operators, strings
-- `input-output/`: printing, Scanner, input methods
+The groups follow the course route, the order a learner reads them in (the route map on the Java overview page is drawn from this order):
+
+- `getting-started/`: printing, data types, variables, operators
+- `input/`: Scanner, input methods
 - `control-flow/`: conditional statements, loops
 - `methods/`: the methods note is the group's `index.mdx`; recursion
-- `data-structures/`: arrays, sorting
-- `oop/`: the OOP overview is the group's `index.mdx`; classes and objects, constructors, data hiding, abstraction, inheritance, interfaces, polymorphism, relationships
-- `under-the-hood/`: JVM, memory (stack and heap), garbage collection
-- `advanced/`: exception handling, multithreading, regular expressions, packages
+- `data-memory/`: arrays, sorting, stack and heap memory, strings, regular expressions
+- `oop/`: the OOP overview is the group's `index.mdx`; classes and objects, constructors, data hiding, inheritance, polymorphism, abstraction, interfaces, relationships
+- `advanced/`: packages, exception handling, multithreading
+- `under-the-hood/`: JVM, garbage collection
 - `practice/`: standalone practice problems (no note)
 
-Some topic folders hold examples but no note yet (`oop/inheritance/`, `data-structures/sorting/`, `advanced/packages/`). When writing their note, add `index.mdx` there and list the folder in the group's `meta.json`.
+Keep that order meaningful: a note should only rely on notes that come before it in the route. If a new note needs something that comes later, say so to the user rather than linking forward silently.
 
-Put a new topic in a kebab-case folder in the closest group (for example, `data-structures/collections/`). Ask the user if no group fits. Don't create a new group without asking.
+Put a new topic in a kebab-case folder in the closest group (for example, `data-memory/collections/`). Ask the user if no group fits. Don't create a new group without asking.
 
 ## Example files
 

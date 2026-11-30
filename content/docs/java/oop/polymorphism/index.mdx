@@ -7,3 +7,86 @@ icon: ShuffleIcon
 - Achieved through two mechanisms:
   - Method Overloading (Compile-time Polymorphism)
   - Method Overriding (Runtime Polymorphism)
+- Overloading is covered in [Methods](/docs/java/methods#method-overloading), so this note is about overriding
+
+## Method Overriding
+
+<Callout>
+  Always use @Override annotation. Clearly indicates intention to override.
+</Callout>
+
+- Overriding means having two methods with the **same name and parameters**: one in the parent class and one in the child class. It allows the child class to provide a specific implementation for a method already defined in the parent class
+- At runtime, the actual object type determines which overridden method is used, while the reference type determines the overloaded method at compile time
+- **Polymorphism** applies to overriding, not to overloading
+- Overriding is a _run-time concept (Dynamic Binding)_ while overloading is a _compile-time concept (Static Binding)_
+- Overriding in Inheritance (example (`OverridingInherit.java`, below))
+  - The overridden method in subclass has the same signature as the superclass method
+
+  <include meta='tab="OverridingInherit.java"'>./OverridingInherit.java</include>
+
+  <include lang="text" meta='tab="Output"'>./OverridingInherit.out</include>
+
+- More examples (tabs below):
+  - `Overriding.java`: an `Animal` reference holds a `Dog`, so `Dog`'s `sound()` runs
+  - `OverrideCar.java`: the reference type decides which methods can be called; the object type decides which version runs. `LuxuryCar`'s `openRoof()` can't be called through a `Car` reference
+  - `OverrideTV.java`: the same idea with `@Override` on every overriding method
+
+  <include meta='tab="Overriding.java"'>./Overriding.java</include>
+
+  <include lang="text" meta='tab="Overriding.java"'>./Overriding.out</include>
+
+  <include meta='tab="OverrideCar.java"'>./OverrideCar.java</include>
+
+  <include lang="text" meta='tab="OverrideCar.java"'>./OverrideCar.out</include>
+
+  <include meta='tab="OverrideTV.java"'>./OverrideTV.java</include>
+
+  <include lang="text" meta='tab="OverrideTV.java"'>./OverrideTV.out</include>
+
+- When a subclass inherits from a superclass:
+  - It initially gets all methods from the superclass
+  - If it overrides a method, the superclass version is "shadowed" or hidden
+  - Only one version of the method can be active - the subclass version takes precedence
+
+![Overriding v/s Overloading](/images/java/overriding-overloading.png)
+
+| Feature           | Method Overloading        | Method Overriding           |
+| ----------------- | ------------------------- | --------------------------- |
+| Timing            | Compile-time              | Run-time                    |
+| Parameters        | Must be different         | Must be same                |
+| Return Type       | Can be different          | Must be same (or covariant) |
+| Scope             | Same class or inheritance | Only through inheritance    |
+| Binding           | Static binding            | Dynamic binding             |
+| Method Resolution | Based on parameter list   | Based on object type        |
+
+## Static Binding v/s Dynamic Binding
+
+| Aspect          | Static Binding                 | Dynamic Binding                                    |
+| --------------- | ------------------------------ | -------------------------------------------------- |
+| Resolution Time | Compile-time                   | Run-time                                           |
+| Method Type     | Final, static, private methods | Virtual/overridden methods                         |
+| Performance     | Faster                         | Relatively slower                                  |
+| Polymorphism    | Method overloading             | Method overriding                                  |
+| Example         | `Math.max(10, 20)`             | `animal.makeSound()` where animal could be Dog/Cat |
+| Type Checking   | Based on reference type        | Based on object type                               |
+| Memory          | Less memory                    | More memory (virtual table)                        |
+| Also Known As   | Early binding                  | Late binding                                       |
+
+## Dynamic Method Dispatch (or run-time polymorphism)
+
+- **Definition:** When a superclass reference holds a subclass object and an overridden method is called
+- **Definition:** A runtime mechanism where Java determines which method implementation to call based on the actual object type rather than the reference type
+- **Key Rule:** Method call is determined by the actual _object type_, not the reference type
+- When a subclass overrides a method from its superclass, the overridden method in the subclass is executed when called on an instance of the subclass, even if the reference to the object is of the superclass type
+- For example, the overridden method in superclass becomes hidden for subclass objects
+- A superclass reference can have an object of subclass
+
+```java
+Superclass_name s = new Subclass_name();
+```
+
+- A subclass reference cannot have an object of superclass
+
+```java
+Subclass_name su = new Superclass_name();
+```

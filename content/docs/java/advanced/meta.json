@@ -1,9 +1,8 @@
 {
   "title": "Advanced",
   "pages": [
+    "packages",
     "exception-handling",
-    "multithreading",
-    "regular-expressions",
-    "packages"
+    "multithreading"
   ]
 }
