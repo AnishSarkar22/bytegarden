@@ -71,7 +71,25 @@ Match the existing notes:
 - `##` and `###` sections. No "Introduction" or "Conclusion" padding.
 - Short bullet points over long paragraphs. Nested bullets for sub-points.
 - Callouts use the Fumadocs component, not blockquotes: `<Callout>...</Callout>` for key facts or gotchas, `<Callout title="Rule">` for a rule, `<Callout type="warn">` for a common mistake.
-- Link to example files with their GitHub URL: `[this code](https://github.com/AnishSarkar22/java/blob/main/content/docs/java/oop/constructors/CylinderTest.java)`. A relative link to a `.java` file 404s on the site.
+- **Examples:** the repo is private, so never link to GitHub or to a `.java` file (a relative link 404s on the site). Show every example file in the note with the Java playground, where the example is relevant. Readers can read, copy, edit and run it in the browser. Put the imports right after the frontmatter:
+
+  ```mdx
+  import swapCode from './Swap.java?raw';
+
+  <JavaPlayground code={swapCode} />
+  ```
+
+  In the text, refer to it by file name: ``see this code (`Swap.java`, below)``. Options:
+  - `stdin="Ada\n36"`: sample input for programs that read `System.in` (the reader can change it).
+  - `args="Hello World"`: command-line arguments for `main`.
+  - `runnable={false} note="<why>"`: shows the code without a Run button. Use it when the program can't run correctly in a browser.
+
+  The playground runs Java 21 in the browser with CheerpJ, which differs from a real JVM in ways that matter for notes. Before relying on it, run the example in the playground (or check the list below) and compare with `java File.java`. Use `runnable={false}` for programs that:
+  - never end (deadlocks, servers, infinite loops), since they freeze the reader's tab
+  - recurse very deeply (`StackOverflowError` demos) or allocate heavily (leak demos), which freeze the tab
+  - depend on garbage collection details (weak references being cleared), which behave differently
+  - print the message of an exception the JVM throws (`e.getMessage()` on `/ by zero` gives `null` in the browser; messages your own code passes to an exception are fine)
+  - need JVM flags such as `-Xlog:gc`
 - Link to other notes by site URL, with an anchor if needed: `[Stack and Heap Memory](/docs/java/under-the-hood/memory)`.
 - Short inline code blocks for illustration, with the language tag, and output as end-of-line comments:
 
@@ -108,7 +126,8 @@ Run through this before reporting:
 - [ ] Every example file compiles with no errors.
 - [ ] Every example file was run, and every output comment in the file and the note matches the real output.
 - [ ] Every snippet in the note is either taken from a verified example file or was checked with a scratch program.
-- [ ] Every link (example files, images, other notes) points to a file or page that exists.
+- [ ] Every link (images, other notes) points to a file or page that exists, and nothing links to GitHub or to a `.java` file.
+- [ ] Every example file referenced by the note is shown with `<JavaPlayground>`, and each runnable one gives the same output in the playground as with `java File.java`.
 - [ ] No compiled artifacts or scratch files were left in the repo (build in the scratchpad or a temp directory).
 - [ ] If a new topic folder was added, it is listed in its group's `meta.json`.
 - [ ] `pnpm build` passes (it catches MDX syntax errors, bad icon names and broken components).
