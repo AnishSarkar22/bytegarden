@@ -13,9 +13,9 @@ The groups follow the course route, the order a learner reads them in (the route
 - `getting-started/`: printing, data types, variables, operators
 - `input/`: Scanner, input methods
 - `control-flow/`: conditional statements, loops
-- `methods/`: the methods note is the group's `index.mdx`; recursion
+- `methods/`: method basics, recursion
 - `data-memory/`: arrays, sorting, stack and heap memory, strings, regular expressions
-- `oop/`: the OOP overview is the group's `index.mdx`; classes and objects, constructors, data hiding, inheritance, polymorphism, abstraction, interfaces, relationships
+- `oop/`: introduction to OOP, classes and objects, constructors, data hiding, inheritance, polymorphism, abstraction, interfaces, relationships
 - `advanced/`: packages, exception handling, multithreading
 - `under-the-hood/`: JVM, garbage collection
 - `practice/`: standalone practice problems (no note)

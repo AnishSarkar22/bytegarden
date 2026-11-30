@@ -53,7 +53,7 @@ Each topic is a folder `content/docs/<language>/<group>/<topic>/` holding:
 - The topic's example files, next to it.
 - Optionally `questions.mdx` (see [questions.md](questions.md)).
 
-The language file lists the groups. A group folder has a `meta.json` whose `pages` array sets the sidebar order. **Add every new topic's folder name to it**, or the page won't appear in the sidebar. A group's own `index.mdx` (like `oop/index.mdx`) is the overview page that opens the group.
+The language file lists the groups. A group folder has a `meta.json` whose `pages` array sets the sidebar order. **Add every new topic's folder name to it**, or the page won't appear in the sidebar. A group has no `index.mdx` of its own: clicking a group in the sidebar only opens it. An introduction to a group is a topic like any other, listed first (like `oop/introduction/`).
 
 Match the existing notes:
 
@@ -67,7 +67,7 @@ Match the existing notes:
   ---
   ```
 
-  `description` is optional. `icon` is a Hugeicons export name from the free set (https://hugeicons.com/icons, for example `VariableIcon`). A misspelt icon name fails the build. Give an icon to topic pages only: a group's own `index.mdx` gets no `icon`, so every group label in the sidebar stays icon-free.
+  `description` is optional. `icon` is a Hugeicons export name from the free set (https://hugeicons.com/icons, for example `VariableIcon`). A misspelt icon name fails the build. Give every topic page an icon. Groups have no page, so their sidebar labels stay icon-free.
 - `##` and `###` sections. No "Introduction" or "Conclusion" padding.
 - Short bullet points over long paragraphs. Nested bullets for sub-points.
 - Callouts use the Fumadocs component, not blockquotes: `<Callout>...</Callout>` for key facts or gotchas, `<Callout title="Rule">` for a rule, `<Callout type="warn">` for a common mistake.

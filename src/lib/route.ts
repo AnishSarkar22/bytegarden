@@ -26,9 +26,9 @@ function station(node: PageTree.Node): Station | undefined {
 }
 
 /**
- * The route of a course, in sidebar order: its groups become sections, and a group's own
- * index page (like the Methods note) is its first station. A page directly under the course
- * (like Practice problems) is a section of its own. The course overview is not a station.
+ * The route of a course, in sidebar order: its groups become sections and their topics stations.
+ * A page directly under the course (like Practice problems) is a section of its own. The course
+ * overview is not a station.
  */
 export function getCourseRoute(root: PageTree.Root, courseUrl: string): CourseRoute | undefined {
   // The overview is either the course folder's index or a page listed in it (`"index"` in meta.json)

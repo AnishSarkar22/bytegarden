@@ -48,7 +48,7 @@ This project uses **pnpm** (npm is blocked).
 ## Writing a note
 
 - Add a topic folder with an `index.mdx` in the right group, and add the folder name to that group's `meta.json`.
-- Frontmatter holds the `title`, an optional `description`, and an `icon` (a [Hugeicons](https://hugeicons.com/icons) name like `VariableIcon`). Only topic pages get an icon; a group's own `index.mdx` has none, so group labels in the sidebar stay plain.
+- Frontmatter holds the `title`, an optional `description`, and an `icon` (a [Hugeicons](https://hugeicons.com/icons) name like `VariableIcon`). Only topic pages get an icon. A group has no `index.mdx` of its own (an introduction is a topic listed first, like `oop/introduction/`), so group labels in the sidebar stay plain.
 - Show each example file as code tabs: its code, its input (`Swap.in`, if it reads `System.in`) and its output:
 
   ```mdx
