@@ -3,58 +3,77 @@ title: "Java Interfaces"
 icon: PlugIcon
 ---
 
-- **Definition:** An interface is a reference type in Java that defines a contract of abstract behavior that classes must implement
-- Key Characteristics:
-  - Contains primarily abstract methods (no implementation details)
-  - Provides pure abstraction
-  - Enables polymorphism and loose coupling
-  - Similar to an abstract class but with stricter constraints
-- Syntax:
-  - Declared using the `interface` keyword
-  - Classes use `implements` keyword to implement interfaces
-  - Can extend multiple interfaces using `extends` keyword
-- Members:
-  - Methods are implicitly public abstract
-  - Properties are implicitly public static final
-  - Can include default methods (with implementation) since Java 8
-  - Can include private methods since Java 9
-- Multiple Implementation:
-  - A class can implement multiple interfaces
-  - Provides alternative to multiple inheritance
-  - Helps achieve polymorphic behavior
-  - Example: one class implementing two interfaces (`MultipleInterface.java`, below)
+## What is an Interface
 
-    <include meta='tab="MultipleInterface.java"'>./MultipleInterface.java</include>
+- A reference type that defines a **contract**: methods that implementing classes must provide
+- Enables polymorphism and loose coupling
+- Similar to an abstract class, but with stricter rules
 
-    <include lang="text" meta='tab="Output"'>./MultipleInterface.out</include>
+### Syntax
 
-- Properties of fields/variables in Interface:
-  - Must be constants (public static final)
-  - Must be initialized at declaration
-  - Cannot be modified after initialization
-- Static Methods:
-  - Loaded into memory at class loading time
-  - Stored in Method Area
-  - Can be called without object instantiation
-  - Cannot be overridden by implementing classes
-- See this example (`InterfacePractice.java`, below) of interface
+- Declared with the `interface` keyword
+- A class uses `implements` to implement one or more interfaces
+- An interface uses `extends` to extend one or more other interfaces
 
-  <include meta='tab="InterfacePractice.java"'>./InterfacePractice.java</include>
+```java
+interface Printable {
+    void print();   // implicitly public abstract
+}
 
-  <include lang="text" meta='tab="Output"'>./InterfacePractice.out</include>
+class Document implements Printable {
+    public void print() { ... }
+}
+```
+
+## Members
+
+| Member              | Implicitly            | Since   |
+| ------------------- | --------------------- | ------- |
+| **Abstract method** | `public abstract`     | Always  |
+| **Field**           | `public static final` | Always  |
+| **Default method**  | `public`, has a body  | Java 8  |
+| **Static method**   | `public`, has a body  | Java 8  |
+| **Private method**  | Has a body            | Java 9  |
+
+### Fields
+
+- Always constants (`public static final`)
+- Must be initialized at declaration
+- Cannot be changed after that
+
+### Static Methods
+
+- Called with the interface name, without an object: `TestInterface.meth3()`
+- Not inherited by implementing classes, so they can't be overridden
+
+An interface with a constant, abstract methods and static methods, extended by another interface (`InterfacePractice.java`, below):
+
+<include meta='tab="InterfacePractice.java"'>./InterfacePractice.java</include>
+
+<include lang="text" meta='tab="Output"'>./InterfacePractice.out</include>
+
+## Multiple Implementation
+
+- A class can implement several interfaces
+- Java's alternative to multiple inheritance of classes
+
+One class implementing two interfaces (`MultipleInterface.java`, below):
+
+<include meta='tab="MultipleInterface.java"'>./MultipleInterface.java</include>
+
+<include lang="text" meta='tab="Output"'>./MultipleInterface.out</include>
 
 ## Abstract Class v/s Interface
 
-| Comparison Point          | Abstract Class                                                                                                     | Interface                                                                                                                             |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| **Definition**            | Cannot be instantiated; contains both abstract (without implementation) and concrete methods (with implementation) | Specifies a set of methods a class must implement; methods are abstract by default                                                    |
-| **Implementation Method** | Can have both implemented and abstract methods                                                                     | Methods are abstract by default; Java 8 can have default and static methods                                                           |
-| **Inheritance**           | A class can inherit from only one abstract class                                                                   | A class can implement multiple interfaces                                                                                             |
-| **Access Modifiers**      | Methods and properties can have any access modifier (public, protected, private)                                   | Methods and properties are implicitly public                                                                                          |
-| **Variables**             | Can have member variables (final, non-final, static, non-static)                                                   | Variables are implicitly public, static, and final (constants)                                                                        |
-| **Keyword Used**          | The `abstract` keyword is used to declare abstract class                                                           | The `interface` keyword is used to declare interface                                                                                  |
-| **Usage**                 | when you have a group of closely related classes that share common functionality and fields                        | when you want unrelated classes to be able to perform a specific action, regardless of their inheritance hierarchy                    |
-| **Example**               | an `Animal` abstract class can have subclasses like `Cat` and `Dog` with shared fields like `age` and `name`       | an `AnimalStuff` interface with a `poop` method can be implemented by both `Animal` subclasses and other classes that are not animals |
+| Comparison Point     | Abstract Class                                                                                              | Interface                                                                                                                             |
+| -------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| **Keyword**          | `abstract class`                                                                                            | `interface`                                                                                                                           |
+| **Methods**          | Abstract and concrete                                                                                       | Abstract by default; `default` and `static` since Java 8, `private` since Java 9                                                      |
+| **Variables**        | Any (final or not, static or not)                                                                           | Only constants (`public static final`)                                                                                                |
+| **Access modifiers** | Any (`public`, `protected`, `private`)                                                                      | Members are `public`, except `private` methods                                                                                        |
+| **Inheritance**      | A class extends only one                                                                                    | A class can implement many                                                                                                            |
+| **Use when**         | Closely related classes share common code and fields                                                        | Unrelated classes need the same ability, whatever their hierarchy                                                                     |
+| **Example**          | An `Animal` abstract class with subclasses `Cat` and `Dog` sharing fields like `age` and `name`              | An `AnimalStuff` interface with a `poop` method, implemented by `Animal` subclasses and by classes that are not animals               |
 
 ## Callbacks
 
