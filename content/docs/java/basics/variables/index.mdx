@@ -3,8 +3,6 @@ title: "Variables"
 icon: VariableIcon
 ---
 
-import staticFinalCode from './StaticFinal.java?raw';
-
 <Callout>
   Java’s pass-by-value approach is designed for simplicity and consistency. By always passing a copy (either of the value or the reference), Java avoids the complexities of pass-by-reference, which can lead to unexpected behaviors in some cases. **Java is not pass-by-reference**
 </Callout>
@@ -36,7 +34,9 @@ import staticFinalCode from './StaticFinal.java?raw';
 - Enhance security in APIs
 - To understand better, see this code (`StaticFinal.java`, below)
 
-  <JavaPlayground code={staticFinalCode} />
+  <include meta='tab="StaticFinal.java"'>./StaticFinal.java</include>
+
+  <include lang="text" meta='tab="Output"'>./StaticFinal.out</include>
 
 ### Characteristics of Final
 

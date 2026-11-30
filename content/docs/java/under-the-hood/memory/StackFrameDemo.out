@@ -1,0 +1,6 @@
+main: x = 10
+first: x = 15
+second: y = 99
+[second, first, main]
+first: second's frame is gone
+main: x = 10 (unchanged)

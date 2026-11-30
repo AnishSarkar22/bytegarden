@@ -3,10 +3,6 @@ title: "Classes vs Objects"
 icon: PackageIcon
 ---
 
-import class1Code from './Class1.java?raw';
-import class2Code from './Class2.java?raw';
-import arraySortingCode from './ArraySorting.java?raw';
-
 ## Objects
 
 An object is a fundamental concept in Object-Oriented Programming (OOP) that represents anything in the real world. Objects are defined by two main characteristics:
@@ -63,11 +59,15 @@ t.changeChannel(10);               // Call method
 
 A `Rectangle` class and one object of it, with its fields set directly (`Class1.java`, below):
 
-<JavaPlayground code={class1Code} />
+<include meta='tab="Class1.java"'>./Class1.java</include>
+
+<include lang="text" meta='tab="Output"'>./Class1.out</include>
 
 A `Cylinder` class with private fields, two constructors, getters and setters (`Class2.java`, below):
 
-<JavaPlayground code={class2Code} />
+<include meta='tab="Class2.java"'>./Class2.java</include>
+
+<include lang="text" meta='tab="Output"'>./Class2.out</include>
 
 ## Memory Areas
 
@@ -82,4 +82,4 @@ For details, see [Stack and Heap Memory](/docs/java/under-the-hood/memory).
 
 A class doesn't need a `main` method. This one only offers a `static` method for other code to call, and it uses `java.util.Arrays` by its full name instead of an `import` (`ArraySorting.java`, below):
 
-<JavaPlayground code={arraySortingCode} runnable={false} note="This class has no main method, so there is nothing to run on its own. Call ArraySorting.sortArray(...) from a main method in another class." />
+<include meta='tab="ArraySorting.java"'>./ArraySorting.java</include>

@@ -2,12 +2,6 @@
 title: "Methods"
 ---
 
-import overloadingCode from './overloading.java?raw';
-import overridingInheritCode from './OverridingInherit.java?raw';
-import overridingCode from './overriding.java?raw';
-import overrideCarCode from './OverrideCar.java?raw';
-import overrideTVCode from './OverrideTV.java?raw';
-
 - Methods are **members of classes** that provide functionality (behavior) for the class. They are the Java equivalent of functions in other programming languages, but with object-oriented principles applied.
 - Early (Monolithic) programming involved writing programs as a single piece, making large codebases difficult to manage and limiting maintainability.
 - **Benefits** in OOPS:
@@ -143,9 +137,9 @@ public class Main {
 
 ## Method Overloading
 
-- It is a feature in Java that allows you to define multiple methods with the _same name_ but with _different parameter lists_. This enables you to perform similar operations with different types or numbers of parameters. See method overloading example (`overloading.java`, below)
+- It is a feature in Java that allows you to define multiple methods with the _same name_ but with _different parameter lists_. This enables you to perform similar operations with different types or numbers of parameters. See method overloading example (`Overloading.java`, below)
 
-  <JavaPlayground code={overloadingCode} runnable={false} note={"It has no main method; it only shows the overloaded methods."} />
+  <include meta='tab="Overloading.java"'>./Overloading.java</include>
 
 ### Rules for Overloading
 
@@ -167,19 +161,26 @@ public class Main {
 - Overriding in Inheritance (example (`OverridingInherit.java`, below))
   - The overridden method in subclass has the same signature as the superclass method
 
-  <JavaPlayground code={overridingInheritCode} />
+  <include meta='tab="OverridingInherit.java"'>./OverridingInherit.java</include>
 
-- A short example (`overriding.java`, below): an `Animal` reference holds a `Dog`, so `Dog`'s `sound()` runs
+  <include lang="text" meta='tab="Output"'>./OverridingInherit.out</include>
 
-  <JavaPlayground code={overridingCode} />
+- More examples (tabs below):
+  - `Overriding.java`: an `Animal` reference holds a `Dog`, so `Dog`'s `sound()` runs
+  - `OverrideCar.java`: the reference type decides which methods can be called; the object type decides which version runs. `LuxuryCar`'s `openRoof()` can't be called through a `Car` reference
+  - `OverrideTV.java`: the same idea with `@Override` on every overriding method
 
-- The reference type decides which methods can be called; the object type decides which version runs (`OverrideCar.java`, below). `LuxuryCar`'s `openRoof()` can't be called through a `Car` reference
+  <include meta='tab="Overriding.java"'>./Overriding.java</include>
 
-  <JavaPlayground code={overrideCarCode} />
+  <include lang="text" meta='tab="Overriding.java"'>./Overriding.out</include>
 
-- Same idea with `@Override` on every overriding method (`OverrideTV.java`, below)
+  <include meta='tab="OverrideCar.java"'>./OverrideCar.java</include>
 
-  <JavaPlayground code={overrideTVCode} />
+  <include lang="text" meta='tab="OverrideCar.java"'>./OverrideCar.out</include>
+
+  <include meta='tab="OverrideTV.java"'>./OverrideTV.java</include>
+
+  <include lang="text" meta='tab="OverrideTV.java"'>./OverrideTV.out</include>
 
 - When a subclass inherits from a superclass:
   - It initially gets all methods from the superclass

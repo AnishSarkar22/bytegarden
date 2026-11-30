@@ -3,8 +3,6 @@ title: "Printing"
 icon: PrinterIcon
 ---
 
-import printCode from './Print.java?raw';
-
 - Java provides a built-in class called `System`. `System` has a statc object called `Out`. `Out` is an object of `PrintStream` class.
 - The `println()` method is overloaded to support different data types. (No separate methods for byte and short as they are treated as int)
 
@@ -20,4 +18,6 @@ import printCode from './Print.java?raw';
    - More flexibility for creating formatted strings
 5. See print examples (`Print.java`, below)
 
-   <JavaPlayground code={printCode} />
+   <include meta='tab="Print.java"'>./Print.java</include>
+
+   <include lang="text" meta='tab="Output"'>./Print.out</include>

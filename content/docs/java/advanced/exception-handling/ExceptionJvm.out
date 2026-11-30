@@ -1,0 +1,6 @@
+Exception caught in main: / by zero
+java.lang.ArithmeticException: / by zero
+	at ExceptionJvm.method3(ExceptionJvm.java:23)
+	at ExceptionJvm.method2(ExceptionJvm.java:18)
+	at ExceptionJvm.method1(ExceptionJvm.java:14)
+	at ExceptionJvm.main(ExceptionJvm.java:6)

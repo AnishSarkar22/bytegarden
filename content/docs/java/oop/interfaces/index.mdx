@@ -3,10 +3,6 @@ title: "Java Interfaces"
 icon: PlugIcon
 ---
 
-import interfacePracticeCode from './InterfacePractice.java?raw';
-import multipleInterfaceCode from './MultipleInterface.java?raw';
-import shoppingCallbackCode from './ShoppingCallback.java?raw';
-
 - **Definition:** An interface is a reference type in Java that defines a contract of abstract behavior that classes must implement
 - Key Characteristics:
   - Contains primarily abstract methods (no implementation details)
@@ -28,7 +24,9 @@ import shoppingCallbackCode from './ShoppingCallback.java?raw';
   - Helps achieve polymorphic behavior
   - Example: one class implementing two interfaces (`MultipleInterface.java`, below)
 
-    <JavaPlayground code={multipleInterfaceCode} />
+    <include meta='tab="MultipleInterface.java"'>./MultipleInterface.java</include>
+
+    <include lang="text" meta='tab="Output"'>./MultipleInterface.out</include>
 
 - Properties of fields/variables in Interface:
   - Must be constants (public static final)
@@ -41,7 +39,9 @@ import shoppingCallbackCode from './ShoppingCallback.java?raw';
   - Cannot be overridden by implementing classes
 - See this example (`InterfacePractice.java`, below) of interface
 
-  <JavaPlayground code={interfacePracticeCode} />
+  <include meta='tab="InterfacePractice.java"'>./InterfacePractice.java</include>
+
+  <include lang="text" meta='tab="Output"'>./InterfacePractice.out</include>
 
 ## Abstract Class v/s Interface
 
@@ -60,4 +60,6 @@ import shoppingCallbackCode from './ShoppingCallback.java?raw';
 
 - A `Store` keeps `Member` references and calls `callback()` on each, without knowing the concrete class (`ShoppingCallback.java`, below)
 
-  <JavaPlayground code={shoppingCallbackCode} />
+  <include meta='tab="ShoppingCallback.java"'>./ShoppingCallback.java</include>
+
+  <include lang="text" meta='tab="Output"'>./ShoppingCallback.out</include>

@@ -1,6 +1,6 @@
 ---
 name: write-notes
-description: Write, expand, or revise a topic note (an index.mdx page plus runnable example files) or its practice questions (questions.mdx) in this learning repository, which is also the Bytegarden site (Astro + Fumadocs). Use when the user asks to add notes on a topic, turn their rough notes or outline into a proper note, add examples to a note, fix or extend an existing note, or write interview questions, tricky questions or Q&A for a topic.
+description: Write, expand, or revise a topic note (an index.mdx page plus example files shown as code tabs) or its practice questions (questions.mdx) in this learning repository, which is also the Bytegarden site (Astro + Fumadocs). Use when the user asks to add notes on a topic, turn their rough notes or outline into a proper note, add examples to a note, fix or extend an existing note, or write interview questions, tricky questions or Q&A for a topic.
 ---
 
 # Writing topic notes
@@ -71,35 +71,43 @@ Match the existing notes:
 - `##` and `###` sections. No "Introduction" or "Conclusion" padding.
 - Short bullet points over long paragraphs. Nested bullets for sub-points.
 - Callouts use the Fumadocs component, not blockquotes: `<Callout>...</Callout>` for key facts or gotchas, `<Callout title="Rule">` for a rule, `<Callout type="warn">` for a common mistake.
-- **Examples:** the repo is private, so never link to GitHub or to a `.java` file (a relative link 404s on the site). Show every example file in the note with the Java playground, where the example is relevant. Readers can read, copy, edit and run it in the browser. Put the imports right after the frontmatter:
+- **Examples:** the repo is private, so never link to GitHub or to a `.java` file (a relative link 404s on the site). Show every example file in the note as code tabs, pulling the file in with `<include>`, where the example is relevant. The site doesn't run code: it shows the code, and the output the example really printed, saved next to it as `X.out` by `pnpm examples`.
+
+  One example: tabs for its code, its input (if it reads `System.in`) and its output.
 
   ```mdx
-  import swapCode from './Swap.java?raw';
+  <include meta='tab="Swap.java"'>./Swap.java</include>
 
-  <JavaPlayground code={swapCode} />
+  <include lang="text" meta='tab="Input"'>./Swap.in</include>
+
+  <include lang="text" meta='tab="Output"'>./Swap.out</include>
   ```
 
-  In the text, refer to it by file name: ``see this code (`Swap.java`, below)``. Options:
-  - `stdin={"Ada\n36"}`: sample input for programs that read `System.in` (the reader can change it). Write it inside `{"..."}`: in a plain `stdin="..."` attribute, `\n` stays a literal backslash and n instead of a line break.
-  - `args="Hello World"`: command-line arguments for `main`.
-  - `runnable={false} note="<why>"`: shows the code without a Run button. Use it when the program can't run correctly in a browser.
-  - A program split over several files (a package example, or classes that belong in separate files) uses `files` instead of `code`. Each file gets a tab, they compile together, and the first file (in tab order) with a `main` method runs. The keys are the tab names:
+  Several related examples (variations on one idea): list what each file shows first, then one tab per file, holding its code with its input and output under it. The site labels the blocks under the code "Input" and "Output":
 
-    ```mdx
-    import mainCode from './bookdetails/Main.java?raw';
-    import bookCode from './bookdetails/Book.java?raw';
+  ```mdx
+  - `Pattern1.java`: ...
+  - `Pattern2.java`: ...
 
-    <JavaPlayground files={{ 'bookdetails/Main.java': mainCode, 'bookdetails/Book.java': bookCode }} />
-    ```
+  <include meta='tab="Pattern1.java"'>./Pattern1.java</include>
 
-    Prefer one file with several classes (only one `public`) when splitting isn't the point of the example.
+  <include lang="text" meta='tab="Pattern1.java"'>./Pattern1.out</include>
 
-  The playground runs Java 21 in the browser with CheerpJ, which differs from a real JVM in ways that matter for notes. Before relying on it, run the example in the playground (or check the list below) and compare with `java File.java`. Use `runnable={false}` for programs that:
-  - never end (deadlocks, servers, infinite loops), since they freeze the reader's tab
-  - recurse very deeply (`StackOverflowError` demos) or allocate heavily (leak demos), which freeze the tab
-  - depend on garbage collection details (weak references being cleared), which behave differently
-  - print the message of an exception the JVM throws (`e.getMessage()` on `/ by zero` gives `null` in the browser; messages your own code passes to an exception are fine)
-  - need JVM flags such as `-Xlog:gc`
+  <include meta='tab="Pattern2.java"'>./Pattern2.java</include>
+
+  <include lang="text" meta='tab="Pattern2.java"'>./Pattern2.out</include>
+  ```
+
+  A program split over several files (a package example): one tab per file, then one Output tab. Prefer one file with several classes (only one `public`) when splitting isn't the point of the example.
+
+  Tabs group with the code blocks right next to them, so put text between two separate examples, or they merge into one set of tabs. Inside a list item, indent the `<include>` lines with the item.
+
+  In the text, refer to an example by file name: ``see this code (`Swap.java`, below)``. Files next to `X.java`:
+  - `X.in`: what it reads from `System.in`. Write realistic input, so the program runs as shown.
+  - `X.args`: its command-line arguments, space-separated.
+  - `X.out`: its output. **Never write it by hand.** After adding or changing an example, run `pnpm examples`, which compiles and runs every example whose output a note shows (with its `.in` and `.args`) on a real JDK and saves the output. `pnpm examples:check` changes nothing and fails if any output is out of date, any example doesn't compile, or any `.java` file isn't shown by a note. GitHub runs it on every push.
+
+  Leave out the Output tab (show only the code) when the output isn't the same on every run (threads, timings, hash ordering, garbage collection), when the program never ends (a deadlock demo), when it has no `main`, or when the output is huge (a `StackOverflowError` trace). Say in the text what to look for instead.
 - Link to other notes by site URL, with an anchor if needed: `[Stack and Heap Memory](/docs/java/under-the-hood/memory)`.
 - Short inline code blocks for illustration, with the language tag, and output as end-of-line comments:
 
@@ -137,7 +145,7 @@ Run through this before reporting:
 - [ ] Every example file was run, and every output comment in the file and the note matches the real output.
 - [ ] Every snippet in the note is either taken from a verified example file or was checked with a scratch program.
 - [ ] Every link (images, other notes) points to a file or page that exists, and nothing links to GitHub or to a `.java` file.
-- [ ] Every example file referenced by the note is shown with `<JavaPlayground>`, and each runnable one gives the same output in the playground as with `java File.java`.
+- [ ] Every example file in the topic folder is shown in the note with `<include>` code tabs, and `pnpm examples` was run after adding or changing one. `pnpm examples:check` passes.
 - [ ] No compiled artifacts or scratch files were left in the repo (build in the scratchpad or a temp directory).
 - [ ] If a new topic folder was added, it is listed in its group's `meta.json`.
 - [ ] `pnpm build` passes (it catches MDX syntax errors, bad icon names and broken components).

@@ -3,8 +3,6 @@ title: "Multithreading"
 icon: GitForkIcon
 ---
 
-import deadlockExampleCode from './DeadlockExample.java?raw';
-
 ## Thread Basics
 
 - Multithreading allows concurrent execution of multiple parts of a program
@@ -163,7 +161,7 @@ executor.submit(new Task());
 
 - For another example, see this code (`DeadlockExample.java`, below)
 
-  <JavaPlayground code={deadlockExampleCode} runnable={false} note={"This program never ends: the two threads wait for each other forever, which would freeze your browser tab."} />
+  <include meta='tab="DeadlockExample.java"'>./DeadlockExample.java</include>
 
 ### Race Conditions
 

@@ -1,0 +1,8 @@
+Before Inserting: 
+3,9,7,8,12,6,
+After Inserting: 
+3,9,20,7,8,12,6,
+Before Rotation: 
+3,9,7,8,12,6,15,5,4,10,
+After Rotation: 
+9,7,8,12,6,15,5,4,10,3,

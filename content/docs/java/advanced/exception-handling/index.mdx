@@ -3,9 +3,6 @@ title: "Exception Handling"
 icon: Alert02Icon
 ---
 
-import exceptionJvmCode from './ExceptionJvm.java?raw';
-import ageValidatorCode from './AgeValidator.java?raw';
-
 - Exception is an unwanted or unexpected event, which occurs during the execution of a program, i.e. at run time, that disrupts the normal flow of the program’s instructions. Exceptions can be caught and handled by the program
 - When an exception occurs within a method, it creates an object - **exception object**. It contains information about the exception, such as the name and description of the exception and the state of the program when the exception occurred
 - Error v/s Exception
@@ -72,13 +69,17 @@ import ageValidatorCode from './AgeValidator.java?raw';
 
 - See this example (`ExceptionJvm.java`, below) for better understanding
 
-  <JavaPlayground code={exceptionJvmCode} runnable={false} note={"In the browser, messages of exceptions the JVM throws (like \"/ by zero\") come out as null."} />
+  <include meta='tab="ExceptionJvm.java"'>./ExceptionJvm.java</include>
+
+  <include lang="text" meta='tab="Output"'>./ExceptionJvm.out</include>
 
 ## Java Exception Keywords
 
 - See this example (`AgeValidator.java`, below) for better understanding
 
-  <JavaPlayground code={ageValidatorCode} />
+  <include meta='tab="AgeValidator.java"'>./AgeValidator.java</include>
+
+  <include lang="text" meta='tab="Output"'>./AgeValidator.out</include>
 
 | **Keyword** | **Description**                                                                                                                                                                                                           |
 | ----------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |

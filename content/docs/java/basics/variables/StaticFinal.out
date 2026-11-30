@@ -1,0 +1,8 @@
+Static block executed when class is loaded
+Initial count: 0
+Company: Tech Corp
+Total objects created: 2
+Object ID: 101
+Object ID: 102
+Both objects share counter: 2
+This is a final class

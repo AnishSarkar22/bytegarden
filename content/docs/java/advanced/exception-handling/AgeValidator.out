@@ -1,0 +1,3 @@
+Caught exception: Age cannot be negative
+Finally block always executes
+Program continues...

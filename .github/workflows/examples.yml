@@ -1,0 +1,23 @@
+# Compiles every Java example and checks that the outputs shown on the site (the .out files)
+# are what the examples really print. Cloudflare's build has no JDK, so this runs here.
+name: Examples
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  check:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '21'
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '22'
+      # The script uses only Node's standard library, so there's nothing to install
+      - run: node scripts/examples.mjs --check

@@ -1,0 +1,4 @@
+open db
+db sends query
+close db
+after try

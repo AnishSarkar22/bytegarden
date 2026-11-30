@@ -3,10 +3,6 @@ title: "Operators and Expressions"
 icon: BinaryCodeIcon
 ---
 
-import bitwise from './Bitwise.java?raw';
-import swap from './Swap.java?raw';
-import merge from './Merge.java?raw';
-
 <Callout>
   Decresing order of precedence
 </Callout>
@@ -46,7 +42,9 @@ import merge from './Merge.java?raw';
 
 Unsigned right shift on a negative number:
 
-<JavaPlayground code={bitwise} />
+<include meta='tab="Bitwise.java"'>./Bitwise.java</include>
+
+<include lang="text" meta='tab="Output"'>./Bitwise.out</include>
 
 ## Bit Manipulation Techniques
 
@@ -59,9 +57,13 @@ Unsigned right shift on a negative number:
 
 Swapping two numbers with XOR, without a third variable:
 
-<JavaPlayground code={swap} />
+<include meta='tab="Swap.java"'>./Swap.java</include>
 
-<JavaPlayground code={merge} />
+<include lang="text" meta='tab="Swap.java"'>./Swap.out</include>
+
+<include meta='tab="Merge.java"'>./Merge.java</include>
+
+<include lang="text" meta='tab="Merge.java"'>./Merge.out</include>
 
 ## Type Conversion
 

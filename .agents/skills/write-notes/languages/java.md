@@ -31,7 +31,7 @@ Put a new topic in a kebab-case folder in the closest group (for example, `data-
 - Helper classes may live in the same file as non-public classes.
 - Put the real output next to the line that prints it, as a comment: `System.out.println(str3); // CD`.
 - Use Java naming conventions, 4-space indentation, and opening braces on the same line.
-- Avoid `Scanner` input in examples unless input is the topic. Examples should run without user interaction, so their output is deterministic and can be checked.
+- Avoid `Scanner` input in examples unless input is the topic. When an example does read `System.in`, put realistic sample input in `X.in` next to it, so `pnpm examples` can run it and the site can show the input next to the output.
 - If output is non-deterministic (threads, hash ordering, timings), say so in a comment rather than showing one run as if it were guaranteed.
 
 ## Compiling and running
@@ -44,6 +44,8 @@ javac -d "$out" path/to/Example.java && java -cp "$out" Example
 ```
 
 For a package example, compile all the files in the package together and run the fully qualified class name.
+
+To produce the outputs the site shows, run `pnpm examples` from the repo root (it does the above for every example whose `X.out` a note includes, with `X.in` as input). Run `pnpm examples:check` before reporting.
 
 First check that a JDK exists with `javac -version`. If the command is missing, stop and follow the "can't compile" rule in SKILL.md. Suggest the user install a JDK (for example, `brew install openjdk@21`).
 

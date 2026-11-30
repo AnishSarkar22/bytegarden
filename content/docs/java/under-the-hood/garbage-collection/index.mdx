@@ -3,12 +3,6 @@ title: "Garbage Collection"
 icon: Delete02Icon
 ---
 
-import reachabilityCode from './Reachability.java?raw';
-import garbageMakerCode from './GarbageMaker.java?raw';
-import referenceTypesCode from './ReferenceTypes.java?raw';
-import listenerLeakCode from './ListenerLeak.java?raw';
-import cleanupDemoCode from './CleanupDemo.java?raw';
-
 - **Garbage collection (GC)** is how Java frees heap memory automatically
 - You create objects with `new`, but you never delete them. The **garbage collector** finds objects the program can no longer use and reclaims their memory
 - It prevents bugs like freeing memory twice or using memory after it was freed, but it does **not** prevent every memory leak
@@ -44,7 +38,9 @@ y = null; // X and Y still point to each other, but both are now eligible
 
 For each case, see this code (`Reachability.java`, below).
 
-<JavaPlayground code={reachabilityCode} />
+<include meta='tab="Reachability.java"'>./Reachability.java</include>
+
+<include lang="text" meta='tab="Output"'>./Reachability.out</include>
 
 <Callout>
   Eligible doesn't mean collected. **When** (or whether) the GC runs is up to the JVM. A program that exits early may never collect some of its garbage.
@@ -102,7 +98,7 @@ HotSpot's collectors are **tracing** collectors. They all build on the same basi
 
 Run a program with `-Xlog:gc` (since Java 9) to print a line for every collection. For example, with this code (`GarbageMaker.java`, below):
 
-<JavaPlayground code={garbageMakerCode} runnable={false} note={"The interesting part is the GC log from `java -Xlog:gc`, which needs a JVM flag."} />
+<include meta='tab="GarbageMaker.java"'>./GarbageMaker.java</include>
 
 ```bash
 java -Xmx64m -Xlog:gc GarbageMaker
@@ -167,7 +163,7 @@ System.out.println(weak.get());         // typically null now, but not guarantee
 
 For all four, see this code (`ReferenceTypes.java`, below).
 
-<JavaPlayground code={referenceTypesCode} runnable={false} note={"The browser's garbage collector doesn't clear weak references the way a real JVM does, so the output would be misleading."} />
+<include meta='tab="ReferenceTypes.java"'>./ReferenceTypes.java</include>
 
 <Callout>
   An object is only as collectable as its **strongest** path. If one object has both a soft and a weak reference, it is softly reachable, so the weak reference is not cleared either.
@@ -208,7 +204,7 @@ System.out.println(EventBus.listeners.size()); // 1000
 
 For the leak and its fix (unregister in `close()`), see this code (`ListenerLeak.java`, below).
 
-<JavaPlayground code={listenerLeakCode} runnable={false} note={"Too heavy to run in the browser."} />
+<include meta='tab="ListenerLeak.java"'>./ListenerLeak.java</include>
 
 ## Cleaning Up Resources
 
@@ -223,7 +219,9 @@ try (Connection c = new Connection("db")) {
 
 For the full example, see this code (`CleanupDemo.java`, below).
 
-<JavaPlayground code={cleanupDemoCode} />
+<include meta='tab="CleanupDemo.java"'>./CleanupDemo.java</include>
+
+<include lang="text" meta='tab="Output"'>./CleanupDemo.out</include>
 
 - **`finalize()`**: a method the GC might call before collecting an object. It is unreliable (it may run late or never) and slow. Deprecated in Java 9 and marked for removal in Java 18. Don't use it
 - **`java.lang.ref.Cleaner`** (since Java 9): registers an action to run after an object becomes phantom reachable. Use it only as a safety net for when someone forgets to call `close()`, never as the main way to clean up

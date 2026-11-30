@@ -22,43 +22,23 @@ body {
   background-color: var(--color-fd-background);
 }
 
-/* Java playground syntax colours (CodeMirror's classHighlighter), GitHub-like */
-.cm-editor {
-  --tok-keyword: #cf222e;
-  --tok-string: #0a3069;
-  --tok-number: #0550ae;
-  --tok-comment: #6e7781;
-  --tok-type: #953800;
-  --tok-function: #8250df;
+/* Example code tabs (code included from files). A tab that holds an example's code and
+   then its output, or its code, input and output, labels the blocks under the code. */
+[role='tabpanel'] > figure.shiki + figure.shiki::before {
+  content: 'Output';
+  display: block;
+  padding: 0.5rem 1rem 0;
+  font-family: var(--default-font-family, ui-sans-serif, system-ui, sans-serif);
+  font-size: 0.75rem;
+  color: var(--color-fd-muted-foreground);
 }
-.dark .cm-editor {
-  --tok-keyword: #ff7b72;
-  --tok-string: #a5d6ff;
-  --tok-number: #79c0ff;
-  --tok-comment: #8b949e;
-  --tok-type: #ffa657;
-  --tok-function: #d2a8ff;
+[role='tabpanel'] > figure.shiki + figure.shiki:has(+ figure.shiki)::before {
+  content: 'Input';
 }
-.cm-editor .tok-keyword,
-.cm-editor .tok-modifier,
-.cm-editor .tok-operatorKeyword,
-.cm-editor .tok-controlKeyword,
-.cm-editor .tok-definitionKeyword { color: var(--tok-keyword); }
-.cm-editor .tok-string { color: var(--tok-string); }
-.cm-editor .tok-number,
-.cm-editor .tok-bool,
-.cm-editor .tok-null,
-.cm-editor .tok-atom { color: var(--tok-number); }
-.cm-editor .tok-comment { color: var(--tok-comment); font-style: italic; }
-.cm-editor .tok-typeName,
-.cm-editor .tok-className { color: var(--tok-type); }
-.cm-editor .tok-variableName.tok-definition,
-.cm-editor .tok-propertyName.tok-definition { color: var(--tok-function); }
 
-/* Java playground on phones: a slimmer line-number gutter leaves more room for code.
-   The extra selectors outrank CodeMirror's own theme rule. */
-@media (max-width: 639px) {
-  .cm-editor .cm-gutters .cm-lineNumbers .cm-gutterElement {
-    padding: 0 8px 0 10px;
-  }
+/* Fumadocs keeps an empty code line's height only when the line has no children (.line:empty).
+   Plain-text blocks (program output) wrap even an empty line in one empty <span>, so blank
+   lines in output would disappear. */
+.shiki .line:has(> span:only-child:empty) {
+  height: 1lh;
 }

@@ -3,14 +3,6 @@ title: "Loops"
 icon: RepeatIcon
 ---
 
-import factorialCode from './Factorial.java?raw';
-import armstrongCode from './Armstrong.java?raw';
-import doWhileCode from './DoWhile.java?raw';
-import nestedLoopCode from './NestedLoop.java?raw';
-import pattern1Code from './Pattern1.java?raw';
-import pattern2Code from './Pattern2.java?raw';
-import pattern3Code from './Pattern3.java?raw';
-
 ## For
 
 - Number of iterations is known beforehand
@@ -23,7 +15,11 @@ import pattern3Code from './Pattern3.java?raw';
 
 A factorial with a `for` loop (`Factorial.java`, below):
 
-<JavaPlayground code={factorialCode} stdin={"5"} />
+<include meta='tab="Factorial.java"'>./Factorial.java</include>
+
+<include lang="text" meta='tab="Input"'>./Factorial.in</include>
+
+<include lang="text" meta='tab="Output"'>./Factorial.out</include>
 
 ## While
 
@@ -37,7 +33,11 @@ A factorial with a `for` loop (`Factorial.java`, below):
 
 An Armstrong number check that peels off digits with a `while` loop (`Armstrong.java`, below):
 
-<JavaPlayground code={armstrongCode} stdin={"153"} />
+<include meta='tab="Armstrong.java"'>./Armstrong.java</include>
+
+<include lang="text" meta='tab="Input"'>./Armstrong.in</include>
+
+<include lang="text" meta='tab="Output"'>./Armstrong.out</include>
 
 ## Do-While
 
@@ -51,7 +51,11 @@ An Armstrong number check that peels off digits with a `while` loop (`Armstrong.
 
 Summing numbers until the user enters 0 (`DoWhile.java`, below):
 
-<JavaPlayground code={doWhileCode} stdin={"5\n10\n3\n0"} />
+<include meta='tab="DoWhile.java"'>./DoWhile.java</include>
+
+<include lang="text" meta='tab="Input"'>./DoWhile.in</include>
+
+<include lang="text" meta='tab="Output"'>./DoWhile.out</include>
 
 ## For-Each (Enhanced For)
 
@@ -69,12 +73,20 @@ Summing numbers until the user enters 0 (`DoWhile.java`, below):
 - A loop inside another loop. The inner loop runs fully for each pass of the outer loop.
 - `break` exits only the innermost loop. Stopping the outer loop with a flag (`NestedLoop.java`, below):
 
-<JavaPlayground code={nestedLoopCode} />
+<include meta='tab="NestedLoop.java"'>./NestedLoop.java</include>
+
+<include lang="text" meta='tab="Output"'>./NestedLoop.out</include>
 
 Printing patterns with nested loops (`Pattern1.java`, `Pattern2.java` and `Pattern3.java`, below):
 
-<JavaPlayground code={pattern1Code} />
+<include meta='tab="Pattern1.java"'>./Pattern1.java</include>
 
-<JavaPlayground code={pattern2Code} />
+<include lang="text" meta='tab="Pattern1.java"'>./Pattern1.out</include>
 
-<JavaPlayground code={pattern3Code} />
+<include meta='tab="Pattern2.java"'>./Pattern2.java</include>
+
+<include lang="text" meta='tab="Pattern2.java"'>./Pattern2.out</include>
+
+<include meta='tab="Pattern3.java"'>./Pattern3.java</include>
+
+<include lang="text" meta='tab="Pattern3.java"'>./Pattern3.out</include>

@@ -3,10 +3,6 @@ title: "Constructors"
 icon: HammerIcon
 ---
 
-import cylinderTestCode from './CylinderTest.java?raw';
-import rectangleTestCode from './RectangleTest.java?raw';
-import relationshipTestCode from './RelationshipTest.java?raw';
-
 - Special methods for object initialization
 
 - Characteristics:
@@ -48,7 +44,9 @@ import relationshipTestCode from './RelationshipTest.java?raw';
 
 - A class with no constructor of its own, so `new Rectangle()` uses the default one (`RectangleTest.java`, below)
 
-  <JavaPlayground code={rectangleTestCode} />
+  <include meta='tab="RectangleTest.java"'>./RectangleTest.java</include>
+
+  <include lang="text" meta='tab="Output"'>./RectangleTest.out</include>
 
 - Constructor Overloading
   - Multiple constructors can be defined in a class
@@ -58,8 +56,12 @@ import relationshipTestCode from './RelationshipTest.java?raw';
 
 - For example, see this code (`CylinderTest.java`, below)
 
-  <JavaPlayground code={cylinderTestCode} />
+  <include meta='tab="CylinderTest.java"'>./CylinderTest.java</include>
+
+  <include lang="text" meta='tab="Output"'>./CylinderTest.out</include>
 
 - Two classes, `Product` and `Customer`, each with overloaded constructors (`RelationshipTest.java`, below)
 
-  <JavaPlayground code={relationshipTestCode} />
+  <include meta='tab="RelationshipTest.java"'>./RelationshipTest.java</include>
+
+  <include lang="text" meta='tab="Output"'>./RelationshipTest.out</include>

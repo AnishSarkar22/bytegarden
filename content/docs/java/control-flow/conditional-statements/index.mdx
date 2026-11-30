@@ -3,10 +3,6 @@ title: "Conditional Statements"
 icon: SplitIcon
 ---
 
-import conditionalCode from './Conditional.java?raw';
-import conditional2Code from './Conditional2.java?raw';
-import switchCaseCode from './SwitchCase.java?raw';
-
 ## If-Else
 
 ```java
@@ -34,7 +30,11 @@ if (condition1) {
 
 A leap year check with nested ifs (`Conditional2.java`, below):
 
-<JavaPlayground code={conditional2Code} stdin={"2024"} />
+<include meta='tab="Conditional2.java"'>./Conditional2.java</include>
+
+<include lang="text" meta='tab="Input"'>./Conditional2.in</include>
+
+<include lang="text" meta='tab="Output"'>./Conditional2.out</include>
 
 ## If-Else If Ladder
 
@@ -50,7 +50,11 @@ if (condition1) {
 
 Grading by average marks with an if-else if ladder (`Conditional.java`, below):
 
-<JavaPlayground code={conditionalCode} stdin={"78 65 72"} />
+<include meta='tab="Conditional.java"'>./Conditional.java</include>
+
+<include lang="text" meta='tab="Input"'>./Conditional.in</include>
+
+<include lang="text" meta='tab="Output"'>./Conditional.out</include>
 
 ## Switch
 
@@ -70,7 +74,11 @@ switch (expression) {
 
 A calculator menu that switches on a `String` (`SwitchCase.java`, below):
 
-<JavaPlayground code={switchCaseCode} stdin={"12 4\nmul"} />
+<include meta='tab="SwitchCase.java"'>./SwitchCase.java</include>
+
+<include lang="text" meta='tab="Input"'>./SwitchCase.in</include>
+
+<include lang="text" meta='tab="Output"'>./SwitchCase.out</include>
 
 ## Ternary
 

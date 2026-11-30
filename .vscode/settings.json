@@ -1,0 +1,7 @@
+{
+  // Tuck each example's input, arguments and saved output under its .java file in the Explorer
+  "explorer.fileNesting.enabled": true,
+  "explorer.fileNesting.patterns": {
+    "*.java": "${capture}.in, ${capture}.args, ${capture}.out"
+  }
+}

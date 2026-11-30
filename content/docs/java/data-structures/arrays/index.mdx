@@ -3,17 +3,6 @@ title: "Arrays"
 icon: BracketsIcon
 ---
 
-import insertRotateCode from './InsertRotate.java?raw';
-import maxNumCode from './MaxNum.java?raw';
-import temperatureAnalysisCode from './TemperatureAnalysis.java?raw';
-import addMatricesCode from './AddMatrices.java?raw';
-import mulMatricesCode from './MulMatrices.java?raw';
-import arrayPrintingCode from './ArrayPrinting.java?raw';
-import raggedArrayCode from './RaggedArray.java?raw';
-import p1Code from './examples/P1.java?raw';
-import p2Code from './examples/P2.java?raw';
-import rotateArrayCode from './examples/RotateArray.java?raw';
-
 ## Memory Structure of Arrays
 
 - Array are objects which are always created in heap memory
@@ -71,17 +60,25 @@ System.out.println(Arrayname[2]); // prints 2
 
 ### 1D examples
 
-- Inserting an element at an index (shift the rest right) and left-rotating an array by one (`InsertRotate.java`, below):
+Examples (tabs below):
 
-  <JavaPlayground code={insertRotateCode} />
+- `InsertRotate.java`: inserting an element at an index (shifting the rest right), and left-rotating an array by one
+- `MaxNum.java`: finding the second largest number in one pass
+- `TemperatureAnalysis.java`: reading `n` temperatures into a `float` array, then printing the average, the highest and how many are above 30.0, with `printf("%.1f")`
 
-- Finding the second largest number in one pass (`MaxNum.java`, below):
+<include meta='tab="InsertRotate.java"'>./InsertRotate.java</include>
 
-  <JavaPlayground code={maxNumCode} />
+<include lang="text" meta='tab="InsertRotate.java"'>./InsertRotate.out</include>
 
-- Reading `n` temperatures into a `float` array, then printing the average, highest and count above 30.0 with `printf("%.1f")` (`TemperatureAnalysis.java`, below):
+<include meta='tab="MaxNum.java"'>./MaxNum.java</include>
 
-  <JavaPlayground code={temperatureAnalysisCode} stdin={"5\n28.5 31.2 29.8 33.0 30.0"} />
+<include lang="text" meta='tab="MaxNum.java"'>./MaxNum.out</include>
+
+<include meta='tab="TemperatureAnalysis.java"'>./TemperatureAnalysis.java</include>
+
+<include lang="text" meta='tab="TemperatureAnalysis.java"'>./TemperatureAnalysis.in</include>
+
+<include lang="text" meta='tab="TemperatureAnalysis.java"'>./TemperatureAnalysis.out</include>
 
 ## Two Dimensional
 
@@ -142,17 +139,24 @@ for(int[] x : Arrayname) {  // x is reference to each row array
 
 - Printing a whole array without loops: `Arrays.toString` for 1D, `Arrays.deepToString` for 2D and jagged arrays (`ArrayPrinting.java`, below):
 
-<JavaPlayground code={arrayPrintingCode} />
+<include meta='tab="ArrayPrinting.java"'>./ArrayPrinting.java</include>
+
+<include lang="text" meta='tab="Output"'>./ArrayPrinting.out</include>
 
 ### Matrix operations
 
-- Adding two matrices (`AddMatrices.java`, below):
+Examples (tabs below):
 
-<JavaPlayground code={addMatricesCode} />
+- `AddMatrices.java`: adding two matrices
+- `MulMatrices.java`: multiplying two matrices, here by the identity matrix, so the result equals `A`
 
-- Multiplying two matrices, here by the identity matrix, so the result equals `A` (`MulMatrices.java`, below):
+<include meta='tab="AddMatrices.java"'>./AddMatrices.java</include>
 
-<JavaPlayground code={mulMatricesCode} />
+<include lang="text" meta='tab="AddMatrices.java"'>./AddMatrices.out</include>
+
+<include meta='tab="MulMatrices.java"'>./MulMatrices.java</include>
+
+<include lang="text" meta='tab="MulMatrices.java"'>./MulMatrices.out</include>
 
 ## Jagged Arrays (Ragged Arrays)
 
@@ -169,18 +173,30 @@ A[2] = new int[3];        // Third row has 3 elements
 
 - Rows of length 5, 3 and 8, printed with `A[i].length` so each row uses its own length. Elements default to `0` (`RaggedArray.java`, below):
 
-<JavaPlayground code={raggedArrayCode} />
+<include meta='tab="RaggedArray.java"'>./RaggedArray.java</include>
+
+<include lang="text" meta='tab="Output"'>./RaggedArray.out</include>
 
 ## Worked examples
 
-- Longest run of consecutive integers in an array (sorts, then scans) (`P1.java`, below):
+Problems solved with arrays (tabs below):
 
-<JavaPlayground code={p1Code} stdin={"7\n100 4 200 1 3 2 5"} />
+- `P1.java`: the longest run of consecutive integers in an array (sorts, then scans)
+- `P2.java`: rotating an array read from input right by one position
+- `RotateArray.java`: rotating a `float` array right by one, moving the last element to the front
 
-- Rotating an array read from input right by one position (`P2.java`, below):
+<include meta='tab="P1.java"'>./examples/P1.java</include>
 
-<JavaPlayground code={p2Code} stdin={"5\n1 2 3 4 5"} />
+<include lang="text" meta='tab="P1.java"'>./examples/P1.in</include>
 
-- Rotating a `float` array right by one, moving the last element to the front (`RotateArray.java`, below):
+<include lang="text" meta='tab="P1.java"'>./examples/P1.out</include>
 
-<JavaPlayground code={rotateArrayCode} />
+<include meta='tab="P2.java"'>./examples/P2.java</include>
+
+<include lang="text" meta='tab="P2.java"'>./examples/P2.in</include>
+
+<include lang="text" meta='tab="P2.java"'>./examples/P2.out</include>
+
+<include meta='tab="RotateArray.java"'>./examples/RotateArray.java</include>
+
+<include lang="text" meta='tab="RotateArray.java"'>./examples/RotateArray.out</include>

@@ -3,8 +3,6 @@ title: "Regular Expressions"
 icon: RegexIcon
 ---
 
-import regexCode from './Regex.java?raw';
-
 - Regular expressions (regex) are used for defining patterns in strings. In Java, the `String` class provides the `matches()` method to check if a string matches a given pattern
 - Syntax:
 
@@ -59,4 +57,6 @@ import regexCode from './Regex.java?raw';
 
 Checking whether a string is a binary number with `matches("[01]+")` (`Regex.java`, below). The commented-out `main` methods show `replaceAll()` for removing special characters and for counting words.
 
-<JavaPlayground code={regexCode} />
+<include meta='tab="Regex.java"'>./Regex.java</include>
+
+<include lang="text" meta='tab="Output"'>./Regex.out</include>
