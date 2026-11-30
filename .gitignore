@@ -26,3 +26,6 @@ pnpm-debug.log*
 hs_err_pid*
 replay_pid*
 *.ctxt
+
+# Wrangler local state
+.wrangler/
