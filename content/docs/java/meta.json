@@ -1,0 +1,17 @@
+{
+  "title": "Java",
+  "description": "From variables to the JVM.",
+  "icon": "JavaIcon",
+  "root": true,
+  "pages": [
+    "index",
+    "basics",
+    "input-output",
+    "control-flow",
+    "methods",
+    "data-structures",
+    "oop",
+    "under-the-hood",
+    "advanced"
+  ]
+}

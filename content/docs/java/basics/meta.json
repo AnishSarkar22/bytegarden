@@ -1,0 +1,9 @@
+{
+  "title": "Basics",
+  "pages": [
+    "data-types",
+    "variables",
+    "operators",
+    "strings"
+  ]
+}

@@ -1,0 +1,8 @@
+{
+  "title": "Under the hood",
+  "pages": [
+    "jvm",
+    "memory",
+    "garbage-collection"
+  ]
+}
