@@ -177,6 +177,28 @@ A[2] = new int[3];        // Third row has 3 elements
 
 <include lang="text" meta='tab="Output"'>./RaggedArray.out</include>
 
+## Drawbacks of Arrays
+
+- **Fixed size**: the length is set when the array is created and can never change
+  - The size can come from a variable at runtime (`new int[n]`), but it must be known before creating the array
+  - To "grow" an array, create a bigger one and copy the elements over (`Arrays.copyOf` does both). The old array is not changed
+- **Wasted or missing space**: allocate too much and the extra slots sit unused; allocate too little and you must copy into a new array
+  - When only part of an array is in use, you need a separate count variable (like `n` in `InsertRotate.java`), because `length` is the capacity, not how many elements you stored
+- **Slow insertion and deletion in the middle**: every element after the position has to shift by one, so the cost grows with the array's length (see `insertElement` in `InsertRotate.java`, above)
+- **Only one element type**: an `int[]` holds only `int`s, a `String[]` only `String`s
+- **Bounds are checked only at runtime**: `a[10]` on a 3-element array compiles fine and throws `ArrayIndexOutOfBoundsException` when that line runs
+- **No built-in operations**: arrays have the `length` field but no methods like add, remove or contains. Use the helpers in `java.util.Arrays` (`toString`, `copyOf`, `sort`, `equals`) or write loops
+
+<Callout type="warn">
+`==` and `a.equals(b)` both check whether two variables refer to the **same array object**, not whether the contents match. Use `Arrays.equals(a, b)` (or `Arrays.deepEquals` for 2D arrays) to compare contents.
+</Callout>
+
+These drawbacks in one program (`ArrayDrawbacks.java`, below):
+
+<include meta='tab="ArrayDrawbacks.java"'>./ArrayDrawbacks.java</include>
+
+<include lang="text" meta='tab="Output"'>./ArrayDrawbacks.out</include>
+
 ## Worked examples
 
 Problems solved with arrays (tabs below):

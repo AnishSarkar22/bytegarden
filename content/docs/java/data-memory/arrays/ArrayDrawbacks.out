@@ -1,0 +1,7 @@
+Length: 3
+Copied: [1, 2, 3, 4, 0]
+Same array? false
+Error: Index 3 out of bounds for length 3
+a == b: false
+a.equals(b): false
+Arrays.equals(a, b): true
