@@ -56,19 +56,9 @@ t.changeChannel(10);               // Call method
 
 ## Memory Areas
 
-1. Method Area
+- The **class** information (structure and methods) is stored once, in the Method Area
+- A reference variable like `t` is a local variable, so it lives in the method's stack frame
+- The actual **object** is created on the heap by `new`
+- Multiple objects can exist at the same time, and each object has its own copy of the properties (instance fields)
 
-   - Contains class definitions
-   - Stores methods and class information
-
-2. Stack
-
-   - Contains method variables
-   - Stores references to objects
-   - Example: 't' reference variable
-
-3. Heap
-   - Contains actual objects
-   - Created when using 'new' keyword
-   - Multiple objects can exist simultaneously
-   - Each object has its own copy of properties
+For details, see [Stack and Heap Memory](../../core-concepts/memory/README.md).

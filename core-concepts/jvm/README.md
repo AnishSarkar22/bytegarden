@@ -29,29 +29,20 @@
 
 > NOTE: Everything in Java is inside classes
 
-1. Method Area
-   - Stores actual program methods (not entire classes)
-   - Contains the bytecode loaded by ClassLoader
-   - Includes String Pool for literals
-2. Stack Memory
-   - Stores: **Local variables**, **Method parameters**, **Reference variables**
-   - Creates new frame for each method call
-   - Pre-determined size (like pre-arranged seating)
-   - Organized in "stack frames"
-3. Heap Memory
-   - Dynamic memory allocation area
-   - Used for **object** creation (`new` keyword)
-   - Managed by Garbage Collector (GC)
-   - Memory allocated during runtime
-4. Example:
+The JVM divides runtime memory into areas. The main ones:
 
-    ```java
-    class First {
-        public static void main(String[] args) {
-            int x, y, z;           // Stack variables
-            String str;            // Reference in Stack
-            str = new String();    // Object in Heap
-            // ... rest of the code
-        }
+1. **Method Area:** per-class data such as class structure and method bytecode (in HotSpot, Metaspace since Java 8)
+2. **Stack:** one per thread; a new frame for each method call, holding its local variables and parameters
+3. **Heap:** all objects and arrays (created with `new`), cleaned up by the Garbage Collector. The String pool is also on the heap (since Java 7)
+
+```java
+class First {
+    public static void main(String[] args) {
+        int x, y, z;           // Stack variables
+        String str;            // Reference in Stack
+        str = new String();    // Object in Heap
     }
-    ```
+}
+```
+
+For details, see [Stack and Heap Memory](../memory/README.md).

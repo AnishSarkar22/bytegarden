@@ -6,7 +6,7 @@ A comprehensive repository for learning Java programming, organized by concepts 
 
 ## Repository Structure
 
-- `core-concepts/`: Fundamental Java programming principles like JVM, data-types, operators, strings, variables
+- `core-concepts/`: Fundamental Java programming principles like JVM, memory (stack & heap), data-types, operators, strings, variables
 - `input-output/`: Input/output handling techniques
 - `control-flow/`: Conditional statements and loops
 - `data-structures/`: Arrays, collections, and related algorithms
