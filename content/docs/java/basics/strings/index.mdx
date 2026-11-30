@@ -4,6 +4,8 @@ icon: QuoteIcon
 ---
 
 import string1Code from './String1.java?raw';
+import string2Code from './String2.java?raw';
+import compareCode from './Compare.java?raw';
 
 ## Creating Strings
 
@@ -71,6 +73,10 @@ substring(int start)     → String  // "Hello".substring(2) → "llo"
 substring(int start,end) → String  // "Hello".substring(1,4) → "ell"
 ```
 
+Splitting an email address into username and domain with `indexOf()` and `substring()` (`String2.java`, below):
+
+<JavaPlayground code={string2Code} />
+
 ### Modification Methods
 
 ```java
@@ -105,5 +111,9 @@ valueOf(char c)      → String  // String.valueOf('c') → "c"
   - `==` Compares reference addresses (not for string comparison)
 - Check for null before method calls
 - String methods create new strings (immutable)
+
+Comparing strings with `equals()` and with `intern()` (`Compare.java`, below):
+
+<JavaPlayground code={compareCode} />
 
 Practice: [interview questions on Strings](/docs/java/basics/strings/questions)

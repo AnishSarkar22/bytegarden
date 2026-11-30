@@ -3,6 +3,8 @@ title: "Abstraction"
 icon: Layers01Icon
 ---
 
+import shapeCalculatorCode from './ShapeCalculator.java?raw';
+
 **Abstraction:** "To represent the essential feature without representing the background details"
 
 ## Abstract Data Types (ADT)
@@ -123,6 +125,10 @@ icon: Layers01Icon
   - Can have static methods and variables
   - Can have access modifiers for members
   - Can implement interfaces
+
+- An abstract `Shape` with two concrete subclasses, used through a `Shape` reference (`ShapeCalculator.java`, below)
+
+  <JavaPlayground code={shapeCalculatorCode} />
 
 ### Abstract Class v/s Interface
 

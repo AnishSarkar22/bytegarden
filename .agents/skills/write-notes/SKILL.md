@@ -80,9 +80,19 @@ Match the existing notes:
   ```
 
   In the text, refer to it by file name: ``see this code (`Swap.java`, below)``. Options:
-  - `stdin="Ada\n36"`: sample input for programs that read `System.in` (the reader can change it).
+  - `stdin={"Ada\n36"}`: sample input for programs that read `System.in` (the reader can change it). Write it inside `{"..."}`: in a plain `stdin="..."` attribute, `\n` stays a literal backslash and n instead of a line break.
   - `args="Hello World"`: command-line arguments for `main`.
   - `runnable={false} note="<why>"`: shows the code without a Run button. Use it when the program can't run correctly in a browser.
+  - A program split over several files (a package example, or classes that belong in separate files) uses `files` instead of `code`. Each file gets a tab, they compile together, and the first file (in tab order) with a `main` method runs. The keys are the tab names:
+
+    ```mdx
+    import mainCode from './bookdetails/Main.java?raw';
+    import bookCode from './bookdetails/Book.java?raw';
+
+    <JavaPlayground files={{ 'bookdetails/Main.java': mainCode, 'bookdetails/Book.java': bookCode }} />
+    ```
+
+    Prefer one file with several classes (only one `public`) when splitting isn't the point of the example.
 
   The playground runs Java 21 in the browser with CheerpJ, which differs from a real JVM in ways that matter for notes. Before relying on it, run the example in the playground (or check the list below) and compare with `java File.java`. Use `runnable={false}` for programs that:
   - never end (deadlocks, servers, infinite loops), since they freeze the reader's tab

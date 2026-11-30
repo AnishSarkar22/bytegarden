@@ -3,6 +3,14 @@ title: "Loops"
 icon: RepeatIcon
 ---
 
+import factorialCode from './Factorial.java?raw';
+import armstrongCode from './Armstrong.java?raw';
+import doWhileCode from './DoWhile.java?raw';
+import nestedLoopCode from './NestedLoop.java?raw';
+import pattern1Code from './Pattern1.java?raw';
+import pattern2Code from './Pattern2.java?raw';
+import pattern3Code from './Pattern3.java?raw';
+
 ## For
 
 - Number of iterations is known beforehand
@@ -12,6 +20,10 @@ icon: RepeatIcon
       // code block to be executed
   }
   ```
+
+A factorial with a `for` loop (`Factorial.java`, below):
+
+<JavaPlayground code={factorialCode} stdin={"5"} />
 
 ## While
 
@@ -23,6 +35,10 @@ icon: RepeatIcon
   }
   ```
 
+An Armstrong number check that peels off digits with a `while` loop (`Armstrong.java`, below):
+
+<JavaPlayground code={armstrongCode} stdin={"153"} />
+
 ## Do-While
 
 - Post-tested loop (condition checked after execution)
@@ -32,6 +48,10 @@ icon: RepeatIcon
       // code block to be executed
   } while (condition);
   ```
+
+Summing numbers until the user enters 0 (`DoWhile.java`, below):
+
+<JavaPlayground code={doWhileCode} stdin={"5\n10\n3\n0"} />
 
 ## For-Each (Enhanced For)
 
@@ -43,3 +63,18 @@ icon: RepeatIcon
       // code block to be executed
   }
   ```
+
+## Nested Loops
+
+- A loop inside another loop. The inner loop runs fully for each pass of the outer loop.
+- `break` exits only the innermost loop. Stopping the outer loop with a flag (`NestedLoop.java`, below):
+
+<JavaPlayground code={nestedLoopCode} />
+
+Printing patterns with nested loops (`Pattern1.java`, `Pattern2.java` and `Pattern3.java`, below):
+
+<JavaPlayground code={pattern1Code} />
+
+<JavaPlayground code={pattern2Code} />
+
+<JavaPlayground code={pattern3Code} />

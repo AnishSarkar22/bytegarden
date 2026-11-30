@@ -8,8 +8,8 @@ public class Compare {
 
         System.out.println(s1.equals(s2)); // true, s1 and s2 have the same content
         System.out.println(s2.equals(s3)); // true, s2 and s3 have the same content
-        System.out.println(s1.intern() == s2.intern()); // true, both s1 and s2 refer to the same String object in memory
-        System.out.println(s2.intern() == s3.intern()); // true, both s2 and s3 refer to the same String object in memory
+        System.out.println(s1.intern() == s2.intern()); // true, s1 and s2 are the same literal, so both intern() calls return the same pooled object
+        System.out.println(s2.intern() == s3.intern()); // true, s3 is a separate heap object, but its interned copy is the same pooled object as s2's
     }
 }
 

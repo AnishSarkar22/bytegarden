@@ -3,6 +3,10 @@ title: "Conditional Statements"
 icon: SplitIcon
 ---
 
+import conditionalCode from './Conditional.java?raw';
+import conditional2Code from './Conditional2.java?raw';
+import switchCaseCode from './SwitchCase.java?raw';
+
 ## If-Else
 
 ```java
@@ -28,6 +32,10 @@ if (condition1) {
 }
 ```
 
+A leap year check with nested ifs (`Conditional2.java`, below):
+
+<JavaPlayground code={conditional2Code} stdin={"2024"} />
+
 ## If-Else If Ladder
 
 ```java
@@ -39,6 +47,10 @@ if (condition1) {
     // code block if none of the conditions are true
 }
 ```
+
+Grading by average marks with an if-else if ladder (`Conditional.java`, below):
+
+<JavaPlayground code={conditionalCode} stdin={"78 65 72"} />
 
 ## Switch
 
@@ -55,6 +67,10 @@ switch (expression) {
         // code block if none of the cases match
 }
 ```
+
+A calculator menu that switches on a `String` (`SwitchCase.java`, below):
+
+<JavaPlayground code={switchCaseCode} stdin={"12 4\nmul"} />
 
 ## Ternary
 

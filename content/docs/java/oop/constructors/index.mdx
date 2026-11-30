@@ -4,6 +4,8 @@ icon: HammerIcon
 ---
 
 import cylinderTestCode from './CylinderTest.java?raw';
+import rectangleTestCode from './RectangleTest.java?raw';
+import relationshipTestCode from './RelationshipTest.java?raw';
 
 - Special methods for object initialization
 
@@ -44,6 +46,10 @@ import cylinderTestCode from './CylinderTest.java?raw';
      - Automatically inserted by compiler
      - Has no parameters and empty bodv
 
+- A class with no constructor of its own, so `new Rectangle()` uses the default one (`RectangleTest.java`, below)
+
+  <JavaPlayground code={rectangleTestCode} />
+
 - Constructor Overloading
   - Multiple constructors can be defined in a class
   - Must have different parameter lists (since names are always the same)
@@ -53,3 +59,7 @@ import cylinderTestCode from './CylinderTest.java?raw';
 - For example, see this code (`CylinderTest.java`, below)
 
   <JavaPlayground code={cylinderTestCode} />
+
+- Two classes, `Product` and `Customer`, each with overloaded constructors (`RelationshipTest.java`, below)
+
+  <JavaPlayground code={relationshipTestCode} />

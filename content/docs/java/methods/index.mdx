@@ -4,6 +4,9 @@ title: "Methods"
 
 import overloadingCode from './overloading.java?raw';
 import overridingInheritCode from './OverridingInherit.java?raw';
+import overridingCode from './overriding.java?raw';
+import overrideCarCode from './OverrideCar.java?raw';
+import overrideTVCode from './OverrideTV.java?raw';
 
 - Methods are **members of classes** that provide functionality (behavior) for the class. They are the Java equivalent of functions in other programming languages, but with object-oriented principles applied.
 - Early (Monolithic) programming involved writing programs as a single piece, making large codebases difficult to manage and limiting maintainability.
@@ -165,6 +168,18 @@ public class Main {
   - The overridden method in subclass has the same signature as the superclass method
 
   <JavaPlayground code={overridingInheritCode} />
+
+- A short example (`overriding.java`, below): an `Animal` reference holds a `Dog`, so `Dog`'s `sound()` runs
+
+  <JavaPlayground code={overridingCode} />
+
+- The reference type decides which methods can be called; the object type decides which version runs (`OverrideCar.java`, below). `LuxuryCar`'s `openRoof()` can't be called through a `Car` reference
+
+  <JavaPlayground code={overrideCarCode} />
+
+- Same idea with `@Override` on every overriding method (`OverrideTV.java`, below)
+
+  <JavaPlayground code={overrideTVCode} />
 
 - When a subclass inherits from a superclass:
   - It initially gets all methods from the superclass

@@ -3,6 +3,8 @@ title: "Data Hiding"
 icon: ViewOffIcon
 ---
 
+import dataHidingCode from './DataHiding.java?raw';
+
 It separates an object's internal implementation from its external interface. This concept is inspired by real-world engineering products.
 
 ## Benefits of Data Hiding
@@ -38,3 +40,7 @@ It separates an object's internal implementation from its external interface. Th
 1. Control field access (read-only/write-only)
 2. Validate values
 3. Encapsulate implementation details
+
+A `Rectangle` with private fields, read through getters and written through setters that replace a negative value with 0 (`DataHiding.java`, below):
+
+<JavaPlayground code={dataHidingCode} />

@@ -3,6 +3,17 @@ title: "Arrays"
 icon: BracketsIcon
 ---
 
+import insertRotateCode from './InsertRotate.java?raw';
+import maxNumCode from './MaxNum.java?raw';
+import temperatureAnalysisCode from './TemperatureAnalysis.java?raw';
+import addMatricesCode from './AddMatrices.java?raw';
+import mulMatricesCode from './MulMatrices.java?raw';
+import arrayPrintingCode from './ArrayPrinting.java?raw';
+import raggedArrayCode from './RaggedArray.java?raw';
+import p1Code from './examples/P1.java?raw';
+import p2Code from './examples/P2.java?raw';
+import rotateArrayCode from './examples/RotateArray.java?raw';
+
 ## Memory Structure of Arrays
 
 - Array are objects which are always created in heap memory
@@ -57,6 +68,20 @@ System.out.println(Arrayname[2]); // prints 2
       System.out.println(x);
   }
   ```
+
+### 1D examples
+
+- Inserting an element at an index (shift the rest right) and left-rotating an array by one (`InsertRotate.java`, below):
+
+  <JavaPlayground code={insertRotateCode} />
+
+- Finding the second largest number in one pass (`MaxNum.java`, below):
+
+  <JavaPlayground code={maxNumCode} />
+
+- Reading `n` temperatures into a `float` array, then printing the average, highest and count above 30.0 with `printf("%.1f")` (`TemperatureAnalysis.java`, below):
+
+  <JavaPlayground code={temperatureAnalysisCode} stdin={"5\n28.5 31.2 29.8 33.0 30.0"} />
 
 ## Two Dimensional
 
@@ -115,6 +140,20 @@ for(int[] x : Arrayname) {  // x is reference to each row array
 }
 ```
 
+- Printing a whole array without loops: `Arrays.toString` for 1D, `Arrays.deepToString` for 2D and jagged arrays (`ArrayPrinting.java`, below):
+
+<JavaPlayground code={arrayPrintingCode} />
+
+### Matrix operations
+
+- Adding two matrices (`AddMatrices.java`, below):
+
+<JavaPlayground code={addMatricesCode} />
+
+- Multiplying two matrices, here by the identity matrix, so the result equals `A` (`MulMatrices.java`, below):
+
+<JavaPlayground code={mulMatricesCode} />
+
 ## Jagged Arrays (Ragged Arrays)
 
 - Arrays where rows can have different lengths
@@ -127,3 +166,21 @@ A[0] = new int[2];        // First row has 2 elements
 A[1] = new int[4];        // Second row has 4 elements
 A[2] = new int[3];        // Third row has 3 elements
 ```
+
+- Rows of length 5, 3 and 8, printed with `A[i].length` so each row uses its own length. Elements default to `0` (`RaggedArray.java`, below):
+
+<JavaPlayground code={raggedArrayCode} />
+
+## Worked examples
+
+- Longest run of consecutive integers in an array (sorts, then scans) (`P1.java`, below):
+
+<JavaPlayground code={p1Code} stdin={"7\n100 4 200 1 3 2 5"} />
+
+- Rotating an array read from input right by one position (`P2.java`, below):
+
+<JavaPlayground code={p2Code} stdin={"5\n1 2 3 4 5"} />
+
+- Rotating a `float` array right by one, moving the last element to the front (`RotateArray.java`, below):
+
+<JavaPlayground code={rotateArrayCode} />

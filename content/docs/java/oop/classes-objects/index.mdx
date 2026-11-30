@@ -3,6 +3,10 @@ title: "Classes vs Objects"
 icon: PackageIcon
 ---
 
+import class1Code from './Class1.java?raw';
+import class2Code from './Class2.java?raw';
+import arraySortingCode from './ArraySorting.java?raw';
+
 ## Objects
 
 An object is a fundamental concept in Object-Oriented Programming (OOP) that represents anything in the real world. Objects are defined by two main characteristics:
@@ -57,6 +61,14 @@ Television t = new Television();    // Create object
 t.changeChannel(10);               // Call method
 ```
 
+A `Rectangle` class and one object of it, with its fields set directly (`Class1.java`, below):
+
+<JavaPlayground code={class1Code} />
+
+A `Cylinder` class with private fields, two constructors, getters and setters (`Class2.java`, below):
+
+<JavaPlayground code={class2Code} />
+
 ## Memory Areas
 
 - The **class** information (structure and methods) is stored once, in the Method Area
@@ -65,3 +77,9 @@ t.changeChannel(10);               // Call method
 - Multiple objects can exist at the same time, and each object has its own copy of the properties (instance fields)
 
 For details, see [Stack and Heap Memory](/docs/java/under-the-hood/memory).
+
+## A Class Without `main`
+
+A class doesn't need a `main` method. This one only offers a `static` method for other code to call, and it uses `java.util.Arrays` by its full name instead of an `import` (`ArraySorting.java`, below):
+
+<JavaPlayground code={arraySortingCode} runnable={false} note="This class has no main method, so there is nothing to run on its own. Call ArraySorting.sortArray(...) from a main method in another class." />
