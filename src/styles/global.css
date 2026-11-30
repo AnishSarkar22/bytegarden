@@ -21,3 +21,36 @@ html {
 body {
   background-color: var(--color-fd-background);
 }
+
+/* Java playground syntax colours (CodeMirror's classHighlighter), GitHub-like */
+.cm-editor {
+  --tok-keyword: #cf222e;
+  --tok-string: #0a3069;
+  --tok-number: #0550ae;
+  --tok-comment: #6e7781;
+  --tok-type: #953800;
+  --tok-function: #8250df;
+}
+.dark .cm-editor {
+  --tok-keyword: #ff7b72;
+  --tok-string: #a5d6ff;
+  --tok-number: #79c0ff;
+  --tok-comment: #8b949e;
+  --tok-type: #ffa657;
+  --tok-function: #d2a8ff;
+}
+.cm-editor .tok-keyword,
+.cm-editor .tok-modifier,
+.cm-editor .tok-operatorKeyword,
+.cm-editor .tok-controlKeyword,
+.cm-editor .tok-definitionKeyword { color: var(--tok-keyword); }
+.cm-editor .tok-string { color: var(--tok-string); }
+.cm-editor .tok-number,
+.cm-editor .tok-bool,
+.cm-editor .tok-null,
+.cm-editor .tok-atom { color: var(--tok-number); }
+.cm-editor .tok-comment { color: var(--tok-comment); font-style: italic; }
+.cm-editor .tok-typeName,
+.cm-editor .tok-className { color: var(--tok-type); }
+.cm-editor .tok-variableName.tok-definition,
+.cm-editor .tok-propertyName.tok-definition { color: var(--tok-function); }
