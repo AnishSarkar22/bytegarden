@@ -1,6 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
 import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
-import { ArrowTurnBackwardIcon, Copy01Icon, KeyboardIcon, Tick02Icon } from '@hugeicons/core-free-icons';
+import { ArrowTurnBackwardIcon, Copy01Icon, KeyboardIcon, Loading03Icon, PlayIcon, Tick02Icon } from '@hugeicons/core-free-icons';
 import { JavaEditor } from './editor';
 import { analyze, runJava, type Phase, type RunResult } from './runtime';
 
@@ -81,6 +81,14 @@ export function JavaPlayground({
     return lastName.current;
   }, [multi, originals, active, sources]);
   const names = multi ? originals.map((f) => f.name) : [fileName];
+  // A file without main (one that only shows some methods) can't be run on its own anywhere
+  const hasMain = useMemo(() => {
+    try {
+      return sources.some((src) => analyze(src).mainClass !== null);
+    } catch {
+      return true;
+    }
+  }, [sources]);
 
   async function run() {
     if (busyRef.current) return;
@@ -123,12 +131,15 @@ export function JavaPlayground({
   const failed = status.kind === 'error' || (status.kind === 'done' && status.result.exitCode !== 0);
 
   return (
-    <div className="not-prose my-6 overflow-hidden rounded-xl border border-fd-border bg-fd-card text-fd-card-foreground">
-      {/* On phones the buttons show icons only, and a long file name or the file tabs get a row of their own */}
+    // `@container`: the layout follows the playground's own width, not the screen's, so it also
+    // fits when indented inside a list. The `@md:` / `@max-md:` classes below switch at 28rem.
+    <div className="not-prose @container my-6 overflow-hidden rounded-xl border border-fd-border bg-fd-card text-fd-card-foreground">
+      {/* When narrow, the buttons show icons only, Reset appears only once something is edited, and
+          a long file name or the file tabs get a row of their own */}
       <div className="flex flex-wrap items-center gap-2 border-b border-fd-border px-3 py-2">
         {multi ? (
           // a row of its own on phones, so every tab is visible and not squeezed beside the buttons
-          <div role="tablist" aria-label="Files" className="-my-1 flex min-w-0 flex-1 gap-1 overflow-x-auto py-1 max-sm:basis-full">
+          <div role="tablist" aria-label="Files" className="-my-1 flex min-w-0 flex-1 gap-1 overflow-x-auto py-1 @max-md:basis-full">
             {originals.map((f, i) => {
               const slash = f.name.lastIndexOf('/') + 1;
               return (
@@ -143,8 +154,8 @@ export function JavaPlayground({
                     i === active ? 'bg-fd-accent text-fd-foreground' : 'text-fd-muted-foreground hover:text-fd-foreground'
                   }`}
                 >
-                  {/* the folder part is left out on phones to save room */}
-                  <span className="max-sm:hidden">{f.name.slice(0, slash)}</span>
+                  {/* the folder part is left out when narrow, to save room */}
+                  <span className="@max-md:hidden">{f.name.slice(0, slash)}</span>
                   {f.name.slice(slash)}
                   {editedFiles[i] && <span aria-label="(edited)"> •</span>}
                 </button>
@@ -157,8 +168,7 @@ export function JavaPlayground({
             {edited && <span className="shrink-0 text-xs text-fd-muted-foreground">(edited)</span>}
           </div>
         )}
-        <div className="ms-auto flex shrink-0 items-center gap-1.5">
-          <ToolbarButton onClick={copy} icon={copied ? Tick02Icon : Copy01Icon} label={copied ? 'Copied' : 'Copy'} />
+        <div className="ms-auto flex shrink-0 items-center gap-1 @md:gap-1.5">
           {runnable && (
             <ToolbarButton
               onClick={() => setShowInput((v) => !v)}
@@ -167,18 +177,27 @@ export function JavaPlayground({
               label="Input"
             />
           )}
-          <ToolbarButton onClick={reset} disabled={!edited || busy} icon={ArrowTurnBackwardIcon} label="Reset" />
+          <ToolbarButton
+            onClick={reset}
+            disabled={!edited || busy}
+            icon={ArrowTurnBackwardIcon}
+            label="Reset"
+            className={edited ? '' : '@max-md:hidden'}
+          />
           {runnable && (
           <button
             type="button"
             onClick={run}
             disabled={busy}
             title="Run (Ctrl/⌘ + Enter)"
-            className="inline-flex h-9 items-center gap-1.5 rounded-md bg-fd-primary px-3.5 text-sm font-medium text-fd-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60 sm:h-auto sm:px-3 sm:py-1"
+            className="inline-flex h-9 items-center gap-1.5 rounded-md bg-fd-primary px-3.5 text-sm font-medium text-fd-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60 @md:h-auto @md:px-3 @md:py-1"
           >
-            <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
-              <path d="M4 2.5v11a.5.5 0 0 0 .77.42l8.5-5.5a.5.5 0 0 0 0-.84l-8.5-5.5A.5.5 0 0 0 4 2.5z" />
-            </svg>
+            <HugeiconsIcon
+              icon={busy ? Loading03Icon : PlayIcon}
+              className={`size-4 ${busy ? 'animate-spin' : ''}`}
+              strokeWidth={2}
+              aria-hidden="true"
+            />
             {busy ? 'Running' : 'Run'}
           </button>
           )}
@@ -187,13 +206,24 @@ export function JavaPlayground({
 
       {/* Every file's editor stays mounted (only the active one is shown), so each keeps its own undo history */}
       {originals.map((f, i) => (
-        <div key={`${editorKey}-${i}`} className="bg-fd-card" hidden={i !== active} role={multi ? 'tabpanel' : undefined}>
+        <div key={`${editorKey}-${i}`} className="relative bg-fd-card" hidden={i !== active} role={multi ? 'tabpanel' : undefined}>
           <JavaEditor
             initial={f.source}
             onChange={(src) => setSources((all) => all.map((old, j) => (j === i ? src : old)))}
             onRun={runnable ? run : () => {}}
             label={`Java code: ${names[i]}`}
           />
+          {/* Floats over the code's top-right corner. It sits outside the editor's scrolling box,
+              so it stays put while the code scrolls. */}
+          <button
+            type="button"
+            onClick={copy}
+            title={copied ? 'Copied' : 'Copy code'}
+            aria-label={copied ? 'Copied' : 'Copy code'}
+            className="absolute inset-e-2 top-2 z-10 inline-flex size-8 items-center justify-center rounded-md border border-fd-border bg-fd-card/80 text-fd-muted-foreground backdrop-blur-sm transition-colors hover:bg-fd-accent hover:text-fd-foreground"
+          >
+            <HugeiconsIcon icon={copied ? Tick02Icon : Copy01Icon} className="size-4" aria-hidden="true" />
+          </button>
         </div>
       ))}
 
@@ -212,7 +242,7 @@ export function JavaPlayground({
       {!runnable && (
         <p className="m-0 border-t border-fd-border px-3 py-2 text-xs text-fd-muted-foreground">
           {note ? `${note} ` : ''}
-          {multi ? (
+          {!hasMain ? null : multi ? (
             <>Run it on your computer: compile all the files together with <code className="font-mono">javac</code>, then run the class with <code className="font-mono">main</code>.</>
           ) : (
             <>Run it on your computer with <code className="font-mono">java {fileName}</code>.</>
@@ -256,8 +286,8 @@ export function JavaPlayground({
           <>
             <span>
               Runs in your browser with Java 21.
-              {/* no keyboard shortcut on a phone */}
-              <span className="max-sm:hidden"> Ctrl/⌘ + Enter to run.</span>
+              {/* left out when narrow, which is usually a phone with no keyboard */}
+              <span className="@max-md:hidden"> Ctrl/⌘ + Enter to run.</span>
             </span>
             <a href="https://cheerpj.com" target="_blank" rel="noreferrer" className="hover:text-fd-foreground">
               Built with CheerpJ
@@ -287,19 +317,21 @@ function StatusText({ status }: { status: Status }) {
   return null;
 }
 
-/** Text button on wider screens; a 36px icon button on phones, where the toolbar is too narrow for labels. */
+/** A text button in a wide playground; a 32px icon button in a narrow one, where labels don't fit. */
 function ToolbarButton({
   onClick,
   disabled,
   pressed,
   icon,
   label,
+  className = '',
 }: {
   onClick: () => void;
   disabled?: boolean;
   pressed?: boolean;
   icon: IconSvgElement;
   label: string;
+  className?: string;
 }) {
   return (
     <button
@@ -308,12 +340,12 @@ function ToolbarButton({
       disabled={disabled}
       aria-pressed={pressed}
       title={label}
-      className={`inline-flex size-9 items-center justify-center rounded-md border text-sm transition-colors disabled:opacity-40 sm:size-auto sm:px-2.5 sm:py-1 ${
+      className={`inline-flex size-8 items-center justify-center rounded-md border text-sm transition-colors disabled:opacity-40 @md:size-auto @md:px-2.5 @md:py-1 ${className} ${
         pressed ? 'border-fd-primary/50 bg-fd-accent' : 'border-fd-border bg-fd-background hover:bg-fd-accent'
       }`}
     >
-      <HugeiconsIcon icon={icon} className="size-4 sm:hidden" aria-hidden="true" />
-      <span className="max-sm:sr-only">{label}</span>
+      <HugeiconsIcon icon={icon} className="size-4 @md:hidden" aria-hidden="true" />
+      <span className="@max-md:sr-only">{label}</span>
     </button>
   );
 }
