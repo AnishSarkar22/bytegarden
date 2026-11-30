@@ -155,6 +155,8 @@ p2 = null;   // the object is still reachable through p1, so not eligible
 p1 = null;   // no references left: now eligible for GC
 ```
 
+For collectors, reference types and memory leaks, see [Garbage Collection](../../advanced-topics/garbage-collection/README.md).
+
 > NOTE: Don't rely on `finalize()` to clean up. It was deprecated in Java 9 and marked for removal in Java 18. Use `try`-with-resources for things like files.
 
 ## Stack vs Heap

@@ -11,7 +11,7 @@ A comprehensive repository for learning Java programming, organized by concepts 
 - `control-flow/`: Conditional statements and loops
 - `data-structures/`: Arrays, collections, and related algorithms
 - `oops/`: OOP principles and implementations
-- `advanced-topics/`: Multithreading, exception handling
+- `advanced-topics/`: Multithreading, exception handling, garbage collection
 - `methods/`: Method-related concepts
 - `strings/`: String manipulation
 - `regular-expressions/`: Pattern matching techniques

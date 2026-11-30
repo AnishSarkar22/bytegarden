@@ -13,7 +13,7 @@ Topics are grouped by area at the repo root:
 - `control-flow/`: conditional statements, loops
 - `data-structures/`: arrays, collections, sorting
 - `oops/`: classes and objects, constructors, inheritance, polymorphism, abstraction, interfaces, relationships, data hiding
-- `advanced-topics/`: multithreading, exception handling
+- `advanced-topics/`: multithreading, exception handling, garbage collection
 - `Methods/`, `recursion/`, `regular-expressions/`, `packageManagement/`
 
 Put a new topic in a kebab-case subfolder of the closest area (for example, `data-structures/collections/`). Ask the user if no area fits. Don't create a new top-level area without asking.
