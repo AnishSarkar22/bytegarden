@@ -54,7 +54,7 @@ export function BitPlayground() {
             aria-checked={op === o.op}
             title={o.name}
             onClick={() => setOp(o.op)}
-            className={`rounded-md border px-3 py-1 font-mono text-sm transition-colors ${
+            className={`rounded-md border px-3 py-1.5 font-mono text-sm transition-colors sm:py-1 ${
               op === o.op
                 ? 'border-fd-primary bg-fd-primary text-fd-primary-foreground'
                 : 'border-fd-border bg-fd-background hover:bg-fd-accent'
@@ -77,7 +77,7 @@ export function BitPlayground() {
               max={31}
               value={n}
               onChange={(e) => setN(Number(e.target.value))}
-              className="w-full max-w-xs accent-[var(--color-fd-primary)]"
+              className="w-full max-w-xs accent-(--color-fd-primary)"
               aria-label="Shift distance n"
             />
           </label>
@@ -110,21 +110,24 @@ function BitRow({
 }) {
   const groups = [3, 2, 1, 0]; // bytes, most significant first
 
+  // Wide screens: label, bits, value on one line. Phones: label and value on top, bits below
+  // (via `order`), so the value sits next to its name instead of under four rows of bits.
   return (
-    <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
+    <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
       <span
         className={`w-14 shrink-0 truncate font-mono text-sm ${highlight ? 'font-semibold' : 'text-fd-muted-foreground'}`}
         title={label}
       >
         {label}
       </span>
-      <div className="flex flex-wrap gap-x-2 gap-y-1">
+      <div className="order-last flex w-full flex-wrap gap-x-2 gap-y-1 sm:order-0 sm:w-auto">
         {groups.map((g) => (
           <div key={g} className="flex gap-0.5">
             {Array.from({ length: 8 }, (_, k) => {
               const i = g * 8 + (7 - k);
               const bit = bitAt(value, i);
-              const cls = `flex h-7 w-5 items-center justify-center rounded font-mono text-xs ${
+              // bigger cells on phones so each bit is easy to tap
+              const cls = `flex h-8 w-7 items-center justify-center rounded font-mono text-xs sm:h-7 sm:w-5 ${
                 bit
                   ? highlight
                     ? 'bg-fd-primary text-fd-primary-foreground'
@@ -154,7 +157,7 @@ function BitRow({
       {onChange ? (
         <NumberField value={value} onChange={onChange} label={label} />
       ) : (
-        <span className="w-28 font-mono text-sm font-semibold tabular-nums">{value}</span>
+        <span className="ms-auto w-28 text-end font-mono text-sm font-semibold tabular-nums sm:ms-0 sm:text-start">{value}</span>
       )}
     </div>
   );
@@ -179,7 +182,7 @@ function NumberField({ value, onChange, label }: { value: number; onChange: (v: 
         const num = Number(t);
         if (t.trim() !== '' && Number.isFinite(num)) onChange(toInt(num));
       }}
-      className="w-28 rounded-md border border-fd-border bg-fd-background px-2 py-1 font-mono text-sm tabular-nums"
+      className="ms-auto w-28 rounded-md border border-fd-border bg-fd-background px-2 py-1 font-mono text-base tabular-nums sm:ms-0 sm:text-sm"
     />
   );
 }

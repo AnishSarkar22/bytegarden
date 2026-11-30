@@ -1,4 +1,6 @@
 import { useMemo, useRef, useState } from 'react';
+import { HugeiconsIcon, type IconSvgElement } from '@hugeicons/react';
+import { ArrowTurnBackwardIcon, Copy01Icon, KeyboardIcon, Tick02Icon } from '@hugeicons/core-free-icons';
 import { JavaEditor } from './editor';
 import { analyze, runJava, type Phase, type RunResult } from './runtime';
 
@@ -104,26 +106,30 @@ export function JavaPlayground({
 
   return (
     <div className="not-prose my-6 overflow-hidden rounded-xl border border-fd-border bg-fd-card text-fd-card-foreground">
-      <div className="flex items-center gap-2 border-b border-fd-border px-3 py-2">
-        <span className="font-mono text-sm text-fd-muted-foreground">{fileName}</span>
-        {edited && <span className="text-xs text-fd-muted-foreground">(edited)</span>}
+      {/* On phones the buttons show icons only, and the file name wraps onto its own line if it's long */}
+      <div className="flex flex-wrap items-center gap-2 border-b border-fd-border px-3 py-2">
+        <div className="flex min-w-0 items-baseline gap-2">
+          <span className="truncate font-mono text-sm text-fd-muted-foreground">{fileName}</span>
+          {edited && <span className="shrink-0 text-xs text-fd-muted-foreground">(edited)</span>}
+        </div>
         <div className="ms-auto flex items-center gap-1.5">
-          <ToolbarButton onClick={copy}>{copied ? 'Copied' : 'Copy'}</ToolbarButton>
+          <ToolbarButton onClick={copy} icon={copied ? Tick02Icon : Copy01Icon} label={copied ? 'Copied' : 'Copy'} />
           {runnable && (
-            <ToolbarButton onClick={() => setShowInput((v) => !v)} pressed={showInput}>
-              Input
-            </ToolbarButton>
+            <ToolbarButton
+              onClick={() => setShowInput((v) => !v)}
+              pressed={showInput}
+              icon={KeyboardIcon}
+              label="Input"
+            />
           )}
-          <ToolbarButton onClick={reset} disabled={!edited || busy}>
-            Reset
-          </ToolbarButton>
+          <ToolbarButton onClick={reset} disabled={!edited || busy} icon={ArrowTurnBackwardIcon} label="Reset" />
           {runnable && (
           <button
             type="button"
             onClick={run}
             disabled={busy}
             title="Run (Ctrl/⌘ + Enter)"
-            className="inline-flex items-center gap-1.5 rounded-md bg-fd-primary px-3 py-1 text-sm font-medium text-fd-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60"
+            className="inline-flex h-9 items-center gap-1.5 rounded-md bg-fd-primary px-3.5 text-sm font-medium text-fd-primary-foreground transition-opacity hover:opacity-90 disabled:opacity-60 sm:h-auto sm:px-3 sm:py-1"
           >
             <svg viewBox="0 0 16 16" className="size-3.5" fill="currentColor" aria-hidden="true">
               <path d="M4 2.5v11a.5.5 0 0 0 .77.42l8.5-5.5a.5.5 0 0 0 0-.84l-8.5-5.5A.5.5 0 0 0 4 2.5z" />
@@ -151,7 +157,7 @@ export function JavaPlayground({
             value={argText}
             onChange={(e) => setArgText(e.target.value)}
             spellCheck={false}
-            className="w-full rounded-md border border-fd-border bg-fd-background px-2 py-1 font-mono text-[13px]"
+            className="w-full min-w-0 rounded-md border border-fd-border bg-fd-background px-2 py-1 font-mono text-base sm:text-[13px]"
           />
         </label>
       )}
@@ -172,7 +178,7 @@ export function JavaPlayground({
             onChange={(e) => setInput(e.target.value)}
             rows={3}
             spellCheck={false}
-            className="w-full resize-y rounded-md border border-fd-border bg-fd-background px-2 py-1.5 font-mono text-[13px]"
+            className="w-full resize-y rounded-md border border-fd-border bg-fd-background px-2 py-1.5 font-mono text-base sm:text-[13px]"
           />
         </label>
       )}
@@ -193,10 +199,14 @@ export function JavaPlayground({
         </div>
       )}
 
-      <div className="flex items-center justify-between border-t border-fd-border px-3 py-1.5 text-[11px] text-fd-muted-foreground">
+      <div className="flex flex-wrap items-center justify-between gap-x-3 gap-y-1 border-t border-fd-border px-3 py-1.5 text-[11px] text-fd-muted-foreground">
         {runnable ? (
           <>
-            <span>Runs in your browser with Java 21. Ctrl/⌘ + Enter to run.</span>
+            <span>
+              Runs in your browser with Java 21.
+              {/* no keyboard shortcut on a phone */}
+              <span className="max-sm:hidden"> Ctrl/⌘ + Enter to run.</span>
+            </span>
             <a href="https://cheerpj.com" target="_blank" rel="noreferrer" className="hover:text-fd-foreground">
               Built with CheerpJ
             </a>
@@ -225,16 +235,19 @@ function StatusText({ status }: { status: Status }) {
   return null;
 }
 
+/** Text button on wider screens; a 36px icon button on phones, where the toolbar is too narrow for labels. */
 function ToolbarButton({
-  children,
   onClick,
   disabled,
   pressed,
+  icon,
+  label,
 }: {
-  children: React.ReactNode;
   onClick: () => void;
   disabled?: boolean;
   pressed?: boolean;
+  icon: IconSvgElement;
+  label: string;
 }) {
   return (
     <button
@@ -242,11 +255,13 @@ function ToolbarButton({
       onClick={onClick}
       disabled={disabled}
       aria-pressed={pressed}
-      className={`rounded-md border px-2.5 py-1 text-sm transition-colors disabled:opacity-40 ${
+      title={label}
+      className={`inline-flex size-9 items-center justify-center rounded-md border text-sm transition-colors disabled:opacity-40 sm:size-auto sm:px-2.5 sm:py-1 ${
         pressed ? 'border-fd-primary/50 bg-fd-accent' : 'border-fd-border bg-fd-background hover:bg-fd-accent'
       }`}
     >
-      {children}
+      <HugeiconsIcon icon={icon} className="size-4 sm:hidden" aria-hidden="true" />
+      <span className="max-sm:sr-only">{label}</span>
     </button>
   );
 }

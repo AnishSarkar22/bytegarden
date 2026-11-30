@@ -54,3 +54,11 @@ body {
 .cm-editor .tok-className { color: var(--tok-type); }
 .cm-editor .tok-variableName.tok-definition,
 .cm-editor .tok-propertyName.tok-definition { color: var(--tok-function); }
+
+/* Java playground on phones: a slimmer line-number gutter leaves more room for code.
+   The extra selectors outrank CodeMirror's own theme rule. */
+@media (max-width: 639px) {
+  .cm-editor .cm-gutters .cm-lineNumbers .cm-gutterElement {
+    padding: 0 8px 0 10px;
+  }
+}
