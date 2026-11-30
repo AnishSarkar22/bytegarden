@@ -3,6 +3,7 @@
   "pages": [
     "exception-handling",
     "multithreading",
-    "regular-expressions"
+    "regular-expressions",
+    "packages"
   ]
 }

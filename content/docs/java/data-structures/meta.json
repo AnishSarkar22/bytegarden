@@ -1,6 +1,7 @@
 {
   "title": "Data structures",
   "pages": [
-    "arrays"
+    "arrays",
+    "sorting"
   ]
 }

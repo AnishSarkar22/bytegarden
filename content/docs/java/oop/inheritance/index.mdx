@@ -1,0 +1,32 @@
+---
+title: Inheritance
+icon: GitBranchIcon
+---
+
+Examples (tabs below):
+
+- `Circle1.java`: `Cylinder` extends `Circle` and reuses its `area()` to work out its volume
+- `AccountInherit.java`: `SavingsAccount` and `LoanAccount` both extend `Account`, and pass its fields to its constructor with `super(...)`
+- `Constructor.java`: creating a `GrandChild1` runs the constructors of `Parent1`, `Child1` and `GrandChild1`, in that order
+- `ParamConstructor.java`: a child constructor runs the parent's no-argument constructor first, unless it calls another parent constructor with `super(x)`
+- `ThisSuper.java`: `super(l, b)` calls the parent's constructor, and `super.x` reads the parent's field when the child has a field with the same name
+
+<include meta='tab="Circle1.java"'>./Circle1.java</include>
+
+<include lang="text" meta='tab="Circle1.java"'>./Circle1.out</include>
+
+<include meta='tab="AccountInherit.java"'>./AccountInherit.java</include>
+
+<include lang="text" meta='tab="AccountInherit.java"'>./AccountInherit.out</include>
+
+<include meta='tab="Constructor.java"'>./Constructor.java</include>
+
+<include lang="text" meta='tab="Constructor.java"'>./Constructor.out</include>
+
+<include meta='tab="ParamConstructor.java"'>./ParamConstructor.java</include>
+
+<include lang="text" meta='tab="ParamConstructor.java"'>./ParamConstructor.out</include>
+
+<include meta='tab="ThisSuper.java"'>./ThisSuper.java</include>
+
+<include lang="text" meta='tab="ThisSuper.java"'>./ThisSuper.out</include>
