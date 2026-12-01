@@ -56,11 +56,11 @@ public class BankAssociation {
     // Main driver method
     public static void main(String[] args) {
         // Creating Employee objects
-        Employee emp1 = new Employee("Doyel");
-        Employee emp2 = new Employee("Anish");
+        Employee emp1 = new Employee("Priya");
+        Employee emp2 = new Employee("Rahul");
 
         // adding the employees to a set
-        Set<Employee> employees = new HashSet<>();
+        Set<Employee> employees = new LinkedHashSet<>(); // keeps insertion order
         employees.add(emp1);
         employees.add(emp2);
 
