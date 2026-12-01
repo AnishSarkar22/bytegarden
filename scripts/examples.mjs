@@ -56,11 +56,11 @@ function run(javaFile) {
     const className = (pkg ? pkg + '.' : '') + basename(base);
     const log = join(out, 'output.txt');
     const fd = openSync(log, 'w');
-    const r = spawnSync('java', ['-cp', out, className, ...args], { input: stdin, stdio: ['pipe', fd, fd], timeout: TIMEOUT_MS });
+    const r = spawnSync('java', ['-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8', '-cp', out, className, ...args], { input: stdin, stdio: ['pipe', fd, fd], timeout: TIMEOUT_MS });
     closeSync(fd);
     if (r.error?.code === 'ETIMEDOUT') return { error: `didn't finish in ${TIMEOUT_MS / 1000}s (waiting for input without a .in file, or never ends)` };
-    // one trailing newline, so the file and the code block end cleanly
-    return { output: readFileSync(log, 'utf8').replace(/\s+$/, '') + '\n' };
+    // LF line endings (Java prints CRLF on Windows) and one trailing newline, so the file and the code block end cleanly
+    return { output: readFileSync(log, 'utf8').replace(/\r\n/g, '\n').replace(/\s+$/, '') + '\n' };
   } finally {
     rmSync(out, { recursive: true, force: true });
   }
