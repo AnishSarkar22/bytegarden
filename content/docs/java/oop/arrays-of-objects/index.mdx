@@ -1,0 +1,69 @@
+---
+title: "Arrays of Objects"
+description: Storing many objects of a class in one array, and going through them with for-each.
+icon: ListViewIcon
+---
+
+## Why We Need Arrays of Objects
+
+- An **array of objects** stores many objects of one class in a single variable: `Student[] students`
+- Without it, 60 students need 60 variables (`s1`, `s2`, ... `s60`), and every task (print all, find the topper) means writing all 60 names again
+- With it, one loop handles every object, and the number of objects can come from data at runtime (`new Student[n]`)
+- Examples: `Student[] students`, `Product[] cart`, `Account[] accounts`, `Song[] playlist`
+- Builds on [Arrays](/docs/java/data-memory/arrays) (arrays of primitive values) and [Classes vs Objects](/docs/java/oop/classes-objects) (creating objects with `new`)
+
+## The Array Holds References, Not Objects
+
+- `new Student[3]` creates **only the array**: 3 slots, each `null`. It doesn't create any `Student` objects
+- `new Student(...)` creates one object. Putting it in a slot (`students[0] = new Student(...)`) stores a **reference** to it
+- So 3 students means 4 objects on the heap: the array plus 3 `Student`s
+
+```text
+After new Student[3]:            After filling each slot:
+
+students ──► [ null | null | null ]   students ──► [  ●   |   ●   |   ●  ]
+                                                     │       │       │
+                                                     ▼       ▼       ▼
+                                                  Student Student Student
+```
+
+- Default values: a new `int[]` is filled with `0`, a new object array with `null`
+
+<Callout type="warn">
+  Calling a method on an empty slot throws `NullPointerException`: `new Student[3]` followed by `students[0].printMarks()` fails, because slot 0 holds `null`, not a `Student`.
+</Callout>
+
+## Creating and Filling the Array
+
+| Code                                              | Result                                                    |
+| ------------------------------------------------- | --------------------------------------------------------- |
+| `{ new Student(...), new Student(...) }`          | Array and objects created together (good for a few items) |
+| `new Student[3]`                                  | Array of 3 empty slots (`null`), no objects               |
+| `new Student[3]` + a loop with `new Student(...)` | Array with an object in every slot (works for any size)   |
+
+```java
+Student[] students = new Student[names.length];
+for (int i = 0; i < students.length; i++) {
+    students[i] = new Student(names[i], marks[i]);
+}
+```
+
+## Going Through the Array with For-Each
+
+- `for (Student s : students)` reads as "for each `Student s` **in** `students`"
+- Each round, `s` refers to the next object in the array, from first to last
+- The type before the name must match what the array holds: `int m : marks` for an `int[]`, `Student s : students` for a `Student[]`
+- See [Loops](/docs/java/control-flow/loops#for-each-enhanced-for) for how for-each works
+- Use a normal `for` loop instead when you need the index, want to put a different object into a slot (assigning to `s` changes only the loop variable, not the array), or want only part of the array
+
+## Two Slots Can Share One Object
+
+- Each slot holds a reference, so two slots can refer to the **same** object
+- A change made through one slot is visible through the other, and `==` is `true`
+
+See all of this in one program (`ArrayOfObjects.java`, below):
+
+<include meta='tab="ArrayOfObjects.java"'>./ArrayOfObjects.java</include>
+
+<include lang="text" meta='tab="Output"'>./ArrayOfObjects.out</include>
+
