@@ -1,0 +1,8 @@
+Bike does a wheelie
+ClassCastException: a Truck is not a Bike
+Truck is loaded
+Bike does a wheelie
+Truck is loaded
+Vehicle started
+true
+false

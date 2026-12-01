@@ -45,7 +45,7 @@ icon: ShuffleIcon
 
 - When a subclass inherits from a superclass:
   - It initially gets all methods from the superclass
-  - If it overrides a method, the superclass version is "shadowed" or hidden
+  - If it overrides a method, the subclass version replaces the superclass version for subclass objects (the subclass can still call the parent's version with `super.methodName()`)
   - Only one version of the method can be active - the subclass version takes precedence
 
 ![Overriding v/s Overloading](/images/java/overriding-overloading.png)
@@ -65,11 +65,11 @@ icon: ShuffleIcon
 | --------------- | ------------------------------ | -------------------------------------------------- |
 | Resolution Time | Compile-time                   | Run-time                                           |
 | Method Type     | Final, static, private methods | Virtual/overridden methods                         |
-| Performance     | Faster                         | Relatively slower                                  |
+| Performance     | Typically faster               | Slightly slower (the JIT removes most of the cost) |
 | Polymorphism    | Method overloading             | Method overriding                                  |
 | Example         | `Math.max(10, 20)`             | `animal.makeSound()` where animal could be Dog/Cat |
 | Type Checking   | Based on reference type        | Based on object type                               |
-| Memory          | Less memory                    | More memory (virtual table)                        |
+| Memory          | No lookup table needed         | Most JVMs use a per-class method table (vtable)    |
 | Also Known As   | Early binding                  | Late binding                                       |
 
 ## Dynamic Method Dispatch (or run-time polymorphism)
@@ -90,3 +90,46 @@ Superclass_name s = new Subclass_name();
 ```java
 Subclass_name su = new Superclass_name();
 ```
+
+## Upcasting and Downcasting
+
+- Casting between a parent class and a child class changes only the **reference type**, never the object itself
+- The **reference type** decides which methods the compiler lets you call; the **object type** decides which overridden version runs
+- For casting between primitive types (widening and narrowing), see [Operators](/docs/java/getting-started/operators)
+
+### Upcasting (child to parent)
+
+- **Upcasting** means storing a child object in a parent reference: `Bird b = new Parrot();`
+- Implicit: no cast syntax needed
+- Always safe, because every child object *is a* parent object
+- Through the parent reference you can call only the methods the parent declares. If the child overrides one, the child's version runs
+- It also happens when passing a child object to a method that takes the parent type, which lets one method work for every subclass (see `makeNoise()` in `Upcasting.java`, below)
+
+  <include meta='tab="Upcasting.java"'>./Upcasting.java</include>
+
+  <include lang="text" meta='tab="Output"'>./Upcasting.out</include>
+
+### Downcasting (parent to child)
+
+- **Downcasting** means converting a parent reference back to a child type: `Bike b = (Bike) v;`
+- Explicit: needs the cast `(Child)`
+- Needed to call methods that only the child has
+- Not always safe: it works only if the object really is that child type. Otherwise it compiles but throws `ClassCastException` at runtime
+- Check first with `instanceof`, or use **pattern matching for `instanceof`** (since Java 16), which checks and casts in one step: `if (v instanceof Bike bike) { bike.wheelie(); }`
+- See `Downcasting.java`, below, for a safe cast, a wrong cast and both kinds of check
+
+  <include meta='tab="Downcasting.java"'>./Downcasting.java</include>
+
+  <include lang="text" meta='tab="Output"'>./Downcasting.out</include>
+
+<Callout type="warn">
+  A cast between unrelated classes doesn't compile at all: `(String) new Bike()` is a compile error. A downcast within the same hierarchy compiles, and fails only at runtime if the object is the wrong type.
+</Callout>
+
+| Aspect               | Upcasting                     | Downcasting                       |
+| -------------------- | ----------------------------- | --------------------------------- |
+| **Direction**        | Child to parent               | Parent to child                   |
+| **Syntax**           | Implicit                      | Explicit `(Child)`                |
+| **Safety**           | Always safe                   | Can throw `ClassCastException`    |
+| **Methods callable** | Only the parent's             | The child's own methods too       |
+| **Typical use**      | Polymorphism, general methods | Getting back child-only behaviour |
