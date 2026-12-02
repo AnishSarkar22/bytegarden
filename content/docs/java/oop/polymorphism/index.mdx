@@ -97,6 +97,8 @@ Subclass_name su = new Superclass_name();
 - The **reference type** decides which methods the compiler lets you call; the **object type** decides which overridden version runs
 - For casting between primitive types (widening and narrowing), see [Operators](/docs/java/getting-started/operators)
 
+![Upcasting vs Downcasting](/images/java/upcasting-downcasting.png)
+
 ### Upcasting (child to parent)
 
 - **Upcasting** means storing a child object in a parent reference: `Bird b = new Parrot();`
@@ -133,3 +135,61 @@ Subclass_name su = new Superclass_name();
 | **Safety**           | Always safe                   | Can throw `ClassCastException`    |
 | **Methods callable** | Only the parent's             | The child's own methods too       |
 | **Typical use**      | Polymorphism, general methods | Getting back child-only behaviour |
+
+### Real-Life Uses
+
+**Upcasting:** many types, one action ("I don't care exactly what it is")
+
+- **Payment methods**: `checkout()` works for every payment type, and adding a new one needs no change to it
+
+  ```java
+  void checkout(Payment p, double total) {
+      p.pay(total);
+  }
+
+  checkout(new Upi(), 499);    // Upi upcast to Payment
+  checkout(new Card(), 1299);  // Card upcast to Payment
+  ```
+
+- **Collections**: code depends on `List`, so switching to another list type changes only one line
+
+  ```java
+  List<String> names = new ArrayList<>();  // ArrayList upcast to List
+  ```
+
+- **Catching exceptions**: one `catch` handles every child of `Exception`
+
+  ```java
+  try {
+      Integer.parseInt("abc");
+  } catch (Exception e) {  // NumberFormatException upcast to Exception
+      System.out.println("Error: " + e.getMessage());
+  }
+  ```
+
+**Downcasting:** one general type, but you need the child's details ("I need to know exactly what it is")
+
+- **`equals()`**: it receives an `Object`, so it must downcast to read the fields
+
+  ```java
+  @Override
+  public boolean equals(Object o) {
+      if (!(o instanceof Student other)) return false;  // check and downcast
+      return roll == other.roll;
+  }
+  ```
+
+- **A special case in a mixed list**: everyone works, but only a manager can approve leave
+
+  ```java
+  for (Employee e : staff) {
+      e.work();
+      if (e instanceof Manager m) {
+          m.approveLeave();  // Manager-only method
+      }
+  }
+  ```
+
+<Callout>
+  Upcasting appears in almost every program. Downcasting is for specific cases: if you need it often, the behaviour usually belongs in an overridden method instead.
+</Callout>
