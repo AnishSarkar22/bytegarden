@@ -77,15 +77,15 @@ ClassName variableName = new ClassName(arguments);
 
 | Part                       | Meaning                                              | Example               |
 | -------------------------- | ---------------------------------------------------- | --------------------- |
-| **`ClassName` (left)**     | The type of the variable                             | `Car`                 |
-| **`variableName`**         | The name you choose                                  | `myCar`               |
+| **`ClassName` (left)**     | The type of the variable                             | `Television`          |
+| **`variableName`**         | The name you choose                                  | `t`                   |
 | **`=`**                    | Store what's on the right in the variable            |                       |
 | **`new`**                  | Build a new object                                   |                       |
-| **`ClassName(arguments)`** | Which constructor to run, and the values to give it  | `Car("Toyota", 2024)` |
+| **`ClassName(arguments)`** | Which constructor to run, and the values to give it  | `Television()`        |
 
 - The arguments must match one of the class's constructors in number, type and order
-- If the class has a no-argument constructor, you can write `new Car()`
-- Read it right to left: "build a new `Car` with these values, then store it in `myCar`"
+- `Television` declares no constructor, so `new Television()` runs the default one, with no arguments. A class whose constructor takes values gets them in the brackets: `new Cylinder(7, 10)` (see [Constructors](/docs/java/oop/constructors))
+- Read it right to left: "build a new `Television`, then store it in `t`"
 
 <Callout>
   Java creates some objects without `new` as a shortcut. String literals like `"hello"` and array literals like `{1, 2, 3}` are the two you'll see. For your own classes, you always use `new`.

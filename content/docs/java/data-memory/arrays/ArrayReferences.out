@@ -1,0 +1,6 @@
+a after alias[1] = 50: [1, 50, 3]
+a: [8, 9]
+alias: [1, 50, 3]
+alias after change(): [99, 50, 3]
+joined: [100, 50, 3, 4, 5]
+alias: [99, 50, 3]

@@ -47,7 +47,7 @@ Car c2 = new Car("Toyota", 2024);
 ## Default Constructor
 
 - Added by the compiler **only when the class declares no constructor**
-- Has no parameters and an empty body
+- Has no parameters, and its body is empty apart from calling the parent class's constructor (covered later, in [Inheritance](/docs/java/oop/inheritance))
 - Lets you create objects without arguments: `new Rectangle()`
 - Once you write any constructor yourself, the compiler doesn't add it
 
@@ -70,10 +70,24 @@ A class with no constructor of its own, so `new Rectangle()` uses the default on
 - A class can have several constructors
 - Each must have a different parameter list (the name is always the class name)
 - Allows flexible object creation, like **method overloading**
+- Java picks the constructor that matches the arguments you pass: `new Member("Anish")` runs `Member(String)`, `new Member("Ms. Rao", 5)` runs `Member(String, int)`
+- Two constructors with the same parameter list don't compile, because Java couldn't tell which one you meant
+- One constructor can call another with `this(...)`, so the setup code is written once. In Java 21 it must be the first statement (Java 25 allows some statements before it)
+
+```java
+Member(String name, int maxBooks) {
+    this.name = name;
+    this.maxBooks = maxBooks;
+}
+
+Member(String name) {
+    this(name, 2);   // reuse the other constructor, with a limit of 2
+}
+```
 
 Examples (tabs below):
 
-- `CylinderTest.java`: a no-argument and a parameterized constructor for `Cylinder`
+- `CylinderTest.java`: a no-argument and a parameterized constructor for `Cylinder`. The constructor only sets the starting values: later setter calls overwrite them, and whatever is set **last** is what `lidArea()` uses
 - `RelationshipTest.java`: two classes, `Product` and `Customer`, each with overloaded constructors
 
 <include meta='tab="CylinderTest.java"'>./CylinderTest.java</include>
@@ -83,3 +97,17 @@ Examples (tabs below):
 <include meta='tab="RelationshipTest.java"'>./RelationshipTest.java</include>
 
 <include lang="text" meta='tab="RelationshipTest.java"'>./RelationshipTest.out</include>
+
+## A Longer Example
+
+A small library system with three classes, each set up by its constructor (`LibraryDemo.java`, below):
+
+- `Library(int capacity)` creates the empty shelf. Without it, `books` would be `null` and the first `addBook` would crash
+- `Book(title, author)` fills in every field and **rejects an empty title**, so a broken book never reaches the shelf
+- `Member(name)` and `Member(name, maxBooks)` are overloaded, and the first reuses the second with `this(name, 2)`
+- `addBook` calls `new Book(...)`: objects creating other objects, as in most real programs
+- `borrow` and `showShelf` never check whether a field was set. They can rely on the constructors having done it
+
+<include meta='tab="LibraryDemo.java"'>./LibraryDemo.java</include>
+
+<include lang="text" meta='tab="Output"'>./LibraryDemo.out</include>

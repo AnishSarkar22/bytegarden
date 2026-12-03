@@ -1,0 +1,10 @@
+Anish borrowed "Clean Code"
+Anish borrowed "Effective Java"
+Anish: limit of 2 books reached
+Ms. Rao: "Clean Code" is already borrowed
+Ms. Rao borrowed "Head First Java"
+--- Shelf ---
+Clean Code by Robert Martin (borrowed)
+Effective Java by Joshua Bloch (borrowed)
+Head First Java by Kathy Sierra (borrowed)
+Error: A book needs a title

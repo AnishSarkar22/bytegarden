@@ -59,10 +59,10 @@ class Cylinder {
 public class CylinderTest {
 
     public static void main(String[] args) {
-        Cylinder c = new Cylinder();
-        c.setHeight(10);
-        c.setRadius(7);
-        c.setDimensions(10, 7);
+        Cylinder c = new Cylinder();  // no-argument constructor: radius = 1, height = 1
+        c.setHeight(10);              // height = 10
+        c.setRadius(7);               // radius = 7
+        c.setDimensions(10, 7);       // (height, radius): overwrites both, so the last values set win
 
         System.out.println("LidArea " + c.lidArea());
         System.out.println("Circumference " + c.perimeter());

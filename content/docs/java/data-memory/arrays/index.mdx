@@ -200,6 +200,25 @@ These drawbacks in one program (`ArrayDrawbacks.java`, below):
 
 <include lang="text" meta='tab="Output"'>./ArrayDrawbacks.out</include>
 
+## Modifying, Reassigning and Joining Arrays
+
+- An array variable holds a **reference** to the array on the heap, not the array itself
+- **Changing an element** (`a[1] = 50`) changes the array object, so every variable that refers to it sees the change
+- **Copying a variable** (`int[] alias = a;`) copies only the reference: still one array, two names
+- **Reassigning a variable** (`a = new int[]{8, 9};`) points that one variable at a new array. The old array is untouched, and other variables still refer to it
+- **Passing to a method:** the method can change the caller's elements, but reassigning its parameter doesn't affect the caller (Java passes a copy of the reference, see [pass-by-value](/docs/java/data-memory/memory#java-is-always-pass-by-value))
+- **Joining arrays:** there is no `+` for arrays (`a + b` doesn't compile). Because the size is fixed, create a third array big enough for both and copy each one in with `System.arraycopy`. The originals don't change
+
+<Callout title="Rule">
+  `arr[i] = …` changes the shared object. `arr = …` only re-points that one variable. Joining or "growing" an array always creates a new one.
+</Callout>
+
+All four cases in one program (`ArrayReferences.java`, below):
+
+<include meta='tab="ArrayReferences.java"'>./ArrayReferences.java</include>
+
+<include lang="text" meta='tab="Output"'>./ArrayReferences.out</include>
+
 ## Worked examples
 
 Problems solved with arrays (tabs below):

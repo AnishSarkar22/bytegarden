@@ -255,6 +255,10 @@ Subclass_name su = new Superclass_name();
 
 ### Upcasting (child to parent)
 
+<Callout title="In plain words">
+  In `Animal a = new Dog();` the right side builds a real dog. The left side is just a **label** that says "Animal". The label decides what you're allowed to ask for (`a.sound()` is fine, `a.fetch()` isn't, because not every animal can fetch). The real object decides what happens (`a.sound()` barks). Why bother: one method like `feed(Animal a)` or one `Animal[]` array then works for dogs, cats and any animal class added later.
+</Callout>
+
 - **Upcasting** means storing a child object in a parent reference: `Bird b = new Parrot();`
 - Implicit: no cast syntax needed
 - Always safe, because every child object *is a* parent object

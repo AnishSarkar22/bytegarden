@@ -20,7 +20,7 @@ icon: CpuIcon
   - **Bootstrap Loader:** Loads Java SE classes (runtime classes)
   - **Extension Class Loader:** Loads runtime environment classes
   - **Verify:** Checks if bytecode is valid and secure
-  - **Prepare:** Allocates memory for static variables (not stored in stack or heap)
+  - **Prepare:** Allocates memory for static variables and sets them to default values (`0`, `false`, `null`). Where they are stored depends on the JVM: in HotSpot since Java 8, they live on the heap, with the class's `Class` object
   - Static blocks run later, when the class is first used (see [Static](/docs/java/oop/static#static-block))
   - **Resolve:** Handles actual linking process
 - **Bytecode Verifier**: Ensures the loaded bytecode is valid and does not violate Java's security constraints
