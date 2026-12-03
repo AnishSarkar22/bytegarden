@@ -61,7 +61,7 @@ This project uses **pnpm** (npm is blocked).
   <include lang="text" meta='tab="Output"'>./Swap.out</include>
   ```
 
-  Related examples share one set of tabs, a tab per file with its output under the code. See the write-notes skill (`.claude/skills/write-notes/SKILL.md`) for the details.
+  Related examples share one set of tabs, a tab per file with its output under the code. See the write-notes skill (`.agents/skills/write-notes/SKILL.md`) for the details.
 - Output files are generated, never written by hand: `pnpm examples` compiles and runs every example a note shows the output of (needs a JDK) and saves `X.out`. `pnpm examples:check` fails if an output is out of date, an example doesn't compile, or a `.java` file isn't on the site. GitHub runs the check on every push.
 - The repo is private: never link to GitHub or to a `.java` file. Show examples with `<include>` instead.
 - Use `<Callout>` for key facts. Interactive widgets live in `src/components/widgets/` and are registered in `src/components/mdx.tsx`.
