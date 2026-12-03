@@ -1,5 +1,5 @@
 {
-  "$schema": "node_modules/@fumadocs/cli/dist/schema.json",
+  "$schema": "https://unpkg.com/@fumadocs/cli/dist/schema.json",
   "aliases": {
     "uiDir": "./components/ui",
     "componentsDir": "./components",

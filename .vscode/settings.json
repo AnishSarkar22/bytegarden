@@ -3,5 +3,9 @@
   "explorer.fileNesting.enabled": true,
   "explorer.fileNesting.patterns": {
     "*.java": "${capture}.in, ${capture}.args, ${capture}.out"
+  },
+  // Let VS Code fetch the Fumadocs CLI schema that cli.json points at
+  "json.schemaDownload.trustedDomains": {
+    "https://unpkg.com/@fumadocs/": true
   }
 }
