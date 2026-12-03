@@ -71,7 +71,7 @@ Match the existing notes:
 - `##` and `###` sections. No "Introduction" or "Conclusion" padding.
 - Short bullet points over long paragraphs. Nested bullets for sub-points.
 - Callouts use the Fumadocs component, not blockquotes: `<Callout>...</Callout>` for key facts or gotchas, `<Callout title="Rule">` for a rule, `<Callout type="warn">` for a common mistake.
-- **Examples:** the repo is private, so never link to GitHub or to a `.java` file (a relative link 404s on the site). Show every example file in the note as code tabs, pulling the file in with `<include>`, where the example is relevant. The site doesn't run code: it shows the code, and the output the example really printed, saved next to it as `X.out` by `pnpm examples`.
+- **Examples:** never link to a `.java` file (a relative link 404s on the site), and don't add GitHub links to examples: each page already has an **Open in GitHub** button. Show every example file in the note as code tabs, pulling the file in with `<include>`, where the example is relevant. The site doesn't run code: it shows the code, and the output the example really printed, saved next to it as `X.out` by `pnpm examples`.
 
   One example: tabs for its code, its input (if it reads `System.in`) and its output.
 
