@@ -11,8 +11,9 @@
  * how this script knows which examples to run. Next to `X.java`:
  *   X.in    what the program reads from System.in (also shown on the site as the Input tab)
  *   X.args  its command-line arguments, space-separated ("double quotes" group words)
- * A file with a `package` line is compiled together with the other files in its folder and run
- * by its full name, e.g. `bookdetails.Main`.
+ * A file with a `package` line is compiled together with every file under its package root (the
+ * folder its package path starts from, so packages can import each other) and run by its full
+ * name, e.g. `bookdetails.Main` or `bank.Main`.
  */
 import { spawnSync } from 'node:child_process';
 import { existsSync, mkdtempSync, openSync, closeSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
@@ -36,11 +37,21 @@ const walk = (dir: string, ext: string): string[] =>
 const rel = (p: string): string => relative(ROOT, p);
 const pkgOf = (src: string): string | undefined => src.match(/^\s*package\s+([\w.]+)\s*;/m)?.[1];
 
-/** compile a file (or, for a package, its whole folder) into a fresh temp dir */
+/** the folder a package's path starts from: `x/bank/loans` for `bank.loans` gives `x` (or the file's own folder if they don't match) */
+function packageRoot(javaFile: string, pkg: string): string {
+  let dir = dirname(javaFile);
+  for (const segment of pkg.split('.').reverse()) {
+    if (basename(dir) !== segment) return dirname(javaFile);
+    dir = dirname(dir);
+  }
+  return dir;
+}
+
+/** compile a file (or, for a package, every file under its package root, so packages can import each other) into a fresh temp dir */
 function compile(javaFile: string): Compiled {
   const out = mkdtempSync(join(tmpdir(), 'examples-'));
   const pkg = pkgOf(readFileSync(javaFile, 'utf8'));
-  const sources = pkg ? walk(dirname(javaFile), '.java') : [javaFile];
+  const sources = pkg ? walk(packageRoot(javaFile, pkg), '.java') : [javaFile];
   const r = spawnSync('javac', ['--release', JAVA_RELEASE, '-d', out, ...sources], { encoding: 'utf8' });
   if (r.error) throw new Error(`Couldn't run javac (is a JDK installed?): ${r.error.message}`);
   return { out, pkg, ok: r.status === 0, errors: r.stderr };

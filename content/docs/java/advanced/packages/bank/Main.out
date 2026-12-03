@@ -1,0 +1,7 @@
+Main sees owner: Riya
+PIN correct? true
+Teller sees owner: Riya
+Teller sees balance: 5000.0
+Teller sees branch: 101
+Loan owner: Rahul
+Loan balance: 20000.0

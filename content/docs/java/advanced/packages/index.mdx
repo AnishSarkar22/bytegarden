@@ -3,10 +3,158 @@ title: Packages
 icon: PackageOpenIcon
 ---
 
-`Book` is a class in the `bookdetails` package, and `Main` uses it from the same package. Both files start with `package bookdetails;` and sit in a `bookdetails` folder. From the folder above it, compile them together with `javac bookdetails/*.java`, then run `java bookdetails.Main` (tabs below):
+## What is a Package
 
-<include meta='tab="bookdetails/Main.java"'>./bookdetails/Main.java</include>
+- A **package** is a named folder of classes, grouped by purpose
+- **Why use packages:**
+  - **Organisation:** a big project has hundreds of classes, grouped like `bank.accounts`, `bank.loans`
+  - **No name clashes:** two classes can share a name in different packages. Java has both `java.util.Date` and `java.sql.Date`
+  - **Access control:** a member with no access modifier is visible only inside its own package (see [Access Modifiers](#access-modifiers))
 
-<include meta='tab="bookdetails/Book.java"'>./bookdetails/Book.java</include>
+## Built-in Packages
 
-<include lang="text" meta='tab="Output"'>./bookdetails/Main.out</include>
+- Java's own classes are in packages: `java.util` (`Scanner`, `Arrays`), `java.io` (files), `java.sql` (databases)
+- **`java.lang` is imported automatically.** That's why `String`, `Math` and `System` need no `import`
+
+```java
+import java.util.Scanner; // Scanner is a class in the java.util package
+```
+
+## Creating a Package
+
+- Put a `package` line at the **very top** of the file (only comments can come before it)
+- The folder path must match the package name: `package bank.accounts;` lives in `bank/accounts/`
+
+```java
+package bank.accounts;
+
+public class Account { ... }
+```
+
+- **Naming convention:** all lowercase. Companies use their domain name reversed, so names are unique worldwide: `com.google.gson`, `org.apache.commons`
+
+## Importing
+
+Three ways to use a class from another package:
+
+```java
+import bank.accounts.Account;   // 1. one class
+import bank.accounts.*;         // 2. every class in that package
+
+bank.accounts.Account a = new bank.accounts.Account(...); // 3. the full name, no import
+```
+
+- The class must be `public` to be used from another package
+- `import` only saves typing. It doesn't copy or load any code
+
+<Callout type="warn">
+  `*` imports only the classes of **that** package, not its sub-packages. `import bank.*;` does **not** give you `bank.accounts.Account`: packages that look nested are completely separate.
+</Callout>
+
+## Compiling and Running
+
+- Compile from the folder **above** the package folders, and run the class by its full name, with dots:
+
+```bash
+javac bank/Main.java bank/accounts/*.java bank/loans/*.java
+java bank.Main
+```
+
+- `Book` is a class in the `bookdetails` package, and `Main` uses it from the same package. Both files start with `package bookdetails;` and sit in a `bookdetails` folder. Compile them with `javac bookdetails/*.java`, then run `java bookdetails.Main` (tabs below):
+
+  <include meta='tab="bookdetails/Main.java"'>./bookdetails/Main.java</include>
+
+  <include meta='tab="bookdetails/Book.java"'>./bookdetails/Book.java</include>
+
+  <include lang="text" meta='tab="Output"'>./bookdetails/Main.out</include>
+
+## The Default Package
+
+- A file with no `package` line belongs to the **default package**. Most examples in these notes use it
+- Fine for small programs, but a class in the default package **can't be imported** by a class in a named package, so real projects always use packages
+
+## Access Modifiers
+
+Access modifiers decide **who can use** a class, field, method or constructor.
+
+| Modifier         | Same class | Same package | Subclass in another package | Everywhere |
+| ---------------- | ---------- | ------------ | --------------------------- | ---------- |
+| **`public`**     | Yes        | Yes          | Yes                         | Yes        |
+| **`protected`**  | Yes        | Yes          | Yes                         | No         |
+| **(no modifier)** | Yes       | Yes          | No                          | No         |
+| **`private`**    | Yes        | No           | No                          | No         |
+
+- **No modifier** is called **package-private** (or default access): visible to the whole package and nowhere else
+- `private` is the usual choice for fields, with `public` getters and setters (see [Data Hiding](/docs/java/oop/data-hiding))
+
+### All Four in One Simple Example
+
+One class with a field of each kind, and four places that try to use them:
+
+```java
+package bank.accounts;
+public class Account {
+    public String owner;        // public
+    protected double balance;   // protected
+    int branchCode;             // no modifier
+    private String pin;         // private
+}
+```
+
+- **`Account` itself:** the class that declares the fields
+- **`Teller`:** another class in the **same package** (`bank.accounts`)
+- **`LoanAccount`:** a **child class** (`extends Account`) in **another package** (`bank.loans`)
+- **`Main`:** an ordinary class in **another package** (`bank`), not a child
+
+| Who wants access                       | `owner` (public) | `balance` (protected) | `branchCode` (no modifier) | `pin` (private) |
+| -------------------------------------- | ---------------- | --------------------- | -------------------------- | --------------- |
+| **`Account`**, the class itself        | Yes              | Yes                   | Yes                        | Yes             |
+| **`Teller`**, same package             | Yes              | Yes                   | Yes                        | No              |
+| **`LoanAccount`**, child, other package | Yes             | Yes                   | No                         | No              |
+| **`Main`**, other package, not a child | Yes              | No                    | No                         | No              |
+
+- Read each column top to bottom: every modifier lets in one group fewer than the one before
+- **`protected` vs no modifier:** the only difference is `LoanAccount`. No modifier cares only about the package, so being a child class doesn't help. `protected` also lets in child classes in any package
+
+<Callout title="Analogy: a house">
+  `Account` is a house in the town of `bank.accounts`.
+
+  - **`private`:** only the owner, inside the house
+  - **No modifier:** anyone who lives in the same town
+  - **`protected`:** the same town, **plus** the owner's children, wherever they live now
+  - **`public`:** anyone, from anywhere
+</Callout>
+
+The full runnable version is under [Example](#example), below.
+
+### Classes
+
+- A top-level class can be only `public` or package-private (no modifier). It can't be `private` or `protected`
+- A file can have **at most one `public` class**, and the file must be named after it (`Account.java`)
+- A package-private class is a helper that only its own package can use
+
+### Common Mistakes
+
+- Thinking "no modifier" means `public`. It means **package only**
+- Thinking `protected` means "subclasses only". It's visible to the **whole package** too, plus subclasses elsewhere
+- Forgetting `public` on a class or constructor, then getting "not public ... cannot be accessed from outside package" when using it from another package
+
+### Example
+
+`Account` has one field of each access level. Three classes in different places use it (tabs below):
+
+- `bank/accounts/Teller.java`: **same package**, so it sees everything except `private`
+- `bank/loans/LoanAccount.java`: a **subclass in another package**, so it sees `public` and `protected`
+- `bank/Main.java`: **another package, not a subclass**, so it sees only `public`
+
+The lines that don't compile are left as comments, with the compiler's error:
+
+<include meta='tab="bank/Main.java"'>./bank/Main.java</include>
+
+<include meta='tab="bank/accounts/Account.java"'>./bank/accounts/Account.java</include>
+
+<include meta='tab="bank/accounts/Teller.java"'>./bank/accounts/Teller.java</include>
+
+<include meta='tab="bank/loans/LoanAccount.java"'>./bank/loans/LoanAccount.java</include>
+
+<include lang="text" meta='tab="Output"'>./bank/Main.out</include>
