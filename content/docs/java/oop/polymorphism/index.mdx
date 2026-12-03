@@ -123,7 +123,7 @@ System.out.println(a.name); // Animal       (field: reference is Animal)
 - **One piece of code for many types**: `a.sound()` in a loop gives Woof, Meow or Moo, with no `if`/`else` on the type
 - **New features without editing old code**: add a `Lion` class and existing code like `feed(Animal a)` works with it unchanged
 - **Decisions that depend on runtime data**: which `pay()` runs can depend on what the user chooses
-- **Java's own code calls your version**: `println(obj)` uses your overridden `toString()`
+- **Java's own code calls your version**: `println(obj)` uses your overridden [`toString()`](/docs/java/oop/inheritance#the-object-class)
 - Why: an overridden method has several versions, and the real object is often known only at runtime
 
 <Callout>
@@ -423,7 +423,7 @@ new Dog().describe();   // I say: Woof
 
 **Downcasting:** one general type, but you need the child's details ("I need to know exactly what it is")
 
-- **`equals()`**: it receives an `Object`, so it must downcast to read the fields
+- **`equals()`**: it receives an `Object`, so it must downcast to read the fields (see [The Object Class](/docs/java/oop/inheritance#the-object-class))
 
   ```java
   @Override

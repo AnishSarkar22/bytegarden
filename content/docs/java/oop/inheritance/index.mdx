@@ -79,3 +79,60 @@ class Hack extends Secure { }   // error: cannot inherit from final Secure
 - Usually it's better to make only the important methods `final` than to lock the whole class
 - To allow only some child classes, use a `sealed` class (since Java 17): `sealed class Shape permits Circle, Square`
 - A class can't be both `abstract` and `final`: abstract classes exist to be extended (see [Abstraction](/docs/java/oop/abstraction#abstract-classes))
+
+## The Object Class
+
+- Every class in Java extends **`Object`** automatically: `class Student { }` really means `class Student extends Object { }`
+- So every object gets `Object`'s methods for free. The three you'll override most:
+
+| Method       | Answers                          | Default version                                   | Override it to                          |
+| ------------ | -------------------------------- | ------------------------------------------------- | --------------------------------------- |
+| **`toString()`** | "How do I describe myself?"  | Class name, `@` and a hex number: `Student@1dbd16a6` | Print useful text                    |
+| **`equals()`**   | "Am I the same as that one?" | Same as `==`: `true` only for the very same object | Compare the contents                  |
+| **`hashCode()`** | "What's my quick ID number?" | An unspecified number                             | Match `equals`: same data, same number  |
+
+### toString()
+
+- `println(obj)` and `"text" + obj` call it automatically
+
+```java
+@Override
+public String toString() {
+    return "Student(" + name + ", " + roll + ")";
+}
+```
+
+### equals()
+
+- `==` checks whether two variables point to the **same object** (identity)
+- `equals()` checks whether two objects **mean the same thing** (equality). By default it does the same as `==`, so you override it to compare fields
+- `String` already overrides it, which is why `s1.equals(s2)` compares the text (see [Strings](/docs/java/data-memory/strings))
+
+```java
+@Override
+public boolean equals(Object o) {
+    if (this == o) return true;                    // same object
+    if (!(o instanceof Student s)) return false;   // not a Student
+    return roll == s.roll && name.equals(s.name);  // same data
+}
+```
+
+### hashCode()
+
+- An `int` that `HashSet` and `HashMap` use to find objects fast: they jump straight to the "bucket" for that number instead of checking every item
+- It is **not** the object's memory address. The default value is unspecified, and objects can move in memory
+- Build it from the same fields as `equals`: `return Objects.hash(name, roll);`
+
+<Callout title="Rule">
+  If two objects are `equals`, they **must** have the same `hashCode`. The reverse isn't required: different objects can share a hash code. So override `equals` and `hashCode` **together, or not at all**.
+</Callout>
+
+<Callout type="warn">
+  Override only `equals`, and two "equal" objects usually get different hash codes. A `HashSet` then looks in the wrong bucket: it accepts the duplicate, and `contains` can't find an equal object.
+</Callout>
+
+A `Student` that overrides all three (`ObjectMethods.java`, below):
+
+<include meta='tab="ObjectMethods.java"'>./ObjectMethods.java</include>
+
+<include lang="text" meta='tab="Output"'>./ObjectMethods.out</include>

@@ -44,7 +44,7 @@ Object identity in Java refers to the unique identification of an object during 
 ### Identity vs Equality
 
 - **Identity (==)**: Tests if two references point to the exact same object in memory
-- **Equality (.equals())**: Tests if two objects have the same content/state
+- **Equality (.equals())**: Tests if two objects have the same content/state. Your own classes need to override it for that (see [The Object Class](/docs/java/oop/inheritance#the-object-class))
 - Example:
 
   ```java
@@ -70,8 +70,4 @@ Object identity in Java refers to the unique identification of an object during 
 
 ### HashCode
 
-- Every object has a hashCode() method inherited from Object class
-- Returns an integer used by hash-based collections like `HashMap` and `HashSet`. It is **not** the object's memory address: the default value is unspecified, and objects can move in memory
-- Contract between equals() and hashCode():
-  - If two objects are equal, they MUST have the same hashCode
-  - If two objects have same hashCode, they MAY or MAY NOT be equal
+- Every object has a `hashCode()`, and it must match `equals()`. Covered in [The Object Class](/docs/java/oop/inheritance#the-object-class)
