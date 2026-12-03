@@ -20,4 +20,4 @@ jobs:
         with:
           node-version: '22'
       # The script uses only Node's standard library, so there's nothing to install
-      - run: node scripts/examples.mjs --check
+      - run: node scripts/examples.ts --check

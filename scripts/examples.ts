@@ -25,16 +25,19 @@ const JAVA_RELEASE = '21';
 const TIMEOUT_MS = 20_000;
 const check = process.argv.includes('--check');
 
-const walk = (dir, ext) =>
+type Compiled = { out: string; pkg: string | undefined; ok: boolean; errors: string };
+type RunResult = { output: string } | { error: string };
+
+const walk = (dir: string, ext: string): string[] =>
   readdirSync(dir).flatMap((f) => {
     const p = join(dir, f);
     return statSync(p).isDirectory() ? walk(p, ext) : p.endsWith(ext) ? [p] : [];
   });
-const rel = (p) => relative(ROOT, p);
-const pkgOf = (src) => src.match(/^\s*package\s+([\w.]+)\s*;/m)?.[1];
+const rel = (p: string): string => relative(ROOT, p);
+const pkgOf = (src: string): string | undefined => src.match(/^\s*package\s+([\w.]+)\s*;/m)?.[1];
 
 /** compile a file (or, for a package, its whole folder) into a fresh temp dir */
-function compile(javaFile) {
+function compile(javaFile: string): Compiled {
   const out = mkdtempSync(join(tmpdir(), 'examples-'));
   const pkg = pkgOf(readFileSync(javaFile, 'utf8'));
   const sources = pkg ? walk(dirname(javaFile), '.java') : [javaFile];
@@ -44,21 +47,21 @@ function compile(javaFile) {
 }
 
 /** run a compiled example with its .in/.args; stdout and stderr interleaved, like a terminal */
-function run(javaFile) {
+function run(javaFile: string): RunResult {
   const { out, pkg, ok, errors } = compile(javaFile);
   try {
     if (!ok) return { error: `doesn't compile:\n${errors}` };
     const base = javaFile.slice(0, -'.java'.length);
-    const stdin = existsSync(base + '.in') ? readFileSync(base + '.in') : '';
+    const stdin: Buffer | string = existsSync(base + '.in') ? readFileSync(base + '.in') : '';
     const args = existsSync(base + '.args')
-      ? [...readFileSync(base + '.args', 'utf8').matchAll(/"([^"]*)"|(\S+)/g)].map((m) => m[1] ?? m[2])
+      ? [...readFileSync(base + '.args', 'utf8').matchAll(/"([^"]*)"|(\S+)/g)].map((m) => m[1] ?? m[2] ?? '')
       : [];
     const className = (pkg ? pkg + '.' : '') + basename(base);
     const log = join(out, 'output.txt');
     const fd = openSync(log, 'w');
     const r = spawnSync('java', ['-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8', '-cp', out, className, ...args], { input: stdin, stdio: ['pipe', fd, fd], timeout: TIMEOUT_MS });
     closeSync(fd);
-    if (r.error?.code === 'ETIMEDOUT') return { error: `didn't finish in ${TIMEOUT_MS / 1000}s (waiting for input without a .in file, or never ends)` };
+    if ((r.error as NodeJS.ErrnoException | undefined)?.code === 'ETIMEDOUT') return { error: `didn't finish in ${TIMEOUT_MS / 1000}s (waiting for input without a .in file, or never ends)` };
     // LF line endings (Java prints CRLF on Windows) and one trailing newline, so the file and the code block end cleanly
     return { output: readFileSync(log, 'utf8').replace(/\r\n/g, '\n').replace(/\s+$/, '') + '\n' };
   } finally {
@@ -67,8 +70,8 @@ function run(javaFile) {
 }
 
 // which outputs the notes show, and which files they include at all
-const shownOutputs = new Set();
-const included = new Set();
+const shownOutputs = new Set<string>();
+const included = new Set<string>();
 for (const mdx of walk(CONTENT, '.mdx')) {
   for (const m of readFileSync(mdx, 'utf8').matchAll(/<include[^>]*>([^<]+)<\/include>/g)) {
     const target = resolve(dirname(mdx), m[1].trim());
@@ -78,7 +81,7 @@ for (const mdx of walk(CONTENT, '.mdx')) {
 }
 
 let problems = 0;
-const fail = (msg) => {
+const fail = (msg: string): void => {
   problems++;
   console.log(`✗ ${msg}`);
 };
@@ -90,7 +93,7 @@ for (const outFile of [...shownOutputs].sort()) {
     continue;
   }
   const r = run(javaFile);
-  if (r.error) {
+  if ('error' in r) {
     fail(`${rel(javaFile)} ${r.error}`);
     continue;
   }

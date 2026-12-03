@@ -10,8 +10,9 @@
     "build": "astro build",
     "preview": "astro preview",
     "astro": "astro",
-    "examples": "node scripts/examples.mjs",
-    "examples:check": "node scripts/examples.mjs --check"
+    "examples": "node scripts/examples.ts",
+    "examples:check": "node scripts/examples.ts --check",
+    "typecheck": "astro check"
   },
   "dependencies": {
     "@astrojs/react": "^7.1.9",
@@ -25,11 +26,14 @@
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
+    "@astrojs/check": "^0.9.12",
     "@tailwindcss/vite": "^4.3.5",
     "@types/mdx": "^2.0.14",
+    "@types/node": "^22.20.7",
     "@types/react": "^19.3.3",
     "@types/react-dom": "^19.3.0",
-    "tailwindcss": "^4.3.5"
+    "tailwindcss": "^4.3.5",
+    "typescript": "^6.0.3"
   },
   "devEngines": {
     "packageManager": {
