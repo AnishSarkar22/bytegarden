@@ -91,6 +91,28 @@ ClassName variableName = new ClassName(arguments);
   Java creates some objects without `new` as a shortcut. String literals like `"hello"` and array literals like `{1, 2, 3}` are the two you'll see. For your own classes, you always use `new`.
 </Callout>
 
+## Anonymous Objects
+
+- An **anonymous object** is created without being stored in a variable: `new Calculator().add(5, 3);`
+- It is a real object on the heap, and its constructor runs as usual. It just has no name pointing to it
+- It is used once, on that line. Afterwards nothing refers to it, so it can't be used again and becomes eligible for garbage collection
+- **Why use it:**
+  - The object is needed only once, for one method call
+  - Passing an object straight into a method: `library.addMember(new Member("Anish"));`. The method may store it, so it lives on there
+  - Shorter code, when a variable name would add nothing
+
+<Callout type="warn">
+  Every `new` creates a **separate** object. `new Counter().increment()` written twice uses two different counters. If you need the same object more than once, store it in a variable.
+</Callout>
+
+- Not the same as an **anonymous class**, which is a class with no name written inline (`new Runnable() { ... }`)
+
+One-time use, two separate counters, and an object passed straight into a method (`AnonymousObject.java`, below):
+
+<include meta='tab="AnonymousObject.java"'>./AnonymousObject.java</include>
+
+<include lang="text" meta='tab="Output"'>./AnonymousObject.out</include>
+
 ## Memory Areas
 
 - The **class** information (structure and methods) is stored once, in the Method Area
