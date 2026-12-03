@@ -60,3 +60,22 @@ Fields, methods and constructors with `this` and `super` (`ThisVsSuper.java`, be
 <include meta='tab="ThisVsSuper.java"'>./ThisVsSuper.java</include>
 
 <include lang="text" meta='tab="Output"'>./ThisVsSuper.out</include>
+
+## Final Methods and Classes
+
+- A **`final` method** can't be overridden. The class can still be extended
+- A **`final` class** can't be extended at all, so none of its methods can be overridden. Java's `String` is `final`
+
+```java
+class Account {
+    final boolean checkPin(String pin) { ... }   // locked
+    void showBalance() { ... }                   // can be overridden
+}
+
+final class Secure { }
+class Hack extends Secure { }   // error: cannot inherit from final Secure
+```
+
+- Usually it's better to make only the important methods `final` than to lock the whole class
+- To allow only some child classes, use a `sealed` class (since Java 17): `sealed class Shape permits Circle, Square`
+- A class can't be both `abstract` and `final`: abstract classes exist to be extended (see [Abstraction](/docs/java/oop/abstraction#abstract-classes))

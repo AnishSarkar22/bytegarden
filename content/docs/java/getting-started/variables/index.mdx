@@ -25,89 +25,44 @@ icon: VariableIcon
 
 ## Final Keyword
 
-### Purpose of Final
-
-- Create immutable values (constants)
-- Prevent method overriding in inheritance
-- Stop class inheritance
-- Ensure design integrity
-- Enhance security in APIs
-- To understand better, see this code (`StaticFinal.java`, below)
+- `final` means **"can't be changed after it's set"**
+- On a variable: it becomes a constant. On a method: it can't be overridden. On a class: it can't be extended (both covered later, in [Inheritance](/docs/java/oop/inheritance#final-methods-and-classes))
+- See this code (`StaticFinal.java`, below)
 
   <include meta='tab="StaticFinal.java"'>./StaticFinal.java</include>
 
   <include lang="text" meta='tab="Output"'>./StaticFinal.out</include>
 
-### Characteristics of Final
+### Final Variables
 
-- Must be initialized at declaration or in constructor
-- Value cannot be changed after initialization
-- Final classes cannot be extended
-- Final methods cannot be overridden
-- Compiler optimizes final code for better performance
+- Can be assigned only **once**
+  - **Local variable or parameter:** assigned once, at declaration or later
+  - **Field:** at declaration or in the constructor
+  - **`static final` field:** at declaration or in a static block
+- `static final` constants are named in `UPPER_CASE`
 
-### Usage for Final
+```java
+final double PI = 3.14;
+static final int MAX_SIZE = 100;
 
-1. **Variables:** Once assigned, their value cannot be changed
+final int x;
+x = 5;     // OK: the first assignment
+x = 6;     // error: variable x might already have been assigned
+```
 
-   ```java
-   final double PI = 3.14;   // Constant
-   final String NAME;        // Must initialize in constructor
-   ```
+<Callout type="warn">
+  For an array or object, `final` locks the **variable**, not the object. The contents can still change:
 
-2. **Methods:** Cannot be overridden by subclasses
-
-   ```java
-   final void display() { }   // Cannot be overridden
-   ```
-
-3. **Classes:** Cannot be subclassed
-
-   ```java
-   final class Secure { }  // Cannot be inherited
-   ```
+  ```java
+  final int[] nums = {1, 2, 3};
+  nums[0] = 99;          // OK: [99, 2, 3]
+  nums = new int[5];     // error: cannot assign a value to final variable nums
+  ```
+</Callout>
 
 ## Static Keyword
 
-### Purpose of Static
+- `static` means the member belongs to the **class**, not to each object: one shared copy, usable without creating an object (`Math.sqrt(16)`)
+- Static variables, methods and blocks are covered in full later, in [Static](/docs/java/oop/static)
+- A nested class can be static too (`static class Helper { }`): it doesn't need an object of the outer class
 
-- Declares members that belong to the class itself, not to instances
-- Creates shared resources across all instances
-- Enables utility functionality without object creation
-- For example, static variables can be accessed by using `useColor(Color.BLACK)` instead of using `Color myColorBlack = new Color()`. To understand better, see this code (`StaticFinal.java`, above)
-
-### Characteristics of Static
-
-- Belongs to class, not instances
-- Can be accessed without object creation
-- Memory efficient (single copy shared by all instances)
-- Cannot access non-static members directly
-
-### Usage for Static
-
-1. **Variables:** Shared among all instances of a class
-
-   ```java
-   static int counter = 0;           // Shared across instances
-   static final double PI = 3.14;    // Constant
-   ```
-
-2. **Methods:** Can be called without creating an instance of the class
-
-   ```java
-   static void utility() { }  // Called without instance
-   ```
-
-3. **Blocks:** Used for static initialization of a class
-
-   ```java
-   static {      // Runs when class loads
-     // initialization code
-   }
-   ```
-
-4. **Nested Class:** Classes that do not have a reference to an instance of the outer class
-
-   ```java
-   static class InnerHelper { }
-   ```

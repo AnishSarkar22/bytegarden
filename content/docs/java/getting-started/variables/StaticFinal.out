@@ -1,4 +1,4 @@
-Static block executed when class is loaded
+Static block executed when the class is first used
 Initial count: 0
 Company: Tech Corp
 Total objects created: 2

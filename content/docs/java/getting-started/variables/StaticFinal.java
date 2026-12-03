@@ -4,7 +4,7 @@ class Example {
 
     // Static initialization block
     static {
-        System.out.println("Static block executed when class is loaded");
+        System.out.println("Static block executed when the class is first used");
     }
 
     // Final variable (constant, cannot be changed)
