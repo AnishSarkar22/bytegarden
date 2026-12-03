@@ -81,14 +81,29 @@ icon: Layers01Icon
 | Usage                  | Used to design and conceptualize data structures                             | Used to implement data structures that realize the abstract concepts defined by ADTs |
 | Example                | List ADT, Stack ADT, Queue ADT                                               | Structures, classes, enumerations, records                                           |
 
+- **Abstraction Function:** A function from an object's concrete representation to the abstract value it represents. ![Abstraction Function](/images/java/abstraction-fn.png)
+
 ## Abstract Classes
 
-- Declared with the `abstract` keyword: `public abstract class Shape { ... }`
-- **Can't be instantiated**: `new Shape()` doesn't compile. It must be extended by a concrete class to be used
-- You can still declare references of its type: `Shape s = new Circle();`
-- **Purpose:** a base class with common code for related classes, reused through inheritance and used through polymorphism
-- **Methods:** can have both abstract methods (no body) and normal methods (with a body). A concrete subclass must implement every abstract method
-- **Can also have:** constructors, fields (instance and static), static methods, any access modifiers, and it can implement interfaces
+- An **abstract class** is an unfinished class: it describes what its children have in common, but it's too general to make objects from
+- Written with `abstract`: `abstract class Shape { ... }`
+- **You can't create its objects:** `new Shape()` doesn't compile (`Shape is abstract; cannot be instantiated`). Only its children can be created
+- **You can still use it as a type:** `Shape s = new Circle();`
+- **It can have both kinds of methods:**
+  - **abstract methods**, with no body: "every shape must have an `area()`, but each shape works it out its own way"
+  - **normal methods**, with a body: shared code every child gets for free
+- A child that isn't abstract must write every abstract method, or it won't compile
+- Otherwise it's a normal class: it can have fields, constructors, static methods and any access modifiers
+
+<Callout title="Analogy: a form with blanks">
+  An abstract class is like a form with some parts filled in and some left blank. You can't hand in the form as it is. Each child class fills in the blanks (the abstract methods), and only then can you make objects from it.
+</Callout>
+
+**Why use it**
+
+- Related classes share code in one place (normal methods and fields), instead of repeating it
+- It **forces** every child to provide certain methods, so code like `s.area()` always works, whatever shape `s` is
+- It stops anyone from creating an object that makes no sense, like a "shape" with no actual shape
 
 - An abstract `Shape` with two concrete subclasses, used through a `Shape` reference (`ShapeCalculator.java`, below)
 
@@ -100,33 +115,18 @@ icon: Layers01Icon
 
 ## Abstract Methods
 
-- Methods without a body (implementation)
-- Declared with abstract keyword
-- End with semicolon instead of curly braces
+- A method with **no body**: just the signature, marked `abstract`, ending with `;` instead of `{ }`
 
 ```java
-abstract void methodTwo();
+abstract double area();   // no body: each child writes its own
 ```
 
-- Can declare references of abstract class type:
-
-```java
-Test t;  // Allowed
-```
-
-- Cannot create objects of abstract class:
-
-```java
-Test t = new Test();  // Not allowed
-```
-
-- **Abstract Class Cannot Be Final:** Final prevents inheritance. Abstract classes are meant to be inherited. Therefore, abstract and final cannot be used together
-- **Abstract Class Cannot Be Static:** Static classes are typically nested classes. Abstract classes cannot be declared static
-- **Abstraction Function:** A function from an object's concrete representation to the abstract value it represents. ![Abstraction Function](/images/java/abstraction-fn.png)
+- It says "every child must have this method", without saying how
+- A class with even one abstract method must itself be `abstract`. Otherwise it doesn't compile (`Shape is not abstract and does not override abstract method area() in Shape`)
+- An abstract method can't have a body (`abstract methods cannot have a body`)
+- An abstract class can't be `final`, because it exists to be extended (see [Final Methods and Classes](/docs/java/oop/inheritance#final-methods-and-classes))
 
 ## Concrete Class
 
-- Regular classes without the `abstract` keyword
-- Can instantiate objects
-- Can have references
-- Must implement all inherited abstract methods
+- A normal class, without `abstract`: you can create its objects
+- A concrete class that extends an abstract class must write every abstract method it inherits (like `Circle` writing `area()` and `perimeter()` in `ShapeCalculator.java`, above)
