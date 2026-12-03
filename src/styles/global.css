@@ -2,6 +2,15 @@
 @import 'fumadocs-ui/css/neutral.css';
 @import 'fumadocs-ui/css/generated/spacious.css';
 @import 'fumadocs-ui/css/preset.css';
+/* Space Grotesk, only for the "bytegarden" wordmark: bold weight, Latin letters only */
+@import '@fontsource/space-grotesk/latin-700.css';
+
+.wordmark {
+  font-family: 'Space Grotesk', sans-serif;
+  font-weight: 700;
+  font-size: 1.0625rem;
+  letter-spacing: -0.02em;
+}
 
 /* Accent colour, the same amber fumadocs.dev uses */
 :root {
