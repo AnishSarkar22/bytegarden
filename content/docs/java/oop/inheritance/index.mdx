@@ -8,7 +8,29 @@ icon: GitBranchIcon
 - A new class **reuses** the fields and methods of an existing class, and can add its own
 - Written with `extends`: `class Cylinder extends Circle`. `Circle` is the **parent** (superclass), `Cylinder` the **child** (subclass)
 - It's an **"is-a"** relationship: a cylinder *is a* circle with a height
-- Constructors are not inherited, and `private` members aren't accessible in the child (see [Access Modifiers](/docs/java/advanced/packages#access-modifiers))
+
+### What the Child Doesn't Get
+
+**Constructors aren't inherited.** The child writes its own, and calls the parent's with `super(...)`:
+
+```java
+class Animal {
+    String name;
+    Animal(String name) { this.name = name; }
+}
+
+class Dog extends Animal {
+    Dog(String name) { super(name); }   // Dog's own constructor, reusing Animal's
+}
+```
+
+- **Why:** a constructor is named after its class, so `Animal(String)` can only build an `Animal`. And the parent doesn't know about the child's extra fields (like a `breed`), so it couldn't set them up
+- The parent's setup is still **reused**: every child constructor runs a parent constructor first
+
+**`private` members aren't accessible in the child.**
+
+- The child object still contains them, but the child must use the parent's `public` or `protected` methods (like getters) instead
+- Why, and the full rules: see [Data Hiding](/docs/java/oop/data-hiding) and [Access Modifiers](/docs/java/advanced/packages#access-modifiers)
 
 Examples (tabs below):
 
