@@ -61,16 +61,170 @@ icon: ShuffleIcon
 
 ## Static Binding v/s Dynamic Binding
 
-| Aspect          | Static Binding                 | Dynamic Binding                                    |
-| --------------- | ------------------------------ | -------------------------------------------------- |
-| Resolution Time | Compile-time                   | Run-time                                           |
-| Method Type     | Final, static, private methods | Virtual/overridden methods                         |
-| Performance     | Typically faster               | Slightly slower (the JIT removes most of the cost) |
-| Polymorphism    | Method overloading             | Method overriding                                  |
-| Example         | `Math.max(10, 20)`             | `animal.makeSound()` where animal could be Dog/Cat |
-| Type Checking   | Based on reference type        | Based on object type                               |
-| Memory          | No lookup table needed         | Most JVMs use a per-class method table (vtable)    |
-| Also Known As   | Early binding                  | Late binding                                       |
+- **Binding** means connecting a method call (or field access) to the code that will actually run. For `a.sound()`, Java has to decide: `Animal`'s `sound()` or `Dog`'s?
+- **Static binding (early binding)**: the **compiler** decides, before the program runs, by looking at the **reference type**
+  - Used for `static`, `private` and `final` methods, constructors, fields, and choosing between overloaded methods
+  - None of these can be overridden, so there is nothing left to decide at runtime
+- **Dynamic binding (late binding)**: the **JVM** decides while the program runs, by looking at the **actual object type**
+  - Used for overridden instance methods (including interface and abstract methods)
+  - It has to wait until runtime because the object can depend on things like user input
+
+**What the definition means**
+
+- **Compiler vs JVM**: `javac` (the compiler) reads your code *before* it runs, when no objects exist yet. `java` (the JVM) *runs* it, when objects really exist
+- **Reference type vs object type**: in `Animal a = new Dog();`, the reference type is the variable's declared type (`Animal`, on the left), and the object type is what `new` created (`Dog`, on the right)
+- Think of a box labelled "Animal" with a dog inside: the compiler can only read the **label**, the JVM opens the box and sees the **dog**
+- So static binding picks the method early, from the label. Dynamic binding picks it late, from what is really inside
+- The compiler can't always decide, because the object may only be known at runtime:
+
+```java
+Animal a;
+if (input.equals("dog")) a = new Dog();
+else                     a = new Cat();
+a.sound();   // Dog's or Cat's sound()? Known only when the program runs
+```
+
+<Callout title="Rule">
+  Static binding looks at the left side (`Animal a`). Dynamic binding looks at the right side (`new Dog()`).
+</Callout>
+
+With `Dog` overriding `sound()` and both classes having their own `static info()` and `name` field:
+
+```java
+Animal a = new Dog();
+a.sound();                  // Woof         (dynamic: object is a Dog)
+a.info();                   // Animal info  (static method: reference is Animal)
+System.out.println(a.name); // Animal       (field: reference is Animal)
+```
+
+| Aspect           | Static Binding                                            | Dynamic Binding                                    |
+| ---------------- | --------------------------------------------------------- | -------------------------------------------------- |
+| **Also called**  | Early binding                                             | Late binding                                       |
+| **Decided at**   | Compile time                                              | Runtime                                            |
+| **Decided by**   | Compiler                                                  | JVM                                                |
+| **Based on**     | Reference type                                            | Actual object type                                 |
+| **Applies to**   | `static`, `private`, `final` methods, fields, overloading | Overridden instance methods                        |
+| **Polymorphism** | Compile-time (overloading)                                | Runtime (overriding)                               |
+| **Flexibility**  | Fixed                                                     | Flexible: new subclasses work without code changes |
+| **Speed**        | No runtime lookup                                         | A small lookup (the JIT removes most of the cost)  |
+| **Example**      | `Math.max(10, 20)`                                        | `animal.sound()` where animal could be Dog or Cat  |
+
+### Benefits
+
+**Static binding: safe and predictable**
+
+- **Errors caught early**: a wrong call like `a.fetch()` fails at compile time, not as a crash later
+- **Fixed behaviour**: a `final`, `static` or `private` method can't be replaced by a subclass, so rules like a PIN check always run as written
+- **No runtime lookup**: the target is known in advance (modern JVMs make dynamic calls nearly as fast, so this matters less)
+- Why: these methods can't be overridden, so only one version exists and the compiler can decide straight away
+
+**Dynamic binding: flexible and extensible**
+
+- **One piece of code for many types**: `a.sound()` in a loop gives Woof, Meow or Moo, with no `if`/`else` on the type
+- **New features without editing old code**: add a `Lion` class and existing code like `feed(Animal a)` works with it unchanged
+- **Decisions that depend on runtime data**: which `pay()` runs can depend on what the user chooses
+- **Java's own code calls your version**: `println(obj)` uses your overridden `toString()`
+- Why: an overridden method has several versions, and the real object is often known only at runtime
+
+<Callout>
+  Static binding gives **control** (use `final` or `static` when something must never change). Dynamic binding gives **flexibility** (leave methods overridable when subclasses should customise them). Good Java code uses both.
+</Callout>
+
+### Pitfalls
+
+**1. Fields are not polymorphic.** Only methods are. A field is picked by the reference type
+
+```java
+Animal a = new Dog();          // both classes declare a field called name
+System.out.println(a.name);      // Animal (not Dog)
+System.out.println(a.getName()); // Dog (getName() is overridden)
+```
+
+- Fix: use getter methods, and don't declare a field with the same name in a subclass
+
+**2. Static methods are hidden, not overridden.** The reference type decides
+
+```java
+Animal a = new Dog();
+a.info();   // Animal info (not Dog info)
+```
+
+- Fix: call static methods with the class name: `Dog.info()`
+
+**3. Private methods are not overridden.** A child method with the same name is a separate, new method
+
+```java
+class Parent {
+    private void greet() { System.out.println("Parent greet"); }
+    void callGreet() { greet(); }
+}
+class Child extends Parent {
+    private void greet() { System.out.println("Child greet"); }
+}
+
+new Child().callGreet();   // Parent greet
+```
+
+**4. Overloading is chosen by the declared type, not the object**
+
+```java
+static void print(Object o) { System.out.println("print(Object)"); }
+static void print(String s) { System.out.println("print(String)"); }
+
+Object obj = "hello";
+print(obj);       // print(Object), even though the object is a String
+print("hello");   // print(String)
+```
+
+**5. Both bindings in one call (a classic trap).** The compiler first picks the method signature using the reference type (static). Then the JVM runs the object's override of *that* signature (dynamic)
+
+```java
+class A { void show(A obj) { System.out.println("A.show(A)"); } }
+class B extends A {
+    @Override void show(A obj) { System.out.println("B.show(A)"); }
+    void show(B obj) { System.out.println("B.show(B)"); }   // a new overload, only B has it
+}
+
+A x = new B();
+B y = new B();
+x.show(y);   // B.show(A): A only has show(A), so that signature is locked in; B's override runs
+y.show(y);   // B.show(B)
+```
+
+**6. Overloading `equals` instead of overriding it.** `equals(Point)` is a new overload, so Java's own code, which calls `equals(Object)`, never uses it
+
+```java
+class Point {
+    int x, y;
+    Point(int x, int y) { this.x = x; this.y = y; }
+    public boolean equals(Point other) { return x == other.x && y == other.y; }  // overload!
+}
+
+Point p1 = new Point(1, 2), p2 = new Point(1, 2);
+Object o2 = p2;
+System.out.println(p1.equals(p2));   // true  (equals(Point) chosen)
+System.out.println(p1.equals(o2));   // false (equals(Object) chosen: Object's version)
+```
+
+- Fix: write `public boolean equals(Object o)` with `@Override`, so the compiler checks that it really overrides
+
+**7. Calling an overridable method from a constructor.** Dynamic binding runs the child's version before the child's fields are set
+
+```java
+class Parent {
+    Parent() { greet(); }   // runs Child's greet()
+    void greet() { System.out.println("Parent greet"); }
+}
+class Child extends Parent {
+    private String message = "Hello from Child";
+    @Override void greet() { System.out.println(message); }
+}
+
+new Child();   // null
+```
+
+- `Parent()` runs first, and `message` is set only after it finishes
+- Fix: don't call overridable methods from a constructor. Make them `private` or `final`
 
 ## Dynamic Method Dispatch (or run-time polymorphism)
 
@@ -135,6 +289,73 @@ Subclass_name su = new Superclass_name();
 | **Safety**           | Always safe                   | Can throw `ClassCastException`    |
 | **Methods callable** | Only the parent's             | The child's own methods too       |
 | **Typical use**      | Polymorphism, general methods | Getting back child-only behaviour |
+
+### How Casting Relates to Binding
+
+**Is casting the same as dynamic binding?** No
+
+- Casting changes the **reference type**: how you look at the object
+- Dynamic binding picks which overridden method runs, using the **object type**
+- So casting never changes which override runs:
+
+```java
+Dog dog = new Dog();
+Animal a = dog;
+dog.sound();              // Woof
+((Animal) dog).sound();   // Woof
+a.sound();                // Woof
+((Dog) a).sound();        // Woof
+```
+
+**But casting does change everything that is statically bound**
+
+| What                           | Changed by casting? | Why                                    |
+| ------------------------------ | ------------------- | -------------------------------------- |
+| **Overridden methods**         | No                  | Dynamic binding uses the actual object |
+| **Which methods you can call** | Yes                 | The compiler checks the reference type |
+| **Fields**                     | Yes                 | Statically bound                       |
+| **Static methods**             | Yes                 | Statically bound                       |
+| **Which overload is chosen**   | Yes                 | Statically bound                       |
+
+```java
+static void feed(Animal a) { System.out.println("feed(Animal)"); }
+static void feed(Dog d)    { System.out.println("feed(Dog)"); }
+
+Dog dog = new Dog();
+Animal a = dog;                                // same object, different reference type
+System.out.println(dog.name + " | " + a.name); // Dog | Animal
+dog.info();  a.info();                         // Dog info, then Animal info
+feed(dog);   feed(a);                          // feed(Dog), then feed(Animal)
+// a.fetch();                                  // compile error: Animal has no fetch()
+```
+
+**Is dynamic binding caused by upcasting?** Not exactly
+
+- Dynamic binding happens on **every** call to an overridable method, even `Dog d = new Dog(); d.sound();`. There you just can't see it, because the reference type and object type are the same
+- **Upcasting makes it visible**: it creates a gap between the reference type (`Animal`) and the object type (`Dog`), and dynamic binding is what picks `Dog`'s version across that gap
+- **Downcasting doesn't cause it either**: it only gives back access to the child's own methods. The same override runs before and after
+
+| Statement                                        | Correct?                                     |
+| ------------------------------------------------ | -------------------------------------------- |
+| "Dynamic binding is caused by upcasting"         | No: it's caused by overriding                |
+| "Upcasting is required for dynamic binding"      | No: it happens on every overridable call     |
+| "Upcasting is what makes dynamic binding matter" | Yes                                          |
+| "Upcasting enables runtime polymorphism"         | Yes: common, acceptable textbook phrasing    |
+| "Downcasting causes dynamic binding"             | No: it only restores access to child methods |
+
+**Dynamic binding without any cast.** Inside a parent method, `this` is seen as the parent type, but the child's override still runs
+
+```java
+class Animal {
+    void describe() { System.out.print("I say: "); sound(); }
+    void sound() { System.out.println("..."); }
+}
+class Dog extends Animal {
+    @Override void sound() { System.out.println("Woof"); }
+}
+
+new Dog().describe();   // I say: Woof
+```
 
 ### Real-Life Uses
 
