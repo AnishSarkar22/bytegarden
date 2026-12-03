@@ -69,6 +69,28 @@ A `Cylinder` class with private fields, two constructors, getters and setters (`
 
 <include lang="text" meta='tab="Output"'>./Class2.out</include>
 
+## Creating an Object
+
+```java
+ClassName variableName = new ClassName(arguments);
+```
+
+| Part                       | Meaning                                              | Example               |
+| -------------------------- | ---------------------------------------------------- | --------------------- |
+| **`ClassName` (left)**     | The type of the variable                             | `Car`                 |
+| **`variableName`**         | The name you choose                                  | `myCar`               |
+| **`=`**                    | Store what's on the right in the variable            |                       |
+| **`new`**                  | Build a new object                                   |                       |
+| **`ClassName(arguments)`** | Which constructor to run, and the values to give it  | `Car("Toyota", 2024)` |
+
+- The arguments must match one of the class's constructors in number, type and order
+- If the class has a no-argument constructor, you can write `new Car()`
+- Read it right to left: "build a new `Car` with these values, then store it in `myCar`"
+
+<Callout>
+  Java creates some objects without `new` as a shortcut. String literals like `"hello"` and array literals like `{1, 2, 3}` are the two you'll see. For your own classes, you always use `new`.
+</Callout>
+
 ## Memory Areas
 
 - The **class** information (structure and methods) is stored once, in the Method Area
