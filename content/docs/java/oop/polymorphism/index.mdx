@@ -228,22 +228,51 @@ new Child();   // null
 
 ## Dynamic Method Dispatch (or run-time polymorphism)
 
-- **Definition:** When a superclass reference holds a subclass object and an overridden method is called
-- **Definition:** A runtime mechanism where Java determines which method implementation to call based on the actual object type rather than the reference type
-- **Key Rule:** Method call is determined by the actual _object type_, not the reference type
-- When a subclass overrides a method from its superclass, the overridden method in the subclass is executed when called on an instance of the subclass, even if the reference to the object is of the superclass type
-- For example, the overridden method in superclass becomes hidden for subclass objects
-- A superclass reference can have an object of subclass
+- When a parent-type variable holds a child object and you call an **overridden** method, Java runs the **child's** version
+- Java picks the version **while the program runs**, by looking at the real object, not the variable's type. That's why it's called "dynamic"
+- Same as [dynamic binding](#static-binding-vs-dynamic-binding), above: dynamic method dispatch is the name for it in action
 
 ```java
-Superclass_name s = new Subclass_name();
+class Animal { void sound() { System.out.println("Some sound"); } }
+class Dog extends Animal { void sound() { System.out.println("Woof"); } }
+class Cat extends Animal { void sound() { System.out.println("Meow"); } }
+
+Animal a;
+a = new Dog();
+a.sound();   // Woof
+a = new Cat();
+a.sound();   // Meow
 ```
 
-- A subclass reference cannot have an object of superclass
+- Same line, `a.sound()`, but a different result each time, because the object behind `a` changed
+
+<Callout title="Analogy: a remote">
+  One remote with a "Play sound" button. Point it at a dog toy and it barks, point it at a cat toy and it meows. The button doesn't decide the sound. The toy in front of it does, at the moment you press.
+</Callout>
+
+**What it needs**
+
+- Inheritance: `Dog extends Animal`
+- Overriding: the child has its own version of the method
+- A parent-type variable holding a child object
+
+**Which way round works**
+
+- A parent-type variable can hold a child object, because a dog **is an** animal
 
 ```java
-Subclass_name su = new Superclass_name();
+Animal a = new Dog();   // OK
 ```
+
+- A child-type variable can't hold a parent object, because not every animal is a dog
+
+```java
+Dog d = new Animal();   // error: incompatible types: Animal cannot be converted to Dog
+```
+
+<Callout type="warn">
+  It only applies to overridden **instance methods**. Static methods, fields, and `private` or `final` methods are picked by the variable's type (see [Static Binding v/s Dynamic Binding](#static-binding-vs-dynamic-binding)).
+</Callout>
 
 ## Upcasting and Downcasting
 
