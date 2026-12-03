@@ -5,5 +5,6 @@ export function baseOptions(): BaseLayoutProps {
     nav: {
       title: 'bytegarden',
     },
+    githubUrl: 'https://github.com/AnishSarkar22/bytegarden',
   };
 }
