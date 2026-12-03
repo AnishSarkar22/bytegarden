@@ -1,0 +1,102 @@
+---
+title: "Static"
+description: Static variables, methods and blocks, which belong to the class instead of each object.
+icon: AnchorIcon
+---
+
+## The Core Idea
+
+- Normally, every object gets its own copy of the fields (see [Classes vs Objects](/docs/java/oop/classes-objects)). Every `Student` has its own `name`
+- `static` means **"this belongs to the class itself, not to any one object"**
+- Java keeps only **one copy**, and every object shares it
+
+<Callout title="Analogy: a classroom">
+  Each student has their own notebook, like an **instance** variable (one per object). The classroom has one whiteboard that every student reads, like a **static** variable (one per class).
+</Callout>
+
+## Static Variable
+
+- A variable with a single copy, shared by every object of the class
+- Accessed through the class name: `Student.count`, not through one object
+- **Why use it:**
+  - **Shared data:** a counter of how many students enrolled must be one counter. As an instance variable, each student would have their own counter stuck at `1`
+  - **Saves memory:** a college name that is the same for 10,000 students is stored once, not 10,000 times
+
+Counting students with a shared `count`, and changing the shared `college` once for everyone (`StaticVariable.java`, below):
+
+<include meta='tab="StaticVariable.java"'>./StaticVariable.java</include>
+
+<include lang="text" meta='tab="Output"'>./StaticVariable.out</include>
+
+## Static Method
+
+- A method that belongs to the class, so you call it without creating an object: `Calculator.add(5, 3)`
+- You have already used one: `Math.sqrt(16)`, with no `new Math()`
+- **Why use it:** some actions don't depend on any object's data. Adding two numbers doesn't need "a specific calculator"
+- `main` is static so the JVM can call it to start the program before any object exists
+- The basics of static vs instance methods are in [Method Basics](/docs/java/methods/method-basics#types-of-methods)
+
+### The Rule That Trips Everyone Up
+
+- A static method **cannot directly** use instance variables or `this`
+- **Why:** it can run when no objects exist at all. In `Student.show()`, Java can't know whose `name` you mean, because there may be zero students or 500
+
+```java
+class Student {
+    String name;
+    static void show() {
+        System.out.println(name); // error: non-static variable name cannot be referenced from a static context
+    }
+}
+```
+
+- It can still use them **through an object**: `s.name`, where `s` is passed in
+- The other way round is fine: instance methods can use static members freely, since the shared copy always exists
+
+A static method called on the class, and one that reads instance data through an object it is given (`StaticMethod.java`, below):
+
+<include meta='tab="StaticMethod.java"'>./StaticMethod.java</include>
+
+<include lang="text" meta='tab="Output"'>./StaticMethod.out</include>
+
+<Callout type="warn">
+  Static methods are **hidden, not overridden**. If a subclass declares the same static method, the reference type decides which one runs. See [Polymorphism](/docs/java/oop/polymorphism). Interfaces can have static methods too, with their own rules: see [Java Interfaces](/docs/java/oop/interfaces#static-methods).
+</Callout>
+
+## Static Block
+
+- A block of code that runs **once**, automatically, when the class is **initialized**: the first time the class is actually used (an object is created, a static member is used, or it holds the `main` that starts the program)
+- So a static block in the class with `main` runs before `main`. A static block in another class waits until that class is first used
+- **Why use it:** some static variables need more than one line to set up, like a loop, reading a file or handling an exception. `static int x = 5;` can't do that, but a static block can
+
+```java
+class Squares {
+    static int[] table = new int[5];
+
+    static {
+        for (int i = 0; i < table.length; i++) {
+            table[i] = i * i;
+        }
+    }
+}
+```
+
+<Callout title="Analogy: a shop opening">
+  Before any customer walks in, the lights go on and the shelves are stocked, once a day. That's the static block. Serving each customer happens every time, like a [constructor](/docs/java/oop/constructors).
+</Callout>
+
+## Execution Order
+
+A common interview question. The static block runs **once**, the constructor runs **for every object**, and `Squares`' static block waits until `Squares` is first used (`StaticBlock.java`, below):
+
+<include meta='tab="StaticBlock.java"'>./StaticBlock.java</include>
+
+<include lang="text" meta='tab="Output"'>./StaticBlock.out</include>
+
+## Summary
+
+|                     | Belongs to | Runs / exists                    | Use when                            |
+| ------------------- | ---------- | -------------------------------- | ----------------------------------- |
+| **Static variable** | Class      | One copy, shared                 | Data common to all objects          |
+| **Static method**   | Class      | Called without an object         | Logic that doesn't need object data |
+| **Static block**    | Class      | Runs once, when the class is first used | Setup that needs more than one line |

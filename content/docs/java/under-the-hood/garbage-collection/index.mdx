@@ -14,7 +14,7 @@ The GC doesn't ask "is this object still needed?". It asks "can the program stil
 
 - **GC roots** are references the JVM knows are live. The main ones:
   - Local variables and parameters in the stack frames of running threads
-  - Static fields of loaded classes
+  - [Static fields](/docs/java/oop/static#static-variable) of loaded classes
   - Running threads themselves
   - References held by native (JNI) code
 - An object is **reachable** if there is a chain of references from a GC root to it
@@ -188,7 +188,7 @@ For all four, see this code (`ReferenceTypes.java`, below).
 
 Common causes:
 
-- **Collections that only grow**, especially in `static` fields: caches with no limit, lists you only add to
+- **Collections that only grow**, especially in [`static` fields](/docs/java/oop/static#static-variable): caches with no limit, lists you only add to
 - **Listeners and callbacks** that are registered but never unregistered
 - **`ThreadLocal` values** in thread pools: pool threads live for a long time, so their values do too unless you call `remove()`
 - **Inner class instances** (non-static) kept alive somewhere: each one can hold a hidden reference to its outer object, keeping it alive too. (Since Java 18, javac leaves that reference out if the inner class never uses the outer object.) Make the nested class `static` if it doesn't need the outer object

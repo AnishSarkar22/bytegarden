@@ -21,6 +21,7 @@ icon: CpuIcon
   - **Extension Class Loader:** Loads runtime environment classes
   - **Verify:** Checks if bytecode is valid and secure
   - **Prepare:** Allocates memory for static variables (not stored in stack or heap)
+  - Static blocks run later, when the class is first used (see [Static](/docs/java/oop/static#static-block))
   - **Resolve:** Handles actual linking process
 - **Bytecode Verifier**: Ensures the loaded bytecode is valid and does not violate Java's security constraints
 - **Interpreter**: Executes bytecode instructions directly
