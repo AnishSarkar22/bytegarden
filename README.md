@@ -1,6 +1,8 @@
 # Bytegarden
 
-Programming notes with real, runnable examples. Java is the first course. More languages will follow.
+Programming notes with real examples. Java is the first course. More languages will follow.
+
+The site is for reading: it shows each example's code next to the output it really printed. You can't run code on the site. To try an example, copy it and run it on your own machine (see [Running an example](#running-an-example)).
 
 The notes are MDX pages, and the repo is the site that publishes them. It's built with [Astro](https://astro.build) and [Fumadocs](https://fumadocs.dev).
 
