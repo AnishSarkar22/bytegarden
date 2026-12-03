@@ -79,14 +79,8 @@ icon: ShapesIcon
 - Integer literals can be assigned to `byte`, `short`, and `int` variables if within range
 - Long literals (`L` suffix) cannot be assigned to smaller integer types
 - Double literals (default decimal numbers) cannot be assigned to `float` without explicit casting
+- Converting between types (widening and narrowing) is covered in [Type Conversion](/docs/java/getting-started/operators#type-conversion)
 
 ## Reading Different Data Types
 
-Each type has its own `Scanner` method (`sc` is a `Scanner`, covered in [Scanner Class](/docs/java/input/scanner)):
-
-```java
-int number = sc.nextInt();      // Integer
-float decimal = sc.nextFloat(); // Float
-String word = sc.next();        // String (single word)
-String line = sc.nextLine();    // String (full line)
-```
+- Each type has its own `Scanner` method, like `nextInt()` and `nextDouble()`. See [Input Methods](/docs/java/input/input-methods)

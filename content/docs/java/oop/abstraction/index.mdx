@@ -83,46 +83,12 @@ icon: Layers01Icon
 
 ## Abstract Classes
 
-- Declared using the `abstract` keyword before the class declaration
-
-- Purpose of abstract class is only to achieve polymorphism and inheritance by other classes
-
-- Cannot instantiate objects directly
-
-- Can have abstract and non-abstract methods
-
-- Can declare references of abstract class type
-
-- Example: `public abstract class Shape { ... }`
-
-- Declaration:
-  - Declared using the `abstract` keyword before the class declaration
-  - Example: `public abstract class Shape { ... }`
-
-- Purpose:
-  - Provides a base class with common functionality
-  - Enables code reuse through inheritance
-  - Achieves polymorphism
-  - Defines a common interface for related classes
-  - (The original point was incorrect - abstract classes serve more purposes than just polymorphism)
-
-- Instantiation:
-  - Cannot be instantiated directly
-  - Can declare references of abstract class type
-  - Must be extended by concrete classes to be used
-
-- Methods:
-  - Can have both abstract and non-abstract methods
-  - Abstract methods must be declared with abstract keyword
-  - Can provide default implementations for some methods
-  - Concrete classes must implement all abstract methods
-
-- Additional Features:
-  - Can have constructors and instance initializers
-  - Can have instance variables (fields)
-  - Can have static methods and variables
-  - Can have access modifiers for members
-  - Can implement interfaces
+- Declared with the `abstract` keyword: `public abstract class Shape { ... }`
+- **Can't be instantiated**: `new Shape()` doesn't compile. It must be extended by a concrete class to be used
+- You can still declare references of its type: `Shape s = new Circle();`
+- **Purpose:** a base class with common code for related classes, reused through inheritance and used through polymorphism
+- **Methods:** can have both abstract methods (no body) and normal methods (with a body). A concrete subclass must implement every abstract method
+- **Can also have:** constructors, fields (instance and static), static methods, any access modifiers, and it can implement interfaces
 
 - An abstract `Shape` with two concrete subclasses, used through a `Shape` reference (`ShapeCalculator.java`, below)
 
@@ -130,18 +96,7 @@ icon: Layers01Icon
 
   <include lang="text" meta='tab="Output"'>./ShapeCalculator.out</include>
 
-### Abstract Class v/s Interface
-
-| Comparison Point          | Abstract Class                                                                                                     | Interface                                                                                                                             |
-| ------------------------- | ------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------- |
-| **Definition**            | Cannot be instantiated; contains both abstract (without implementation) and concrete methods (with implementation) | Specifies a set of methods a class must implement; methods are abstract by default                                                    |
-| **Implementation Method** | Can have both implemented and abstract methods                                                                     | Methods are abstract by default; Java 8 can have default and static methods                                                           |
-| **Inheritance**           | A class can inherit from only one abstract class                                                                   | A class can implement multiple interfaces                                                                                             |
-| **Access Modifiers**      | Methods and properties can have any access modifier (public, protected, private)                                   | Methods and properties are implicitly public                                                                                          |
-| **Variables**             | Can have member variables (final, non-final, static, non-static)                                                   | Variables are implicitly public, static, and final (constants)                                                                        |
-| **Keyword Used**          | The `abstract` keyword is used to declare abstract class                                                           | The `interface` keyword is used to declare interface                                                                                  |
-| **Usage**                 | when you have a group of closely related classes that share common functionality and fields                        | when you want unrelated classes to be able to perform a specific action, regardless of their inheritance hierarchy                    |
-| **Example**               | an `Animal` abstract class can have subclasses like `Cat` and `Dog` with shared fields like `age` and `name`       | an `AnimalStuff` interface with a `poop` method can be implemented by both `Animal` subclasses and other classes that are not animals |
+- Abstract classes and interfaces are compared side by side in [Java Interfaces](/docs/java/oop/interfaces#abstract-class-vs-interface), the next topic
 
 ## Abstract Methods
 

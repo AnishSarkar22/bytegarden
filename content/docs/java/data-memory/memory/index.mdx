@@ -166,27 +166,16 @@ System.out.println(p1.name); // Meera (p1 still points to the old object)
 
 ## Garbage Collection
 
-- The GC starts from **GC roots**, such as local variables in active stack frames, static fields and running threads, and follows every reference it can reach
-- Any object it can't reach is **eligible for garbage collection**. Common ways an object becomes unreachable:
-  - The last reference to it is set to `null`
-  - The last reference to it is reassigned to another object
-  - The method holding the last reference returns, so its frame (and the local variable) is gone
-- Objects that only refer to each other in a cycle, with nothing else pointing to them, are still collected
-- An object being eligible doesn't mean it is collected right away. **When** the GC runs is up to the JVM
-- `System.gc()` is only a request. The JVM may ignore it
+- Heap objects are freed by the **garbage collector**: once no reference chain leads to an object, it becomes **eligible**, and the JVM frees it when it decides to run the GC
 
 ```java
 Person p1 = new Person("Asha");
 Person p2 = p1;
-p2 = null;   // the object is still reachable through p1, so not eligible
+p2 = null;   // still reachable through p1, so not eligible
 p1 = null;   // no references left: now eligible for GC
 ```
 
-For collectors, reference types and memory leaks, see [Garbage Collection](/docs/java/under-the-hood/garbage-collection).
-
-<Callout>
-  Don't rely on `finalize()` to clean up. It was deprecated in Java 9 and marked for removal in Java 18. Use `try`-with-resources for things like files.
-</Callout>
+- Reachability, cycles, `System.gc()`, `finalize()` and memory leaks are covered in [Garbage Collection](/docs/java/under-the-hood/garbage-collection)
 
 ## Why Objects Live on the Heap
 

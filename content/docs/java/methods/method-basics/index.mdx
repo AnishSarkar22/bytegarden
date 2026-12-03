@@ -15,12 +15,7 @@ icon: FunctionIcon
 ![Method declaration](/images/java/method.jpg)
 
 - Method Header or Signature of a method
-- **Access Specifier (modifier):** Controls where the method can be accessed from. Common access modifiers are (Least to Most Restrictive):
-  - public: Accessible from any other class
-  - protected: Accessible within its own package and by subclasses
-  - (default): Accessible within the same package
-  - private: Accessible only within the class it is defined
-  - The full table, with examples across packages, is covered later in [Packages](/docs/java/advanced/packages#access-modifiers)
+- **Access Specifier (modifier):** controls where the method can be used from: `public`, `protected`, no modifier, or `private`. Compared later, in [Access Modifiers](/docs/java/advanced/packages#access-modifiers)
 
 ## Types of Methods
 
@@ -131,12 +126,10 @@ public class Main {
 
 ### Parameter Passing
 
-- The contents of actual parameters are copied into formal parameters i.e formal parameters reference to the object that is created for actual parameters.
-- For objects (reference types), the reference (memory address) is copied, so both variables **point to the same object**. Changes to the object through either variable affect both.
-- For primitive types (e.g., integers, floats, booleans), the **actual value is copied**, so each variable holds its own copy. Changes to one variable do not affect the other.
-- Java supports 2 types of paramenter passing techniques:
-  1. Call-by-value
-  2. Call-by-reference
+- Java is **always pass-by-value**: each argument's value is copied into the parameter
+  - For a primitive, the number itself is copied, so changing the parameter doesn't affect the caller
+  - For an object, the **reference** is copied, so the method can change the object, but can't make the caller's variable point to a different object
+- Java has no call-by-reference. Explained with examples later, in [Java Is Always Pass-by-Value](/docs/java/data-memory/memory#java-is-always-pass-by-value)
 
 ## Method Overloading
 

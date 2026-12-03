@@ -3,6 +3,13 @@ title: Inheritance
 icon: GitBranchIcon
 ---
 
+## What is Inheritance
+
+- A new class **reuses** the fields and methods of an existing class, and can add its own
+- Written with `extends`: `class Cylinder extends Circle`. `Circle` is the **parent** (superclass), `Cylinder` the **child** (subclass)
+- It's an **"is-a"** relationship: a cylinder *is a* circle with a height
+- Constructors are not inherited, and `private` members aren't accessible in the child (see [Access Modifiers](/docs/java/advanced/packages#access-modifiers))
+
 Examples (tabs below):
 
 - `Circle1.java`: `Cylinder` extends `Circle` and reuses its `area()` to work out its volume
