@@ -28,6 +28,8 @@ const pageTree = await source.serializePageTree(source.getPageTree());
 const courseUrl = `${docsRoute}/${page.slugs[0]}`;
 const route = page.slugs.length > 0 ? getCourseRoute(source.getPageTree(), courseUrl) : undefined;
 const isOverview = route !== undefined && page.url === courseUrl;
+const markdownUrl = `${page.url}.mdx`;
+const githubUrl = `https://github.com/AnishSarkar22/bytegarden/blob/main/content/docs/${page.path}`;
 const isStation = route?.sections.some((s) => s.stations.some((st) => st.url === page.url)) ?? false;
 ---
 
@@ -44,6 +46,8 @@ const isStation = route?.sections.some((s) => s.stations.some((st) => st.url ===
     title={page.data.title}
     description={page.data.description}
     toc={toc}
+    markdownUrl={markdownUrl}
+    githubUrl={githubUrl}
   >
     <Content />
     {isOverview && <RouteMap client:load route={route!} />}
