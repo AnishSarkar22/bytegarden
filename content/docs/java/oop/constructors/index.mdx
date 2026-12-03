@@ -65,6 +65,28 @@ A class with no constructor of its own, so `new Rectangle()` uses the default on
 
 <include lang="text" meta='tab="Output"'>./RectangleTest.out</include>
 
+## Default vs Parameterized: When to Use Which
+
+- Ask: can the object make sense without being given any values?
+- **Default / no-argument:** when it can start with standard values, or its values are set later
+  - `new Cylinder()` gives a standard cylinder: radius `1`, height `1`
+  - `new Rectangle()` starts with `0`s, and the values are set afterwards
+- **Parameterized:** when it isn't valid without certain values
+  - A book with no title makes no sense, so `new Book("Clean Code", "Robert Martin")`
+  - The values must be given, and the constructor can reject bad ones (like an empty title)
+- **Both:** when there's a sensible default but you sometimes need custom values: `new Cylinder()` and `new Cylinder(7, 10)`
+- If unsure, prefer **parameterized**: nobody can create a half-set-up object by mistake
+
+| Situation                                   | Use                   |
+| ------------------------------------------- | --------------------- |
+| **Standard starting values are fine**       | Default / no-argument |
+| **Needs certain values to be valid**        | Parameterized         |
+| **Has a default, sometimes needs custom values** | Both             |
+
+<Callout type="warn">
+  Once you add a parameterized constructor, the compiler no longer adds the default one, so `new Book()` stops compiling. If you still want both ways of creating the object, write the no-argument constructor yourself.
+</Callout>
+
 ## Constructor Overloading
 
 - A class can have several constructors
