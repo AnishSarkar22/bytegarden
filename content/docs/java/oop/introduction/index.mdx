@@ -71,11 +71,7 @@ Object identity in Java refers to the unique identification of an object during 
 ### HashCode
 
 - Every object has a hashCode() method inherited from Object class
-- Returns an integer value that represents the object's memory address
+- Returns an integer used by hash-based collections like `HashMap` and `HashSet`. It is **not** the object's memory address: the default value is unspecified, and objects can move in memory
 - Contract between equals() and hashCode():
   - If two objects are equal, they MUST have the same hashCode
   - If two objects have same hashCode, they MAY or MAY NOT be equal
-
-## this vs super
-
-- super is used to call the parent class with its properties

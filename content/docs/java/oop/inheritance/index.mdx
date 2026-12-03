@@ -30,3 +30,33 @@ Examples (tabs below):
 <include meta='tab="ThisSuper.java"'>./ThisSuper.java</include>
 
 <include lang="text" meta='tab="ThisSuper.java"'>./ThisSuper.out</include>
+
+## this vs super
+
+- **`this`** refers to the **current object**
+- **`super`** refers to the **parent part** of the current object: the fields, methods and constructor the class inherits
+- Both are mostly needed when the child and the parent use the **same name** for something, and you have to say which one you mean
+
+| Use                 | `this`                                         | `super`                                              |
+| ------------------- | ---------------------------------------------- | ---------------------------------------------------- |
+| **Field**           | `this.name`: the current class's field         | `super.name`: the parent's field with the same name  |
+| **Method**          | `this.speak()`: the current class's version    | `super.speak()`: the parent's version, even if overridden |
+| **Constructor**     | `this(...)`: another constructor of the same class | `super(...)`: a constructor of the parent class   |
+| **On its own**      | `this` can be passed around as a value         | `super` can't: it's only used with `.` or `(...)`    |
+
+### Rules
+
+- `this(...)` and `super(...)` can only be used inside a constructor. In Java 21 they must be the **first statement**, so a constructor can have one or the other, never both (Java 25 allows some statements before them)
+- If a constructor calls neither, the compiler adds `super();` at the start, so the parent's constructor always runs first (see `ParamConstructor.java`, above)
+- Neither can be used in a static method, because a static method has no current object (see [Static](/docs/java/oop/static#the-rule-that-trips-everyone-up))
+- `super` only reaches **one level up**. `super.super.x` doesn't compile
+
+<Callout type="warn">
+  A child field with the same name as a parent field doesn't replace it. The object has **both**, and `this.name` and `super.name` read different values. Avoid reusing field names in a subclass, because it makes this easy to get wrong.
+</Callout>
+
+Fields, methods and constructors with `this` and `super` (`ThisVsSuper.java`, below): `new Dog()` calls `Dog(String)` with `this("Woof")`, which calls `Animal`'s constructor with `super(sound)`, so the constructors finish from parent to child:
+
+<include meta='tab="ThisVsSuper.java"'>./ThisVsSuper.java</include>
+
+<include lang="text" meta='tab="Output"'>./ThisVsSuper.out</include>
