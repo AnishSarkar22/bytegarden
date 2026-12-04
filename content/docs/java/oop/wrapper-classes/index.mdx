@@ -24,9 +24,57 @@ icon: GiftIcon
 
 ## Why We Need Them
 
-- **Collections store objects only:** `ArrayList<int>` doesn't compile, `ArrayList<Integer>` does
-- **A wrapper can be `null`**, which can mean "no value yet". A primitive always has a value (an `int` field defaults to `0`)
-- **Helper methods and constants:** `Integer.parseInt("42")`, `Integer.MAX_VALUE`, `Character.isDigit('7')`
+- Java has two kinds of types:
+  - **Primitives** (`int`, `double`, ...): the variable holds the value itself. Fast and small, but not objects: no methods, can't be `null`
+  - **Objects** (`String`, `Student`, ...): the variable holds a **reference** to an object on the heap
+- Java keeps primitives for **speed**: an `int[]` of a million numbers is about 4 MB in one block. A million `Integer` objects take several times more memory, and the garbage collector has to track each one
+- But many parts of Java accept **objects only**. A wrapper puts the primitive inside an object, so it can go there too. It is a bridge between the two kinds
+
+Where you need that bridge:
+
+- **Collections store objects only:** `ArrayList<int>` doesn't compile, `ArrayList<Integer>` does. Inside, a list keeps references, and a plain `int` is not an object a reference can point to
+- **"No value yet" is not the same as 0:** `Integer marks = null` means "not entered yet". An `int` always has a value, so `0` could be a real score or a missing one
+- **Text to numbers:** input from a form, a file or `args` arrives as a `String`. `Integer.parseInt("21")` turns it into `21`
+- **Constants:** `Integer.MAX_VALUE`, `Character.isDigit('7')`
+
+## How a Wrapper Stores Its Value
+
+- A wrapper object is just a **box with a primitive inside**. `Integer` keeps its number in a field `private final int value`
+
+```java
+int a = 5;
+Integer b = 5;
+```
+
+<svg className="diagram" viewBox="0 0 560 215" role="img" aria-labelledby="wrapper-box-title">
+  <title id="wrapper-box-title">On the stack, a holds the value 5 directly. b holds a reference that points to an Integer object on the heap, and that object holds the int value 5.</title>
+  <defs>
+    <marker id="wrapper-box-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" className="accent" />
+    </marker>
+  </defs>
+  <text x="20" y="20" className="title">STACK (main's frame)</text>
+  <rect x="10" y="30" width="220" height="170" rx="8" className="area" />
+  <rect x="30" y="60" width="50" height="44" className="box" />
+  <rect x="80" y="60" width="120" height="44" className="box" />
+  <text x="55" y="87" textAnchor="middle" className="code">a</text>
+  <text x="140" y="87" textAnchor="middle" className="code">5</text>
+  <rect x="30" y="130" width="50" height="44" className="box" />
+  <rect x="80" y="130" width="120" height="44" className="box" />
+  <text x="55" y="157" textAnchor="middle" className="code">b</text>
+  <circle cx="140" cy="152" r="5" className="accent" />
+  <path d="M140 152L311 125" className="arrow" markerEnd="url(#wrapper-box-arrow)" />
+  <text x="300" y="20" className="title">HEAP</text>
+  <rect x="290" y="30" width="260" height="170" rx="8" className="area" />
+  <rect x="315" y="65" width="210" height="110" rx="6" className="box" />
+  <text x="420" y="92" textAnchor="middle" className="text">Integer object</text>
+  <rect x="335" y="110" width="170" height="44" className="box" />
+  <text x="420" y="137" textAnchor="middle" className="code">int value = 5</text>
+</svg>
+
+- `a` **is** the number 5. There is no object anywhere
+- `b` holds only a reference. The 5 is inside the `Integer` object on the heap
+- A primitive isn't always on the stack: it lives wherever its variable lives. A local `int` is in the stack frame, an `int` field is inside its object on the heap (see [Primitives vs References](/docs/java/data-memory/memory#primitives-vs-references))
 
 ## Autoboxing and Unboxing
 

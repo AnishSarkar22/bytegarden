@@ -27,6 +27,49 @@ html {
   scrollbar-gutter: stable;
 }
 
+/* Diagrams drawn as inline SVG in notes. Theme colours, so they follow light/dark mode. */
+.diagram {
+  display: block;
+  width: 100%;
+  max-width: 36rem;
+  height: auto;
+  margin: 1.5rem auto;
+  font-family: var(--default-font-family, ui-sans-serif, system-ui, sans-serif);
+}
+.diagram .area {
+  fill: none;
+  stroke: var(--color-fd-border);
+  stroke-width: 1.5;
+  stroke-dasharray: 6 4;
+}
+.diagram .box {
+  fill: var(--color-fd-card);
+  stroke: var(--color-fd-muted-foreground);
+  stroke-width: 1.5;
+}
+.diagram .title {
+  fill: var(--color-fd-muted-foreground);
+  font-size: 13px;
+  font-weight: 600;
+}
+.diagram .text {
+  fill: var(--color-fd-foreground);
+  font-size: 14px;
+}
+.diagram .code {
+  fill: var(--color-fd-foreground);
+  font-family: var(--default-mono-font-family, ui-monospace, monospace);
+  font-size: 15px;
+}
+.diagram .arrow {
+  fill: none;
+  stroke: var(--color-fd-primary);
+  stroke-width: 2;
+}
+.diagram .accent {
+  fill: var(--color-fd-primary);
+}
+
 body {
   background-color: var(--color-fd-background);
 }
