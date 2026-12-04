@@ -6,11 +6,13 @@
     "constructors",
     "static",
     "arrays-of-objects",
+    "wrapper-classes",
     "data-hiding",
     "inheritance",
     "polymorphism",
     "abstraction",
     "interfaces",
+    "inner-classes",
     "relationships"
   ]
 }

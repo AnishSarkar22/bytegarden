@@ -1,0 +1,110 @@
+---
+title: "Inner Classes"
+description: Classes inside classes, and anonymous classes.
+icon: SquareSquareIcon
+---
+
+## What Is an Inner Class
+
+- An **inner (nested) class** is a class written **inside another class**
+- The class around it is the **outer class**
+- **Why use one:**
+  - The class only makes sense as part of another one (a `Car` and its `Engine`), so it is kept together with it
+  - It can use the outer class's fields and methods, even `private` ones
+  - It can be hidden from the rest of the program (`private class ...`)
+
+## The Four Kinds
+
+| Kind                      | Where it's written                   | Needs an outer object?               |
+| ------------------------- | ------------------------------------ | ------------------------------------ |
+| **Member inner class**    | Inside the class, outside methods    | Yes                                  |
+| **Static nested class**   | Same place, marked `static`          | No                                   |
+| **Local inner class**     | Inside a method                      | Yes, when the method isn't `static`  |
+| **Anonymous inner class** | Inside an expression, with no name   | Yes, when written in a non-static place |
+
+### Member Inner Class
+
+- Written inside the outer class, like a field
+- Each object of it belongs to **one** outer object, so it can read that object's fields, even `private` ones
+- To create one, you need an outer object first: `Car.Engine e = car.new Engine();`
+
+### Static Nested Class
+
+- A nested class marked `static`
+- It doesn't belong to any outer object, so it can't use the outer class's instance fields directly
+- Created without an outer object: `Car.Specs s = new Car.Specs();`
+- Prefer it when the nested class doesn't need the outer object. A member inner class can hold a hidden reference to its outer object (see [Garbage Collection](/docs/java/under-the-hood/garbage-collection))
+
+### Local Inner Class
+
+- Written inside a method, and usable only inside that method
+- It can use the method's local variables only if they are never changed after being set (**effectively final**, since Java 8; before that they had to be marked `final`)
+
+All three in one program (`InnerClasses.java`, below):
+
+<include meta='tab="InnerClasses.java"'>./InnerClasses.java</include>
+
+<include lang="text" meta='tab="Output"'>./InnerClasses.out</include>
+
+## Anonymous Inner Class
+
+- An **anonymous inner class** has **no name**. You write the class and create its one object in a single expression
+- Use it when you need a slightly different version of a class or interface, **once**
+
+```java
+Greeter polite = new Greeter() {     // a class with no name that implements Greeter
+    public void greet(String name) {
+        System.out.println("Good morning, " + name);
+    }
+};                                    // ends with a semicolon: it's one statement
+```
+
+- `new Greeter() { ... }` doesn't create a `Greeter` (an interface can't be created). It does two things:
+  1. Makes an unnamed class that **implements** the interface (or **extends** the class)
+  2. Creates one object of that unnamed class
+- **Rules:**
+  - It extends **one** class or implements **one** interface, never both, never two
+  - It can't have a constructor (a constructor needs the class name). Arguments in `new Shape("Square") { ... }` go to the parent's constructor
+  - Like a local class, it can only use local variables that are effectively final
+  - The compiler still gives it a name, like `AnonymousClasses$1`, and a file `AnonymousClasses$1.class`
+- When the interface has only **one** abstract method, a lambda is a shorter way to write the same thing: `Greeter casual = name -> System.out.println("Hi, " + name);`
+
+### Anonymous Class from an Abstract Class
+
+- An [abstract class](/docs/java/oop/abstraction#abstract-classes) can't be created with `new Shape()`, but an anonymous class can **extend** it and fill in the missing methods:
+
+```java
+Shape square = new Shape("Square") {   // unnamed child class of Shape
+    double area() {
+        return 5 * 5;
+    }
+};
+square.describe();                      // Square area: 25.0
+```
+
+- This doesn't break the rule: the object belongs to the unnamed **child class**, not to `Shape` itself
+- It must write **every** abstract method, or it won't compile
+- A lambda can't do this: lambdas only work with interfaces that have one abstract method, never with abstract classes
+
+An interface, an abstract class, a normal class and a local variable, each with an anonymous class (`AnonymousClasses.java`, below):
+
+<include meta='tab="AnonymousClasses.java"'>./AnonymousClasses.java</include>
+
+<include lang="text" meta='tab="Output"'>./AnonymousClasses.out</include>
+
+### Named Class vs Anonymous Class
+
+| Aspect                    | Named class (`class Square extends Shape`) | Anonymous class (`new Shape(...) { ... }`) |
+| ------------------------- | ------------------------------------------ | ------------------------------------------ |
+| **Objects**               | As many as you like                        | One, where it's written                    |
+| **Own constructor**       | Yes                                        | No                                         |
+| **Parents**               | One class and any number of interfaces     | One class **or** one interface             |
+| **Best for**              | Used in several places                     | Used once                                  |
+
+## Pitfalls
+
+- **Creating a member inner class without an outer object:** `new Car.Engine()` doesn't compile. Use `car.new Engine()`
+- **Reading an instance field from a static nested class:** `model` isn't available inside `Specs`, because there's no `Car` object
+- **Changing a local variable used by a local or anonymous class:** if `mark` is changed anywhere in the method, using it inside the class doesn't compile
+- **Missing semicolon:** an anonymous class ends with `};`, because the whole thing is one statement
+- **Anonymous object vs anonymous class:** `new Calculator().add(5, 3)` is an [anonymous object](/docs/java/oop/classes-objects#anonymous-objects) of a normal class. `new Greeter() { ... }` creates a new class with no name

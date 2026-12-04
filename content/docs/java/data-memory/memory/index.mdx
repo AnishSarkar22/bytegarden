@@ -63,7 +63,7 @@ For example, see this code (`StackFrameDemo.java`, below). From inside `second()
 ## Heap
 
 - One heap for the whole program, shared by all threads
-- Every **object** and every **array** is created on the heap (with `new`, and also by string literals, autoboxing, etc.)
+- Every **object** and every **array** is created on the heap (with `new`, and also by string literals, [autoboxing](/docs/java/oop/wrapper-classes#autoboxing-and-unboxing), etc.)
 - An object's **instance fields** live inside the object, so they are on the heap too, even if they are primitives like `int`
 - You never free heap memory yourself. The **Garbage Collector (GC)** removes objects that can no longer be reached (see [Garbage Collection](#garbage-collection))
 - If the heap is full and the GC can't free enough space, the JVM throws **`OutOfMemoryError`** (message: `Java heap space`)

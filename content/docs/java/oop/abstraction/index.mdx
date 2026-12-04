@@ -125,6 +125,8 @@ abstract double area();   // no body: each child writes its own
 - A class with even one abstract method must itself be `abstract`. Otherwise it doesn't compile (`Shape is not abstract and does not override abstract method area() in Shape`)
 - An abstract method can't have a body (`abstract methods cannot have a body`)
 - An abstract class can't be `final`, because it exists to be extended (see [Final Methods and Classes](/docs/java/oop/inheritance#final-methods-and-classes))
+- An abstract method can't be `final`, `private` or `static` either: none of these can be overridden, so no child could ever write the body (`illegal combination of modifiers`)
+- A child class doesn't need a name: an anonymous class can extend an abstract class and write its methods in one step (see [Inner Classes](/docs/java/oop/inner-classes#anonymous-class-from-an-abstract-class), later)
 
 ## Concrete Class
 

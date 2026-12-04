@@ -1,0 +1,95 @@
+---
+title: "Wrapper Classes"
+description: Primitives as objects, autoboxing and unboxing.
+icon: GiftIcon
+---
+
+## What Is a Wrapper Class
+
+- A **wrapper class** wraps a primitive value (`int`, `double`, ...) inside an **object**
+- Every primitive has one, all in `java.lang` (no `import` needed):
+
+| Primitive | Wrapper     |
+| --------- | ----------- |
+| `byte`    | `Byte`      |
+| `short`   | `Short`     |
+| `int`     | `Integer`   |
+| `long`    | `Long`      |
+| `float`   | `Float`     |
+| `double`  | `Double`    |
+| `char`    | `Character` |
+| `boolean` | `Boolean`   |
+
+- Only two names differ from the primitive: `Integer` and `Character`
+
+## Why We Need Them
+
+- **Collections store objects only:** `ArrayList<int>` doesn't compile, `ArrayList<Integer>` does
+- **A wrapper can be `null`**, which can mean "no value yet". A primitive always has a value (an `int` field defaults to `0`)
+- **Helper methods and constants:** `Integer.parseInt("42")`, `Integer.MAX_VALUE`, `Character.isDigit('7')`
+
+## Autoboxing and Unboxing
+
+- **Autoboxing:** Java turns a primitive into its wrapper for you
+- **Unboxing:** Java turns a wrapper back into its primitive for you
+- Both happen automatically (since Java 5) wherever one type is used where the other is expected
+
+```java
+Integer boxed = 10;     // autoboxing: Java writes Integer.valueOf(10)
+int back = boxed;       // unboxing: Java writes boxed.intValue()
+Integer sum = boxed + 5; // unboxed, added, then boxed again
+```
+
+- To create a wrapper yourself, use `Integer.valueOf(10)` (or just `Integer x = 10`). The constructor `new Integer(10)` is deprecated since Java 9
+
+## Common Methods
+
+| Method                        | Returns   | Example                                  |
+| ----------------------------- | --------- | ---------------------------------------- |
+| `Integer.parseInt(s)`         | `int`     | `Integer.parseInt("42")` → `42`          |
+| `Integer.valueOf(s)`          | `Integer` | `Integer.valueOf("42")` → `42`           |
+| `Double.parseDouble(s)`       | `double`  | `Double.parseDouble("3.5")` → `3.5`      |
+| `Integer.toString(n)`         | `String`  | `Integer.toString(255)` → `"255"`        |
+| `Integer.MAX_VALUE` / `MIN_VALUE` | `int` | `2147483647` / `-2147483648`             |
+| `Integer.toBinaryString(n)`   | `String`  | `Integer.toBinaryString(10)` → `"1010"`  |
+| `Character.isDigit(c)`        | `boolean` | `Character.isDigit('7')` → `true`        |
+| `Character.toUpperCase(c)`    | `char`    | `Character.toUpperCase('a')` → `'A'`     |
+
+- `Long`, `Double` and the others have the same kind of methods (`Long.parseLong`, `Double.valueOf`, ...)
+
+Boxing, unboxing, the methods above, `null` and a list of `Integer` (`WrapperBasics.java`, below):
+
+<include meta='tab="WrapperBasics.java"'>./WrapperBasics.java</include>
+
+<include lang="text" meta='tab="Output"'>./WrapperBasics.out</include>
+
+## Primitive vs Wrapper
+
+| Aspect                  | Primitive (`int`)       | Wrapper (`Integer`)                |
+| ----------------------- | ----------------------- | ---------------------------------- |
+| **What it is**          | A plain value           | An object holding a value          |
+| **Can be `null`**       | No                      | Yes                                |
+| **Default as a field**  | `0`                     | `null`                             |
+| **In collections**      | No                      | Yes                                |
+| **Compare values with** | `==`                    | `equals()`                         |
+| **Speed and memory**    | Faster, smaller         | Slower, an extra object on the heap |
+
+- Use primitives by default. Use wrappers when you need an object: in collections, or when `null` is a valid value
+
+## Pitfalls
+
+- **`==` compares references, not values:** `Integer.valueOf` (and so autoboxing) keeps ready-made objects for **-128 to 127**, so `==` happens to be `true` for small numbers and is usually `false` for bigger ones. Always compare with `equals()`
+- **Unboxing `null` throws `NullPointerException`:** `Integer n = null; int m = n;` compiles, then crashes, because Java calls `n.intValue()`
+- **`equals()` checks the type too:** `Long.valueOf(100).equals(100)` is `false`, because `100` is boxed to an `Integer`, not a `Long`
+- **Text that isn't a number:** `Integer.parseInt("12a")` throws `NumberFormatException`
+- **Wrappers are immutable**, like `String`: `count++` on an `Integer` creates a new object and points `count` at it
+
+<Callout type="warn">
+  Never compare two wrappers with `==`. `Integer a = 1000, b = 1000;` gives `a == b` as `false`, while `a.equals(b)` is `true`.
+</Callout>
+
+All five in one program (`WrapperPitfalls.java`, below):
+
+<include meta='tab="WrapperPitfalls.java"'>./WrapperPitfalls.java</include>
+
+<include lang="text" meta='tab="Output"'>./WrapperPitfalls.out</include>
