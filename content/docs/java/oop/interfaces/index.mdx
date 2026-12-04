@@ -63,7 +63,108 @@ One class implementing two interfaces (`MultipleInterface.java`, below):
 
 <include lang="text" meta='tab="Output"'>./MultipleInterface.out</include>
 
+## When to Use an Interface
+
+Use one when you mean **"I don't care *what* you are, as long as you can do *this*."** Every use below is a version of that.
+
+### 1. Unrelated Classes Need the Same Ability
+
+A duck and a submarine both swim, but they share no family:
+
+```java
+interface Swimmer { void swim(); }
+
+class Duck implements Swimmer { ... }
+class Submarine implements Swimmer { ... }
+
+void race(Swimmer s) { s.swim(); }   // works for anything that can swim
+```
+
+- An abstract class can't do this, because a submarine isn't an animal
+
+### 2. One Class Needs Several Abilities
+
+A class can extend only **one** class, but implement **many** interfaces:
+
+```java
+class Duck extends Animal implements Swimmer, Flyer { ... }
+```
+
+- This is Java's way around "no multiple inheritance" (see [Multiple Implementation](#multiple-implementation))
+
+### 3. You Want to Swap One Version for Another
+
+Write your code against the **interface**, not a specific class. Then you can change the class later without touching the rest:
+
+```java
+interface Payment { void pay(int amount); }
+
+class Upi implements Payment { ... }
+class Card implements Payment { ... }
+
+void checkout(Payment p, int amount) { p.pay(amount); }
+
+checkout(new Upi(), 499);
+checkout(new Card(), 1299);   // add a Wallet tomorrow: checkout() doesn't change
+```
+
+- You already do this with Java's own classes: in `List<String> names = new ArrayList<>();`, `List` is an interface, so switching to a `LinkedList` means changing one word
+
+### 4. Something Should Call You Back Later
+
+- A button doesn't know what your app wants to happen when it's clicked. So it accepts **anything** that implements a "click handler" interface, and calls it when the click happens
+- See [Callbacks](#callbacks), below: a `Store` calls `callback()` on every `Member` without knowing their real class
+
+### 5. Java's Own Tools Ask for One
+
+Many built-in features work by asking "give me something that implements X":
+
+- **`Comparable`:** implement it, and `Arrays.sort()` knows how to sort your objects
+- **`Comparator`:** pass one to `sort()` to choose the order
+- **`Runnable`:** implement it, and a thread knows what to run (see [Multithreading](/docs/java/advanced/multithreading#using-runnable-interface))
+
+### When Not to Use One
+
+- **The classes share code or fields:** use an abstract class (or a normal parent class)
+- **There will only ever be one version:** a plain class is simpler. Don't add an interface "just in case"
+
+<Callout title="Quick check">
+  1. Do **different, unrelated** things need to do this?
+  2. Will you want to **swap** one version for another?
+  3. Does a class need **more than one** of these abilities?
+
+  If any answer is yes, use an interface. If the classes are one close family sharing code, use an abstract class.
+</Callout>
+
 ## Abstract Class v/s Interface
+
+### How to Think About Each
+
+- An **abstract class** is a parent that shares code with its family. It answers **"what *is* it?"** (a dog *is an* animal)
+- An **interface** is a skill badge that any class can wear, as many as it likes. It answers **"what can it *do*?"** (it *can* swim)
+
+<Callout title="Analogy: a family and badges">
+  A family passes things down to its kids (shared fields and code), and you belong to only **one** family. A badge like "can swim" is a promise of a skill: it doesn't teach you how, you can wear **many**, and very different things can wear the same one.
+</Callout>
+
+```java
+abstract class Animal {                 // the family: shared field and code
+    String name;
+    void sleep() { System.out.println(name + " sleeps"); }
+    abstract void sound();
+}
+
+interface Swimmer { void swim(); }      // badges
+interface Flyer   { void fly(); }
+
+class Duck extends Animal implements Swimmer, Flyer { ... }   // one family, two badges
+class Submarine implements Swimmer { ... }                    // not an animal, same badge
+```
+
+- A duck and a submarine have nothing in common except that both can swim. Only an interface can express that, because a submarine isn't an animal
+- **Use an abstract class** when closely related classes share code or fields. **Use an interface** when unrelated classes need the same ability, or one class needs several. Often you use both, like `Duck`
+
+### Comparison
 
 | Comparison Point     | Abstract Class                                                                                              | Interface                                                                                                                             |
 | -------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
