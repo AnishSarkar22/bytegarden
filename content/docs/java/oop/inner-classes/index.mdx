@@ -67,7 +67,7 @@ Greeter polite = new Greeter() {     // a class with no name that implements Gre
   - It can't have a constructor (a constructor needs the class name). Arguments in `new Shape("Square") { ... }` go to the parent's constructor
   - Like a local class, it can only use local variables that are effectively final
   - The compiler still gives it a name, like `AnonymousClasses$1`, and a file `AnonymousClasses$1.class`
-- When the interface has only **one** abstract method, a lambda is a shorter way to write the same thing: `Greeter casual = name -> System.out.println("Hi, " + name);`
+- When the interface has only **one** abstract method (a [functional interface](/docs/java/oop/interfaces#functional-interface)), a lambda is a shorter way to write the same thing: `Greeter casual = name -> System.out.println("Hi, " + name);`
 
 ### Anonymous Class from an Abstract Class
 

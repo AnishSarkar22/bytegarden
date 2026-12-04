@@ -122,10 +122,20 @@ abstract double area();   // no body: each child writes its own
 ```
 
 - It says "every child must have this method", without saying how
+- **Why no body:** the parent knows *that* every child needs the method, but not *how* each one does it. A circle's area is `3.14 * r * r`, a rectangle's is `length * width`, so `Shape` has nothing sensible to write
+- **Why it helps:**
+  - **It forces every child to write it.** Forget it and the code doesn't compile, so the mistake shows up at once, not when the program runs
+  - **The parent's code can rely on it.** A normal method in `Shape` can call `area()`, and `for (Shape s : shapes) s.area();` works for every shape, even ones added later
+
+<Callout title="Analogy: a school project">
+  The school says "every student must submit a project", but not what the project is. Each student decides that. The rule is the abstract method, and each student's project is the body.
+</Callout>
+
 - A class with even one abstract method must itself be `abstract`. Otherwise it doesn't compile (`Shape is not abstract and does not override abstract method area() in Shape`)
-- An abstract method can't have a body (`abstract methods cannot have a body`)
+- An abstract method can't have a body, not even an empty `{ }` (`abstract methods cannot have a body`)
 - An abstract class can't be `final`, because it exists to be extended (see [Final Methods and Classes](/docs/java/oop/inheritance#final-methods-and-classes))
 - An abstract method can't be `final`, `private` or `static` either: none of these can be overridden, so no child could ever write the body (`illegal combination of modifiers`)
+- In an **interface**, every method without a body is abstract automatically, so the word `abstract` isn't written (see [Java Interfaces](/docs/java/oop/interfaces#members), the next topic)
 - A child class doesn't need a name: an anonymous class can extend an abstract class and write its methods in one step (see [Inner Classes](/docs/java/oop/inner-classes#anonymous-class-from-an-abstract-class), later)
 
 ## Concrete Class

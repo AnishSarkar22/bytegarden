@@ -36,7 +36,7 @@ class Document implements Printable {
 
 | Member              | Implicitly            | Since   |
 | ------------------- | --------------------- | ------- |
-| **Abstract method** | `public abstract`     | Always  |
+| **[Abstract method](/docs/java/oop/abstraction#abstract-methods)** | `public abstract`     | Always  |
 | **Field**           | `public static final` | Always  |
 | **Default method**  | `public`, has a body  | Java 8  |
 | **Static method**   | `public`, has a body  | Java 8  |
@@ -69,6 +69,69 @@ One class implementing two interfaces (`MultipleInterface.java`, below):
 <include meta='tab="MultipleInterface.java"'>./MultipleInterface.java</include>
 
 <include lang="text" meta='tab="Output"'>./MultipleInterface.out</include>
+
+## Types of Interfaces
+
+Java has no official list, but interfaces are usually grouped by **how many abstract methods** they have.
+
+- It's the same `interface` keyword every time. The number of methods only changes what it's used for: many methods describe a **role**, one method describes an **action**, and no methods describe a **tag**
+
+| Type                     | Abstract methods | It's saying                 | Example                     | Used for                |
+| ------------------------ | ---------------- | --------------------------- | --------------------------- | ----------------------- |
+| **Normal interface**     | 2 or more        | "You must do all of these"  | `List`, `Payment`           | A full set of abilities |
+| **Functional interface** | Exactly 1        | "Give me one action"        | `Runnable`, `Comparator`    | Lambdas                 |
+| **Marker interface**     | 0 (empty)        | "You have permission"       | `Serializable`, `Cloneable` | Tagging a class         |
+
+<Callout title="Analogy: a job description">
+  - **Normal:** "Cashier: take payment, give refunds, print bills". A full role, many tasks
+  - **Functional:** "Press this button when the timer ends". One task
+  - **Marker:** "Has a valid ID card". No task to do, just a badge that someone checks
+</Callout>
+
+### Normal Interface
+
+- Several methods the class promises to write. Everything above on this page is about this kind
+
+### Functional Interface
+
+- A **functional interface** has **exactly one abstract method**. It can still have `default` and `static` methods
+- **Why it matters:** with only one method to fill in, Java lets you write a **lambda** (since Java 8): a short way to write that one method without writing a whole class
+
+```java
+@FunctionalInterface
+interface Greeter {
+    void greet(String name);
+}
+
+Greeter casual = name -> System.out.println("Hi " + name);   // lambda: this is the body of greet()
+casual.greet("Rahul");                                        // Hi Rahul
+```
+
+- `@FunctionalInterface` is optional. With it, the compiler stops anyone adding a second abstract method (`Unexpected @FunctionalInterface annotation`)
+- Java's own: `Runnable` (`run()`), `Comparator` (`compare()`), and the `java.util.function` package (`Predicate`, `Function`, `Consumer`, `Supplier`)
+
+### Marker Interface
+
+- A **marker interface** is **empty**: no methods at all
+- It works as a **tag** on a class: "objects of this class are allowed to do X". Code checks the tag with `instanceof`
+- Java's own:
+  - `Serializable`: objects can be turned into bytes, to save to a file or send over a network. Without it, Java throws `NotSerializableException`
+  - `Cloneable`: `clone()` is allowed. Without it, `clone()` throws `CloneNotSupportedException`
+- In new code, annotations usually do this tagging job. The marker interfaces you meet are mostly Java's old built-in ones
+
+### Not Separate Types
+
+You may also hear these names. They are normal interfaces written in a special way:
+
+- **Nested interface:** declared inside a class or another interface, like `Map.Entry`
+- **Generic interface:** has a type parameter, like `Comparable<T>` or `List<T>`
+- **Sealed interface** (since Java 17): only the listed classes may implement it: `sealed interface Shape permits Circle, Square`
+
+All three types in one program: a `Payment` with two methods, a `Greeter` written as a class and as a lambda, and an empty `Discountable` tag that decides who gets a discount (`InterfaceTypes.java`, below):
+
+<include meta='tab="InterfaceTypes.java"'>./InterfaceTypes.java</include>
+
+<include lang="text" meta='tab="Output"'>./InterfaceTypes.out</include>
 
 ## When to Use an Interface
 
