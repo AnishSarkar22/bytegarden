@@ -5,9 +5,16 @@ icon: PlugIcon
 
 ## What is an Interface
 
-- A reference type that defines a **contract**: methods that implementing classes must provide
-- Enables polymorphism and loose coupling
-- Similar to an abstract class, but with stricter rules
+- An **interface** is a list of methods a class **promises** to have. It says *what* the class must do, not *how*
+- It defines a **contract**: a class signs it with `implements`, and must then write every one of those methods
+- It is a **reference type**: you can use it as a variable or parameter type (`Payment p`), like a class name, even though you can't create an object of it with `new`
+- It enables **polymorphism**: one variable of the interface type can hold any class that signed the contract, and calling a method runs that class's own version
+- It gives **loose coupling**: code that uses the interface doesn't depend on any one class, so classes can be added or swapped without changing that code
+- Similar to an abstract class, but it describes what a class **can do**, not what it **is** (see [Abstract Class v/s Interface](#abstract-class-vs-interface))
+
+<Callout title="Analogy: a wall socket">
+  A socket only fixes the plug's shape. A charger, a fan or a laptop can all plug in, as long as their plug matches. The interface is the socket shape, and the classes are the devices.
+</Callout>
 
 ### Syntax
 
