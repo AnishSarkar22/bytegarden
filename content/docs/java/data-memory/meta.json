@@ -5,6 +5,7 @@
     "sorting",
     "memory",
     "strings",
+    "string-builder",
     "regular-expressions"
   ]
 }

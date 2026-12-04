@@ -111,6 +111,7 @@ valueOf(char c)      → String  // String.valueOf('c') → "c"
   - `==` Compares reference addresses (not for string comparison)
 - Check for null before method calls
 - String methods create new strings (immutable)
+  - To change text many times (for example in a loop), use a mutable [StringBuilder](/docs/java/data-memory/string-builder) instead
 
 Comparing strings with `equals()` and with `intern()` (`Compare.java`, below):
 

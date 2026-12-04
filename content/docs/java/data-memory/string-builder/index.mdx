@@ -1,0 +1,92 @@
+---
+title: "StringBuilder and StringBuffer"
+description: Mutable strings, their methods, and when to use each.
+icon: PencilEdit01Icon
+---
+
+## Why We Need Them
+
+- A `String` is **immutable**: it can't change after it is created. Every "change" creates a new `String` object (see [Strings](/docs/java/data-memory/strings))
+- That's fine for a few changes, but slow when text is changed again and again, like in a loop:
+
+```java
+String result = "";
+for (int i = 0; i < 10000; i++) {
+    result += i + ",";   // a new String every time, copying all the old characters
+}
+```
+
+- `StringBuilder` and `StringBuffer` are **mutable**: you add, insert, delete and replace characters in the **same object**
+- Both are in `java.lang`, so no `import` is needed
+
+```java
+StringBuilder sb = new StringBuilder("Hi");
+sb.append(" there");                 // same object, changed in place
+String result = sb.toString();       // convert to a String when done
+```
+
+## Common Methods
+
+Both classes have the same methods. Starting from `"Hello"` each time:
+
+| Method                   | What it does                                        | Example                | Result        |
+| ------------------------ | --------------------------------------------------- | ---------------------- | ------------- |
+| `append(x)`              | Adds to the end (accepts any type)                  | `append(" World")`     | `Hello World` |
+| `insert(i, x)`           | Inserts at index `i`                                | `insert(0, ">> ")`     | `>> Hello`    |
+| `delete(start, end)`     | Removes from `start` up to `end` (end is exclusive) | `delete(0, 2)`         | `llo`         |
+| `deleteCharAt(i)`        | Removes one character                               | `deleteCharAt(0)`      | `ello`        |
+| `replace(start, end, s)` | Replaces a range                                    | `replace(0, 5, "Hey")` | `Hey`         |
+| `reverse()`              | Reverses the content                                | `reverse()`            | `olleH`       |
+| `setCharAt(i, c)`        | Changes one character                               | `setCharAt(0, 'J')`    | `Jello`       |
+| `setLength(n)`           | Cuts to `n` characters (`setLength(0)` clears it)   | `setLength(2)`         | `He`          |
+
+- Reading methods work like `String`'s: `charAt(i)`, `length()`, `indexOf(s)`, `substring(start, end)`
+- `toString()` converts the content to a `String`
+- **Method chaining**: most methods return the same object, so calls can be chained: `sb.append("Age: ").append(21)`
+
+## Length vs Capacity
+
+- **Length**: how many characters are stored
+- **Capacity**: how much room the internal array has
+- `new StringBuilder()` starts with capacity **16**. `new StringBuilder("Hi")` starts with 2 + 16 = **18**
+- When the content outgrows the capacity, a bigger array is made (typically `old * 2 + 2`) and the characters are copied over. This happens rarely, so appending is cheap
+- If you know the final size, set it up front to avoid resizing: `new StringBuilder(1000)`
+
+All of the methods above, chaining, and length vs capacity (`BuilderMethods.java`, below):
+
+<include meta='tab="BuilderMethods.java"'>./BuilderMethods.java</include>
+
+<include lang="text" meta='tab="Output"'>./BuilderMethods.out</include>
+
+## StringBuilder vs StringBuffer
+
+- The only real difference: every `StringBuffer` method is **`synchronized`**, and no `StringBuilder` method is
+- `synchronized` means only one thread can use the object at a time, so `StringBuffer` is **thread-safe**: two threads appending to it at once won't corrupt it
+- The lock costs time on every call, even when only one thread uses the object, which is almost always the case. That's why `StringBuilder` was added later, without the lock
+
+| Aspect          | String                    | StringBuilder                             | StringBuffer                             |
+| --------------- | ------------------------- | ----------------------------------------- | ---------------------------------------- |
+| **Mutable**     | No                        | Yes                                       | Yes                                      |
+| **Thread-safe** | Yes (it can't change)     | No                                        | Yes (`synchronized` methods)             |
+| **Speed**       | Slow for repeated changes | Fastest                                   | A little slower (locking)                |
+| **Since**       | Java 1.0                  | Java 5                                    | Java 1.0                                 |
+| **Use when**    | The text doesn't change   | Building text in one thread (the default) | One object is changed by several threads |
+
+<Callout title="Rule">
+  Use plain `+` for simple one-line joins (`"Hello, " + name`); the compiler handles it well. Use `StringBuilder` when text is built in a loop or across many statements. Use `StringBuffer` only when several threads change the same object.
+</Callout>
+
+## Pitfalls
+
+- **`equals()` doesn't compare content**: neither class overrides it, so two builders with the same text are not `equals()`. Compare with `a.toString().equals(b.toString())`, or `a.compareTo(b) == 0` (since Java 11)
+- **A builder is not a `String`**: `String s = sb;` doesn't compile. Use `sb.toString()` (`println(sb)` calls it for you)
+- **The end index is exclusive**: `delete(0, 2)` removes index 0 and 1 only
+- **`substring()` returns a new `String`**: the builder itself doesn't change
+- **`+` inside `append()`**: `sb.append(a + " " + b)` builds a temporary `String` first. Chain instead: `sb.append(a).append(" ").append(b)`
+- **`StringBuffer` "just to be safe"**: it locks each call separately, so `buf.append("Hello").append(" World")` can still have another thread's text in between. It isn't a reason to skip thinking about threads
+
+These mistakes in one program (`BuilderPitfalls.java`, below):
+
+<include meta='tab="BuilderPitfalls.java"'>./BuilderPitfalls.java</include>
+
+<include lang="text" meta='tab="Output"'>./BuilderPitfalls.out</include>
