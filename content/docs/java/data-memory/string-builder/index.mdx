@@ -94,6 +94,8 @@ All of the methods above, chaining, and length vs capacity (`BuilderMethods.java
 - The only real difference: every `StringBuffer` method is **`synchronized`**, and no `StringBuilder` method is
 - `synchronized` means only one thread can use the object at a time, so `StringBuffer` is **thread-safe**: two threads appending to it at once won't corrupt it
 - The lock costs time on every call, even when only one thread uses the object, which is almost always the case. That's why `StringBuilder` was added later, without the lock
+- **Why not just remove the lock from `StringBuffer`?** Old programs that shared one `StringBuffer` between threads depended on it. Removing it would have broken them silently, so Java kept `StringBuffer` as it was and added `StringBuilder` (Java 5) with the same methods and no lock
+- The same thing happened in collections: `Vector` and `Hashtable` (Java 1.0, synchronized) were followed by `ArrayList` and `HashMap` (Java 1.2, not synchronized)
 
 | Aspect          | String                    | StringBuilder                             | StringBuffer                             |
 | --------------- | ------------------------- | ----------------------------------------- | ---------------------------------------- |
