@@ -25,6 +25,37 @@ sb.append(" there");                 // same object, changed in place
 String result = sb.toString();       // convert to a String when done
 ```
 
+## Why One Is Immutable and the Other Isn't
+
+Both keep their characters in an internal array. The difference is whether anything is allowed to change that array:
+
+- **`String`**: the array is `private final`, and no `String` method ever writes to it. Methods like `concat()`, `replace()` and `toUpperCase()` build a **new** `String` and return it. `s = s + "!"` doesn't change the old object. It points `s` at a new one
+- **`StringBuilder` / `StringBuffer`**: the array is not final, and methods like `append()` and `insert()` write straight into it. When it's full, a bigger array replaces it, but the builder object stays the same. The methods return that same object (`this`), which is why chaining works
+
+The difference shows when two variables refer to one object:
+
+```java
+String s1 = "Hi";
+String s2 = s1;
+s1 = s1 + "!";              // s1 now points to a new object
+System.out.println(s2);     // Hi  (the old object never changed)
+
+StringBuilder b1 = new StringBuilder("Hi");
+StringBuilder b2 = b1;
+b1.append("!");             // changes the one shared object
+System.out.println(b2);     // Hi! (b2 sees the change)
+```
+
+| Aspect                 | `String`                            | `StringBuilder` / `StringBuffer`   |
+| ---------------------- | ----------------------------------- | ---------------------------------- |
+| **Internal array**     | `final`, never written after creation | Written to and replaced as needed |
+| **A "change"**         | Creates a new object                | Changes the same object            |
+| **Other references**   | Still see the old text              | See the new text                   |
+| **Methods return**     | A new `String`                      | The same object (`this`)           |
+
+- `String` is immutable on purpose: it can be shared safely (the [String pool](/docs/java/data-memory/strings#string-constant-pool) reuses one object for equal literals), used as a `HashMap` key, and passed between threads without locking
+- The cost is a new object on every change, which is what the builders avoid
+
 ## Common Methods
 
 Both classes have the same methods. Starting from `"Hello"` each time:
