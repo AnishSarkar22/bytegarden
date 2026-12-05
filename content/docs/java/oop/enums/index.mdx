@@ -52,13 +52,16 @@ OrderStatus status = OrderStatus.SHIPED;   // typo: compile error, caught at onc
 
 ## Using an Enum
 
-| Method / operation        | What it does                                             | Example result                      |
-| ------------------------- | -------------------------------------------------------- | ----------------------------------- |
-| `OrderStatus.values()`    | All constants, as an array, in the order written         | `[PLACED, SHIPPED, ...]`            |
-| `OrderStatus.valueOf(s)`  | Text to constant, exact spelling (case-sensitive)        | `valueOf("SHIPPED")` → `SHIPPED`    |
-| `s.name()`                | The constant's name as a `String`                        | `"SHIPPED"`                         |
-| `s.ordinal()`             | Its position in the list, from 0                         | `1`                                 |
-| `s == OrderStatus.SHIPPED`| Compares constants                                       | `true`                              |
+| Method / operation         | What it does                                      | When to use                                                                           | Example result                   |
+| -------------------------- | ------------------------------------------------- | ------------------------------------------------------------------------------------- | -------------------------------- |
+| `OrderStatus.values()`     | All constants, as an array, in the order written  | You need **every** option: a menu, a dropdown, a loop over all                        | `[PLACED, SHIPPED, ...]`         |
+| `OrderStatus.valueOf(s)`   | Text to constant, exact spelling (case-sensitive) | Text comes **in** from a user, file or database                                       | `valueOf("SHIPPED")` → `SHIPPED` |
+| `s.name()`                 | The constant's name as a `String`                 | The enum goes **out** as text: saving or sending it                                   | `"SHIPPED"`                      |
+| `s.ordinal()`              | Its position in the list, from 0                  | Almost never: it changes if the list is reordered. Use a field or `compareTo` instead | `1`                              |
+| `s == OrderStatus.SHIPPED` | Compares constants                                | Checking **one** specific value in an `if`                                            | `true`                           |
+
+- `name()` and `valueOf()` are a **pair**: one saves the enum as text, the other reads it back. Use `name()` for saving and `toString()` for showing to users (`toString()` can be overridden for display, `name()` can't)
+- Clean user text before `valueOf()` (`input.trim().toUpperCase()`): any other spelling throws an exception
 
 - **`==` is safe for enums**, unlike for `String` or `Integer`: each constant is exactly **one** object, so two variables holding `SHIPPED` always point to the same one
 - **In a `switch`**, the case labels are the constant names: `case SHIPPED:`
