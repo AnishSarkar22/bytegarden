@@ -34,8 +34,8 @@ Use an enum when a value must be **one of a small, fixed set of choices you know
 - **Choosing what to do in a `switch`:** each value leads to its own action
 - **Fixed values with data attached:** `LARGE` is 500 ml (see [Enums with Fields and Methods](#enums-with-fields-and-methods))
 
-<Callout title="Quick check">
-  Can you write down every possible value right now, and will the list stay the same while the program runs? If yes, use an enum. If the values come from users or a database (product names, cities, usernames), use a `String` or a class.
+<Callout title="Important">
+  Use an enum only when **every possible value is known while writing the code** and **never changes while the program runs**. Adding a new value means editing the enum and recompiling. If the values come from users or a database (product names, cities, usernames), use a `String` or a class instead.
 </Callout>
 
 ## Why Not a String or an int
