@@ -1,0 +1,9 @@
+SHIPPED
+On the way
+0 PLACED
+1 SHIPPED
+2 DELIVERED
+3 CANCELLED
+DELIVERED
+true
+No enum constant OrderStatus.delivered

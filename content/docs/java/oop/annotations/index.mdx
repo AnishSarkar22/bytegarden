@@ -1,0 +1,119 @@
+---
+title: "Annotations"
+description: "@ labels that tell the compiler and tools about your code."
+icon: AtIcon
+---
+
+## What Is an Annotation
+
+- An **annotation** is a **label starting with `@`** that you put on code: a class, method, field or parameter
+- It carries **metadata** ("data about the code"): extra information for the **compiler**, a **tool**, or the program **while it runs**
+- An annotation **doesn't change what your code does** by itself. Something else **reads** the label and acts on it
+
+```java
+@Override                // label on the next method
+void sound() { ... }
+```
+
+<Callout title="Analogy: a sticky note on a parcel">
+  A "FRAGILE" note doesn't change what's inside the box. It tells the people handling it how to treat it. An annotation is that note, and the compiler or a tool is the person reading it.
+</Callout>
+
+## Syntax
+
+| Form                       | Example                                   | When                                       |
+| -------------------------- | ----------------------------------------- | ------------------------------------------ |
+| No values                  | `@Override`                               | The label alone says everything            |
+| One value                  | `@SuppressWarnings("unchecked")`          | The annotation has one element, named `value` |
+| Named values               | `@Deprecated(since = "2.0", forRemoval = true)` | Several pieces of information       |
+
+- It goes right before what it labels, usually on the line above
+- One piece of code can have several annotations
+
+## Built-in Annotations
+
+These are read by the **compiler**:
+
+| Annotation              | Tells the compiler                                                        | If the rule is broken                       |
+| ----------------------- | ------------------------------------------------------------------------- | ------------------------------------------- |
+| `@Override`             | "This method overrides a parent method"                                   | Compile error                               |
+| `@FunctionalInterface`  | "This interface has exactly one abstract method"                          | Compile error                               |
+| `@Deprecated`           | "This is outdated: don't use it in new code"                              | Code in other classes that uses it gets a warning |
+| `@SuppressWarnings("…")`| "Don't show this kind of warning here"                                    | (hides a warning)                           |
+
+- **`@Override`** is the one you'll use most. Without it, a misspelt method silently becomes a **new** method instead of an override:
+
+```java
+class Dog extends Animal {
+    @Override
+    void sond() { ... }   // error: method does not override or implement a method from a supertype
+}
+```
+
+- **`@FunctionalInterface`**: see [Functional Interface](/docs/java/oop/interfaces#functional-interface)
+- **`@Deprecated`**: since Java 9 it can say when (`since = "2.0"`) and whether the method will be deleted (`forRemoval = true`). Compiling code that calls it from another class shows a warning like `printOld(String) in Printer has been deprecated` (with `-Xlint:deprecation`; without it, javac prints only a short note: `uses or overrides a deprecated API`)
+- **`@SuppressWarnings`**: use it on the smallest piece of code possible, and only when you're sure the warning is harmless
+
+All four in one program (`BuiltInAnnotations.java`, below):
+
+<include meta='tab="BuiltInAnnotations.java"'>./BuiltInAnnotations.java</include>
+
+<include lang="text" meta='tab="Output"'>./BuiltInAnnotations.out</include>
+
+## Who Reads Annotations
+
+| Reader                      | When                    | Example                                                        |
+| --------------------------- | ----------------------- | -------------------------------------------------------------- |
+| **The compiler**            | While compiling         | `@Override`, `@FunctionalInterface`, `@Deprecated`             |
+| **Tools**                   | While building the project | Documentation and code-generating tools                     |
+| **Frameworks and libraries**| While the program runs  | `@Test` (JUnit: "run this as a test"), `@Entity` (JPA: "save these objects in a database table"), Spring's `@GetMapping("/users")` |
+
+- Frameworks are where you'll meet most annotations. You label your code, and the framework finds the labels and does the work
+
+## Making Your Own
+
+- Declared with **`@interface`** (an annotation is a special kind of interface)
+- Its **elements** look like methods with no body. `default` gives an optional value
+- An element named `value` can be given without its name: `@Check("Has pages")`
+
+```java
+@interface Author {
+    String name();
+    int version() default 1;   // optional
+}
+
+@Author(name = "Priya", version = 2)
+class Report { }
+```
+
+Two annotations on the annotation decide how it's used:
+
+- **`@Retention`**: how long the label is kept
+  - `SOURCE`: only in the `.java` file, dropped when compiling (like `@Override`)
+  - `CLASS` (the default): kept in the `.class` file, but not visible while the program runs
+  - `RUNTIME`: visible while the program runs, so code can read it. Frameworks need this one
+- **`@Target`**: where it may be used: `TYPE` (classes, interfaces, enums), `METHOD`, `FIELD`, `PARAMETER`, ...
+
+While the program runs, code can ask a class or method for its annotations (`Report.class.getAnnotation(Author.class)`). This is called **reflection**: a program looking at its own classes and methods. A tiny test runner that runs only the methods labelled `@Check`, the way JUnit runs `@Test` methods (`CustomAnnotation.java`, below):
+
+<include meta='tab="CustomAnnotation.java"'>./CustomAnnotation.java</include>
+
+<include lang="text" meta='tab="Output"'>./CustomAnnotation.out</include>
+
+## Annotation vs Marker Interface
+
+Both can **tag** a class (see [Marker Interface](/docs/java/oop/interfaces#marker-interface)):
+
+| Aspect               | Marker interface (`implements Serializable`)      | Annotation (`@Entity`)                                  |
+| -------------------- | ------------------------------------------------- | ------------------------------------------------------- |
+| **Can tag**          | Classes only                                      | Classes, methods, fields, parameters, ...               |
+| **Can carry data**   | No                                                | Yes (`@Author(name = "Priya")`)                         |
+| **Checked with**     | `instanceof`, and as a type in method parameters  | Reflection (`getAnnotation`)                            |
+| **Used in**          | Mostly Java's older built-in tags                 | Most new code and frameworks                            |
+
+## Pitfalls
+
+- **Skipping `@Override`**: a typo in the method name or parameters makes a new method, and the parent's version runs instead. Always add it
+- **Expecting an annotation to do something by itself**: `@Author` changes nothing unless some code reads it
+- **Reading your own annotation at runtime without `@Retention(RetentionPolicy.RUNTIME)`**: `getAnnotation()` returns `null`, because the label was not kept
+- **Using `@SuppressWarnings` to hide warnings you don't understand**: the warning is usually pointing at a real problem

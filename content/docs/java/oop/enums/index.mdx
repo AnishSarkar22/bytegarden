@@ -1,0 +1,126 @@
+---
+title: "Enums"
+description: A type with a fixed list of named values.
+icon: CheckListIcon
+---
+
+## What Is an Enum
+
+- An **enum** (short for **enumeration**, "a list of named options") is a type whose values are a **fixed list of names**. Nothing outside that list is allowed
+- Declared with the `enum` keyword (since Java 5). By convention the names are in capitals
+
+```java
+enum OrderStatus {
+    PLACED, SHIPPED, DELIVERED, CANCELLED   // the only four values that can ever exist
+}
+
+OrderStatus status = OrderStatus.SHIPPED;
+```
+
+- Each name is a **constant**: an object created once, when the enum is first used, and never changed
+
+<Callout title="Analogy: a multiple-choice question">
+  A `String` is like a blank line on a form: anyone can write anything, including typos. An enum is like a multiple-choice question: you can only tick one of the printed options.
+</Callout>
+
+## When to Use One
+
+Use an enum when a value must be **one of a small, fixed set of choices you know while writing the code**:
+
+- **Statuses and states:** an order is `PLACED`, `SHIPPED`, `DELIVERED` or `CANCELLED`. A traffic light is `RED`, `YELLOW` or `GREEN`
+- **Categories and types:** a payment is `UPI`, `CARD` or `CASH`. A user role is `ADMIN`, `EDITOR` or `VIEWER`
+- **Fixed real-world lists:** days of the week, months, directions
+- **Options and levels:** `SMALL`, `MEDIUM`, `LARGE`; `LOW`, `MEDIUM`, `HIGH` priority
+- **Choosing what to do in a `switch`:** each value leads to its own action
+- **Fixed values with data attached:** `LARGE` is 500 ml (see [Enums with Fields and Methods](#enums-with-fields-and-methods))
+
+<Callout title="Quick check">
+  Can you write down every possible value right now, and will the list stay the same while the program runs? If yes, use an enum. If the values come from users or a database (product names, cities, usernames), use a `String` or a class.
+</Callout>
+
+## Why Not a String or an int
+
+```java
+String status = "SHIPED";          // typo: compiles, the bug shows up later (or never)
+int status = 7;                    // what does 7 mean? Also compiles
+
+OrderStatus status = OrderStatus.SHIPED;   // typo: compile error, caught at once
+```
+
+- An enum gives **type safety**: the compiler only accepts real values of that type, so a wrong value or a typo is caught when you compile, not when the program runs
+- The code reads better: `OrderStatus.SHIPPED` says what it means, `2` doesn't
+
+## Using an Enum
+
+| Method / operation        | What it does                                             | Example result                      |
+| ------------------------- | -------------------------------------------------------- | ----------------------------------- |
+| `OrderStatus.values()`    | All constants, as an array, in the order written         | `[PLACED, SHIPPED, ...]`            |
+| `OrderStatus.valueOf(s)`  | Text to constant, exact spelling (case-sensitive)        | `valueOf("SHIPPED")` → `SHIPPED`    |
+| `s.name()`                | The constant's name as a `String`                        | `"SHIPPED"`                         |
+| `s.ordinal()`             | Its position in the list, from 0                         | `1`                                 |
+| `s == OrderStatus.SHIPPED`| Compares constants                                       | `true`                              |
+
+- **`==` is safe for enums**, unlike for `String` or `Integer`: each constant is exactly **one** object, so two variables holding `SHIPPED` always point to the same one
+- **In a `switch`**, the case labels are the constant names: `case SHIPPED:`
+- A **switch expression** (since Java 14) over an enum must cover every constant, or have a `default`. Otherwise it doesn't compile (`the switch expression does not cover all possible input values`), so adding a new constant later shows you every switch that needs updating
+
+A switch, a loop over `values()`, `valueOf()`, `==`, and a wrong name (`EnumBasics.java`, below):
+
+<include meta='tab="EnumBasics.java"'>./EnumBasics.java</include>
+
+<include lang="text" meta='tab="Output"'>./EnumBasics.out</include>
+
+## Enums with Fields and Methods
+
+- **An enum is a class**, a special kind of one. So like a class, it can have **fields, a constructor and methods**. People sometimes call this an "enum class"
+  - Java has no `enum class` keyword (that's Kotlin and C++). In Java you always write just `enum`
+- Use it when each value should **carry its own data**: a size and its millilitres, a planet and its mass, a tax slab and its rate
+
+```java
+enum Size {
+    SMALL(250), MEDIUM(350), LARGE(500);   // each constant calls the constructor
+
+    private final int ml;                  // field: every constant has its own
+
+    Size(int ml) {                         // constructor
+        this.ml = ml;
+    }
+
+    int getMl() {                          // method
+        return ml;
+    }
+}
+
+System.out.println(Size.LARGE.getMl());   // 500
+```
+
+- Now each size knows its own millilitres, so no `switch` is needed to look them up
+
+| Rule                                                              | Why                                                     |
+| ----------------------------------------------------------------- | ------------------------------------------------------- |
+| You **can't** write `new Size(...)` (`enum classes may not be instantiated`) | Only the listed constants may ever exist      |
+| The constructor is always `private`. Writing `public` is an error (`modifier public not allowed here`) | Same reason: no one else can create more |
+| The constants come **first**, ending with `;` when more code follows | That's how Java knows where the list ends           |
+| It **can't** `extends` another class                              | Every enum already extends `java.lang.Enum`             |
+| It **can** `implements` interfaces                                | Like any class                                          |
+
+A `Size` enum with a field, a constructor, methods, and an interface it implements (`EnumWithData.java`, below):
+
+<include meta='tab="EnumWithData.java"'>./EnumWithData.java</include>
+
+<include lang="text" meta='tab="Output"'>./EnumWithData.out</include>
+
+## Simple Enum vs Enum with Data
+
+| Aspect          | Simple enum                       | Enum with fields and methods                     |
+| --------------- | --------------------------------- | ------------------------------------------------ |
+| **Holds**       | Just the names                    | Names, plus data and behaviour for each          |
+| **Example**     | `enum Day { MON, TUE, ... }`      | `enum Size { SMALL(250), ... }` with `getMl()`   |
+| **Use when**    | You only need to tell values apart | Each value has its own numbers, text or logic   |
+
+## Pitfalls
+
+- **`valueOf()` with a wrong or lowercase name** throws `IllegalArgumentException` (`No enum constant OrderStatus.delivered`). Text from users must match the constant name exactly
+- **Depending on `ordinal()`**: the number changes if someone reorders or inserts a constant. Don't save it or calculate with it. Use a field instead (`SMALL(250)`)
+- **Forgetting the `;`** after the constants when the enum has fields or methods: it doesn't compile
+- **Using an enum for values that change** (product names, cities): those belong in a `String`, a class or a database

@@ -13,6 +13,8 @@
     "abstraction",
     "interfaces",
     "inner-classes",
+    "enums",
+    "annotations",
     "relationships"
   ]
 }
