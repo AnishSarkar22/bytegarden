@@ -19,6 +19,22 @@ OrderStatus status = OrderStatus.SHIPPED;
 
 - Each name is a **constant**: an object created once, when the enum is first used, and never changed
 
+### Declaring an Enum Variable
+
+`OrderStatus status = OrderStatus.SHIPPED;` is the same pattern as `int count = 5;`, with an enum type:
+
+| Part                      | Meaning                                                              |
+| ------------------------- | -------------------------------------------------------------------- |
+| **`OrderStatus`** (left)  | The variable's **type**: it can only hold an `OrderStatus` value     |
+| **`status`**              | The variable's **name**, which you choose                            |
+| **`=`**                   | Store the right side in the variable                                 |
+| **`OrderStatus.SHIPPED`** | One of the constants: the enum's name, a dot, then the constant      |
+
+- Read it right to left: "take `SHIPPED` from `OrderStatus`, and store it in `status`"
+- **No `new`**: the constants already exist, so the variable just points at one of them (`status ──► SHIPPED`). That's why there can only ever be four `OrderStatus` objects
+- **The `OrderStatus.` in front is needed**, like `Math.PI` for a static field. `SHIPPED` alone doesn't compile (`cannot find symbol`), except as a `case` label in a `switch`
+- **What it can hold:** another constant (`status = OrderStatus.DELIVERED`) or `null`, because it's a reference. `status = "SHIPPED"` or `status = 1` don't compile
+
 <Callout title="Analogy: a multiple-choice question">
   A `String` is like a blank line on a form: anyone can write anything, including typos. An enum is like a multiple-choice question: you can only tick one of the printed options.
 </Callout>
@@ -31,7 +47,7 @@ Use an enum when a value must be **one of a small, fixed set of choices you know
 - **Categories and types:** a payment is `UPI`, `CARD` or `CASH`. A user role is `ADMIN`, `EDITOR` or `VIEWER`
 - **Fixed real-world lists:** days of the week, months, directions
 - **Options and levels:** `SMALL`, `MEDIUM`, `LARGE`; `LOW`, `MEDIUM`, `HIGH` priority
-- **Choosing what to do in a `switch`:** each value leads to its own action
+- **Choosing what to do in a `switch`:** each value leads to its own action (see [Enums in if and switch](#enums-in-if-and-switch))
 - **Fixed values with data attached:** `LARGE` is 500 ml (see [Enums with Fields and Methods](#enums-with-fields-and-methods))
 
 <Callout title="Important">
@@ -63,11 +79,61 @@ OrderStatus status = OrderStatus.SHIPED;   // typo: compile error, caught at onc
 - `name()` and `valueOf()` are a **pair**: one saves the enum as text, the other reads it back. Use `name()` for saving and `toString()` for showing to users (`toString()` can be overridden for display, `name()` can't)
 - Clean user text before `valueOf()` (`input.trim().toUpperCase()`): any other spelling throws an exception
 
-- **`==` is safe for enums**, unlike for `String` or `Integer`: each constant is exactly **one** object, so two variables holding `SHIPPED` always point to the same one
-- **In a `switch`**, the case labels are the constant names: `case SHIPPED:`
-- A **switch expression** (since Java 14) over an enum must cover every constant, or have a `default`. Otherwise it doesn't compile (`the switch expression does not cover all possible input values`), so adding a new constant later shows you every switch that needs updating
+## Enums in if and switch
 
-A switch, a loop over `values()`, `valueOf()`, `==`, and a wrong name (`EnumBasics.java`, below):
+- Use `if` to check **one or two** values, and `switch` when **each value** needs its own action
+
+### With if
+
+```java
+if (status == OrderStatus.DELIVERED) {
+    System.out.println("Ask for a review");
+} else if (status == OrderStatus.CANCELLED) {
+    System.out.println("Start the refund");
+}
+```
+
+- Write the full name: `OrderStatus.DELIVERED`
+- **`==` is safe for enums**, unlike for `String` or `Integer`: each constant is exactly **one** object, so two variables holding `SHIPPED` always point to the same one. It also doesn't crash when `status` is `null` (it's just `false`), while `status.equals(...)` would throw `NullPointerException`
+
+### With switch
+
+```java
+switch (status) {
+    case PLACED:
+        System.out.println("Packing your order");
+        break;
+    case SHIPPED:
+        System.out.println("On the way");
+        break;
+    // ... DELIVERED, CANCELLED
+}
+```
+
+- The case labels are just the constant names: `case SHIPPED:`. Java already knows the type from `switch (status)`
+- Don't forget `break`, or the code falls through into the next case
+- **Arrow form** (since Java 14): `case SHIPPED -> System.out.println("On the way");` needs no `break` and never falls through. One case can list several constants: `case DELIVERED, CANCELLED ->`
+- **Switch expression** (since Java 14): a switch that **gives back a value**:
+
+```java
+String eta = switch (status) {
+    case PLACED -> "3 days";
+    case SHIPPED -> "1 day";
+    case DELIVERED, CANCELLED -> "-";
+};
+```
+
+- A switch expression over an enum must cover **every** constant (or have a `default`). Otherwise it doesn't compile (`the switch expression does not cover all possible input values`), so adding a new constant later shows you every switch that needs updating
+- A `switch` on a `null` enum throws `NullPointerException`
+
+| Aspect                     | `if` with `==`                   | `switch`                                           |
+| -------------------------- | -------------------------------- | -------------------------------------------------- |
+| **Best for**               | Checking one or two values       | A different action for each value                  |
+| **How the value is written** | Full name: `OrderStatus.SHIPPED` | Just the name: `case SHIPPED`                    |
+| **A value left out**       | No warning                       | A switch expression gives a compile error          |
+| **If `status` is `null`**  | Safe (`false`)                   | Throws `NullPointerException`                      |
+
+An `if`, a switch, a switch expression, a loop over `values()`, `valueOf()`, `==`, and a wrong name (`EnumBasics.java`, below):
 
 <include meta='tab="EnumBasics.java"'>./EnumBasics.java</include>
 

@@ -1,8 +1,13 @@
-// A simple enum: a fixed list of values, used in a switch, a loop, and with its built-in methods
+// A simple enum: a fixed list of values, used in an if, a switch, a loop, and with its built-in methods
 public class EnumBasics {
     public static void main(String[] args) {
         OrderStatus status = OrderStatus.SHIPPED;
         System.out.println(status);                      // SHIPPED
+
+        // if: check one value with ==
+        if (status == OrderStatus.SHIPPED) {
+            System.out.println("Track your parcel");     // Track your parcel
+        }
 
         // switch: the case labels use the bare constant names
         switch (status) {
@@ -19,6 +24,14 @@ public class EnumBasics {
                 System.out.println("Refund started");
                 break;
         }
+
+        // switch expression: gives back a value, and must cover every constant
+        String eta = switch (status) {
+            case PLACED -> "3 days";
+            case SHIPPED -> "1 day";
+            case DELIVERED, CANCELLED -> "-";
+        };
+        System.out.println("Arrives in: " + eta);        // Arrives in: 1 day
 
         // values(): every constant, in the order they are written
         for (OrderStatus s : OrderStatus.values()) {
