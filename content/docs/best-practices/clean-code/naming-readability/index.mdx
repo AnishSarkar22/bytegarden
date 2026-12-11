@@ -1,0 +1,90 @@
+---
+title: Naming and Readability
+description: Why a good name removes the need for a comment.
+icon: Tag01Icon
+---
+
+A teammate's pull request calculates a leave balance. It works and the tests pass, but you need four reads to understand it. The method is short, every variable is `d`, `tmp` or `flag`, and each block has a comment above it. "Should we merge this?"
+
+The answer depends on one question: **can a reader tell what each name holds or does without reading the code that uses it?** If not, the cost is paid on every future read, by everyone.
+
+## Why names matter
+
+- Code is read many more times than it is written. The name is the main way the author talks to every later reader, including themselves in six months.
+- A reader who meets `d` has to hold it in mind and trace the code to learn what it is. A name that says what it holds removes that step.
+- A misleading name is worse than a vague one. A vague name makes you look, but a misleading name makes you trust something false.
+
+## The intent rule
+
+A name should say **what** a variable holds or **what** a method accomplishes, not how it is built or when it is used.
+
+- `d` fails: it says nothing.
+- `data`, `info`, `tmp` and `flag` fail for the same reason: they would fit almost anything.
+- `daysUsed`, `remainingLeave`, `hasDoctorNoteExemption` pass: a reader knows what is inside before reading a line of the method.
+
+Sizes follow from that. A name is long enough when it reveals the intent and no longer. A loop index `i` in a three-line loop is fine, because its scope is tiny and the intent is obvious there.
+
+## Java naming conventions
+
+The conventions give a shared shape. They don't make a name meaningful on their own.
+
+| **Kind**          | **Convention**                                       | **Bad**         | **Good**                  | **Why the bad one fails**                          |
+| ----------------- | ---------------------------------------------------- | --------------- | ------------------------- | -------------------------------------------------- |
+| Variable          | `camelCase`, a noun that says what it holds          | `d`             | `remainingLeave`          | Forces the reader to trace the value               |
+| Method            | `camelCase`, a verb phrase that says what it does    | `calc`          | `calculateRemainingLeave` | Doesn't say what is calculated                     |
+| Class             | `PascalCase`, a noun                                 | `Manager`, `Data` | `LeaveBalanceCalculator` | Could be anything                                  |
+| Constant          | `UPPER_SNAKE_CASE`, for `static final` values        | `MAX`           | `MAX_CARRY_OVER_DAYS`     | Max of what?                                       |
+| Boolean variable or method | Reads as a question: `is`, `has`, `can`     | `flag`, `f`     | `hasDoctorNoteExemption`  | `if (flag)` says nothing, `if (hasDoctorNoteExemption)` reads as a sentence |
+
+The `is` prefix for boolean getters also comes from the JavaBeans convention (see [Data Hiding](/docs/java/oop/data-hiding)). Using `is`, `has` or `can` for every boolean method is a common team style, not a language rule.
+
+## From a comment to a name
+
+Compare the same logic in two versions. The first works but hides its intent. The second says the same thing in names, and keeps one comment: the *why* behind the zero floor, which no name can express.
+
+<include meta='tab="LeaveBalanceMessy.java"'>./LeaveBalanceMessy.java</include>
+
+<include lang="text" meta='tab="LeaveBalanceMessy.java"'>./LeaveBalanceMessy.out</include>
+
+<include meta='tab="LeaveBalanceClean.java"'>./LeaveBalanceClean.java</include>
+
+<include lang="text" meta='tab="LeaveBalanceClean.java"'>./LeaveBalanceClean.out</include>
+
+Both print the same results. What changed:
+
+- `calc(int a, int b, int c, boolean f)` became `calculateRemainingLeave(totalAnnualLeave, daysUsed, sickDaysUsed, hasDoctorNoteExemption)`. The signature now documents itself, and the caller no longer has to guess which `int` is which.
+- The comment `// adjust for min` is gone. `Math.max(remainingLeave, 0)` and the name `remainingLeave` already say it.
+- The remaining comment explains a business decision (an overdrawn balance shows as zero), which the code cannot say.
+
+<Callout title="Rule">
+If a comment explains **what** a line does, the name is wrong. Rename first, then see if the comment is still needed.
+</Callout>
+
+## Misleading names cause bugs
+
+A name that says one thing while the variable holds another makes a reader trust the wrong thing. In `MisleadingName.java` below, a variable called `discount` actually holds the *discounted price*, so the next line subtracts it again.
+
+<include meta='tab="MisleadingName.java"'>./MisleadingName.java</include>
+
+<include lang="text" meta='tab="MisleadingName.java"'>./MisleadingName.out</include>
+
+A 100 item should cost 90, and the buggy version returns 10. The compiler can't catch this. Only the reader's trust in the name is involved, and the name betrays it.
+
+## Reviewing the pull request
+
+A review comment that goes beyond "rename your variables" gives a reason and an order of work:
+
+1. **Rename the parameters and the method first.** They are the public face of the method, and every caller reads them.
+2. **Replace `flag` with a boolean that reads as a question.** `if (hasDoctorNoteExemption)` is a sentence.
+3. **Delete the comments the new names made redundant.** Keep only the ones that say *why*.
+4. **Then look at structure**, if the method still does more than one thing (see [Functions and Single Responsibility](/docs/best-practices/clean-code/functions-srp)).
+
+Don't merge until step 1 is done: it is cheap now, and each later reader pays for it otherwise.
+
+## Common mistakes
+
+- **Adding a comment instead of renaming.** The comment can go stale. The name can't, because it is the code.
+- **Noise words:** `data`, `info`, `value`, `object`, `theThing`, or `Manager` and `Processor` classes, add length without meaning.
+- **Encoding the type:** `strName`, `listOfUsers`. The compiler already knows the type, and the name goes wrong when the type changes.
+- **One name for two things, or two names for one:** `fetch`, `get` and `retrieve` all on different classes for the same idea make a reader wonder if they differ.
+- **Over-long names for tiny scopes:** `currentIndexInTheLoop` for a three-line loop adds noise.

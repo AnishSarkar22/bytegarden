@@ -1,0 +1,115 @@
+---
+title: Functions and Single Responsibility
+description: Why a small change can take an hour, and how to split a method by its reasons to change.
+icon: FunctionIcon
+---
+
+`OrderService.processOrder()` is 80 lines long. It validates the order, calculates totals, applies discounts, sends a confirmation and saves to the database. A new requirement arrives: *VIP customers skip validation*. Your tech lead calls it a two-line change, and it takes you an hour. Why?
+
+Because to skip the validation safely you have to understand the whole method first. You need to know which variables the validation sets that later code uses, which early `throw` the rest depends on, and where the checks really end. The change is small, but **finding where to make it is not**.
+
+## The Single Responsibility Principle
+
+The Single Responsibility Principle (SRP) is usually stated as: **a class should have only one reason to change.** The same idea applies to methods.
+
+- A *reason to change* is a part of the business that can ask for a change: pricing rules, validation rules, notification wording, the storage layer.
+- Robert C. Martin later phrased it in terms of people: a module should answer to one actor. If the finance team and the marketing team can both force changes to the same class, the class has two responsibilities.
+
+### At class level
+
+A class holds one concept and changes only when that concept's rules change. In `ClassLevelSrp.java` below, `InvoiceDoingEverything` has three reasons to change: pricing, layout and storage. Splitting it gives each reason its own class.
+
+<include meta='tab="ClassLevelSrp.java"'>./ClassLevelSrp.java</include>
+
+<include lang="text" meta='tab="ClassLevelSrp.java"'>./ClassLevelSrp.out</include>
+
+The output is the same, but a change to the storage no longer touches the code that computes the total.
+
+### At method level
+
+A method does **one thing**: all its lines work at the same level of abstraction. A method that validates, calculates and persists has three reasons to change.
+
+## The "And" test
+
+Describe the method in one sentence. If you need "and", it is doing too much.
+
+- "Validates the order **and** calculates the total **and** saves it": three methods.
+- "Calculates the total price of an order": one method.
+
+The test works the other way too. A five-line method that does three different things still fails it. Length is a warning sign, not the rule. The real question is whether every line works at the same level of abstraction.
+
+## Levels of abstraction
+
+Compare these two lines:
+
+- `validateOrder(customerId, itemIds, prices);` says *what* happens, in the language of the business.
+- `if (customerId == null || customerId.isBlank()) throw ...` says *how* one check is done.
+
+Putting both kinds of line in one method makes the reader switch between the story and the detail. A clean method reads as the story only, and each step is a method one level down.
+
+## Extract Method
+
+The refactoring that separates responsibilities is **Extract Method**: move a cohesive fragment into a private method whose name says what it does, and replace the fragment with a call.
+
+Here is the monolith first. Every concern sits in one method, and the comments (`// validate`, `// apply coupon`) are labels for sections that want to be methods.
+
+<include meta='tab="OrderServiceMonolith.java"'>./OrderServiceMonolith.java</include>
+
+<include lang="text" meta='tab="OrderServiceMonolith.java"'>./OrderServiceMonolith.out</include>
+
+Now the same logic after Extract Method on each section. `processOrder()` reads as six steps, and each helper works at one level.
+
+<include meta='tab="OrderServiceSrp.java"'>./OrderServiceSrp.java</include>
+
+<include lang="text" meta='tab="OrderServiceSrp.java"'>./OrderServiceSrp.out</include>
+
+Both versions print the same output. What each method is responsible for:
+
+| **Method**          | **Level**      | **Responsibility**                  |
+| ------------------- | -------------- | ----------------------------------- |
+| `processOrder`      | Business story | Lists the steps in order            |
+| `validateOrder`     | Input rules    | Rejects bad input, returns nothing  |
+| `calculateSubtotal` | Arithmetic     | Adds up item prices                 |
+| `calculateDiscount` | Pricing policy | Maps a coupon code to a discount    |
+| `calculateTotal`    | Pricing policy | Applies the discount and the tax    |
+| `notifyCustomer`    | Output         | Tells the customer                  |
+| `saveOrder`         | Persistence    | Stores the order                    |
+
+In IntelliJ IDEA, select the fragment and use **Refactor > Extract Method** (`Ctrl+Alt+M` by default on Windows and Linux). The IDE works out the parameters and the return value for you and preserves behaviour.
+
+## The VIP change, in one line
+
+With the steps visible, the requirement stops being an hour of reading. In `OrderServiceVip.java` below, only `processOrder()` has to know who is a VIP: the change is on the line that calls the validation, and nothing else moves.
+
+<include meta='tab="OrderServiceVip.java"'>./OrderServiceVip.java</include>
+
+<include lang="text" meta='tab="OrderServiceVip.java"'>./OrderServiceVip.out</include>
+
+The standard customer is rejected because the order has two items but one price. The VIP skips validation, so the same order goes through.
+
+<Callout type="warn">
+Skipping validation also means the later steps receive unvalidated data. The example shows the shape of the change, not that skipping every check is a good business rule. A real system would skip only the checks a VIP is exempt from.
+</Callout>
+
+## Signals that a method does too much
+
+| **Signal**                                      | **What it indicates**                  | **Move**                                     |
+| ----------------------------------------------- | -------------------------------------- | -------------------------------------------- |
+| The name contains `And` or `Or`                 | At least two responsibilities          | Split into one method per verb               |
+| Comments label sections (`// validate`)         | Each section is a hidden method        | Extract Method, named after the comment      |
+| Lines at very different levels of detail        | Mixed abstraction levels               | Extract the detailed lines                   |
+| Several unrelated reasons to change it          | More than one actor owns it            | Move each concern to its own method or class |
+| One rule can't be tested without running all    | Responsibilities are coupled           | Extract the rule and test it alone           |
+| Variables used far from where they are defined  | State is shared across sections        | Extract Method to shorten their lifetime     |
+
+Checkstyle's `MethodLength` check can enforce a maximum number of lines, but it counts lines and not responsibilities. Use it as an alarm, then apply the "And" test.
+
+## When extracting makes things worse
+
+- **Names that add nothing:** `doStep1()`, `process()`, `handle()`. The reader has to open the method anyway.
+- **One-line wrappers that only rename:** a method that just calls another one hides nothing.
+- **Splitting a method whose lines all do one thing.** A long `switch` that maps codes to values has one responsibility, even if it is long.
+
+<Callout>
+The code is not shorter after extracting. What changes is that each concept now has a name and a place, so a reader can skim the story and open only the step they care about.
+</Callout>

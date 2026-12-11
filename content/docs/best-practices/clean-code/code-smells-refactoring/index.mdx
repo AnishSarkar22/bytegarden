@@ -1,0 +1,113 @@
+---
+title: Code Smells and Refactoring
+description: How to spot what makes a working class painful to change, and fix it without breaking it.
+icon: Bug01Icon
+---
+
+You inherit a Java class that works in production. Your tech lead says it is "going to be painful to extend", and no test is failing. How do you find what is wrong, and how do you fix it without breaking anything?
+
+Two ideas answer this: **code smells** tell you where to look, and **refactoring** is the safe way to change what you find.
+
+## What a code smell is
+
+A **code smell** is a surface symptom in the source that often points to a deeper design problem.
+
+- A smell is not a bug. The program is correct today. It is harder to change tomorrow.
+- A smell is a hint, not a verdict. It tells you where to look, and you decide if the design is really a problem.
+- Kent Beck coined the term, and Martin Fowler catalogued the common ones in *Refactoring*.
+
+## Common smells in Java
+
+| **Smell**             | **Symptom in Java code**                                     | **Cost if left**                                    | **Move**                                   |
+| --------------------- | ------------------------------------------------------------ | --------------------------------------------------- | ------------------------------------------ |
+| Long Method           | A method with sections labelled by comments                  | Hard to read, hard to change one thing              | Extract Method                             |
+| Duplicate Code        | The same block in two places                                 | A fix in one place is missed in the other           | Extract Method, then call it from both     |
+| Long Parameter List   | Five or more parameters, often the same group on many methods | Easy to pass in the wrong order, hard to extend     | Introduce Parameter Object                 |
+| Data Clumps           | The same few fields travel together (`day, month, year`)     | The concept has no name and no home for its rules   | Introduce Parameter Object, or a class     |
+| Primitive Obsession   | `String` or `int` used for a concept (`"PREMIUM"`, an email) | No validation, no place for behaviour               | A small class, record or enum              |
+| Switch Statements     | The same `if-else` or `switch` on a type code in several places | Adding a type means editing every copy              | Polymorphism, or one `switch` in one place |
+| Feature Envy          | A method uses another object's data more than its own        | The logic lives away from the data it belongs to    | Move Method                                |
+
+## A smelly class
+
+`BillingProcessorSmelly.java` below works. Read it and count what hurts before looking at the list after it.
+
+<include meta='tab="BillingProcessorSmelly.java"'>./BillingProcessorSmelly.java</include>
+
+<include lang="text" meta='tab="BillingProcessorSmelly.java"'>./BillingProcessorSmelly.out</include>
+
+The last line, `error`, comes from the invalid email in the third call. Every `error` carries no reason, which belongs to the error-handling note, but the structure has more to name:
+
+- **Long Parameter List and Data Clumps:** seven parameters, and `day, month, year` always travel together.
+- **Duplicate Code:** the validation and the fee calculation are copied between `process` and `processRefund`.
+- **Long Method with comments as section labels:** `// validate`, `// calculate`, `// email`, `// save`.
+- **Primitive Obsession and Switch Statements:** the customer type is a `String` compared in an `if-else` chain.
+- **Unclear names:** `n`, `e`, `a`, `c` (see [Naming and Readability](/docs/best-practices/clean-code/naming-readability)).
+
+## Refactoring
+
+**Refactoring** means changing the structure of code without changing what it does. The key phrase is *without changing behaviour*: if the behaviour changes, it is a change, not a refactoring.
+
+Three moves cover most of the class above.
+
+| **Move**                   | **Use it when**                                          | **IntelliJ IDEA shortcut**                 |
+| -------------------------- | -------------------------------------------------------- | ------------------------------------------ |
+| Extract Method             | A fragment can be named, or a comment labels a section   | `Ctrl+Alt+M`                               |
+| Rename                     | A name no longer says what the thing is                  | `Shift+F6`                                 |
+| Introduce Parameter Object | The same parameters travel together                      | **Refactor > Introduce Parameter Object**  |
+
+Shortcuts are the Windows and Linux defaults.
+
+Apply them one at a time, and compile after each step. Here is the result:
+
+<include meta='tab="BillingProcessorClean.java"'>./BillingProcessorClean.java</include>
+
+<include lang="text" meta='tab="BillingProcessorClean.java"'>./BillingProcessorClean.out</include>
+
+What changed:
+
+- **Introduce Parameter Object:** `BillingRequest` replaces seven parameters. It is a record (Java 16), and it owns `date()`, so the `day/month/year` formatting has one home.
+- **Extract Method and removing duplication:** `isValid` and `calculateFee` are written once and used by `process` and `processRefund`.
+- **A `switch` expression** (Java 14) replaces the `if-else` chain, and each branch only picks a rate.
+
+<Callout>
+This `switch` still repeats the customer types in one place. If the types start to carry more behaviour, an `enum` with the rate as a field removes the string comparison altogether.
+</Callout>
+
+## Refactoring without tests
+
+The class has no failing tests, but "no failing tests" is not the same as "has tests". The refactoring is only safe if you can tell that behaviour didn't change.
+
+1. **Pin the current behaviour first.** Call the old code with many inputs, record what it does, and treat that as the expected answer. This is a *characterization test*: it describes what the code does, not what it should do.
+2. **Change one small thing, then run the check.** Small steps make a break easy to locate.
+3. **Let the IDE do mechanical moves.** The automated Extract Method, Rename and Introduce Parameter Object are designed to preserve behaviour.
+
+`RefactoringCheck.java` below does step 1 for the fee rule that was refactored: it compares the old `if-else` chain with the new `switch` on edge cases (zero, negative, huge amounts, an unknown type, a lower-case type).
+
+<include meta='tab="RefactoringCheck.java"'>./RefactoringCheck.java</include>
+
+<include lang="text" meta='tab="RefactoringCheck.java"'>./RefactoringCheck.out</include>
+
+In a real project this would be a unit test with a framework, but the idea is the same: the old and the new behave the same on every input you tried. It is only as good as the inputs you chose.
+
+## Static analysis tools
+
+Tools find smells that are easy to miss when reading.
+
+| **Tool**            | **How to run**                                               | **What it reports**                          | **When it signals a problem**                    |
+| ------------------- | ------------------------------------------------------------ | -------------------------------------------- | ------------------------------------------------ |
+| PMD                 | Command line (`pmd check`) or an IDE plugin                  | Rule violations: unused code, empty catch, long methods | Any violation of a rule your team enabled |
+| SonarQube, SonarLint | A server scan, or the SonarLint IDE plugin                  | Smells, bugs, and cognitive complexity       | Cognitive complexity above the default threshold of 15 per method |
+
+**Cognitive complexity** measures how hard a method is to understand, not how many paths it has. Each branch adds to the score, and nesting adds more, so a `switch` or an `if-else` chain on the same variable costs less than deeply nested conditions.
+
+<Callout type="warn">
+A tool reports a symptom, not a design problem. A long `switch` that maps codes to values can be flagged even when it is the clearest way to write it. Read the finding, then decide.
+</Callout>
+
+## Common mistakes
+
+- **Refactoring and adding a feature in the same change.** If something breaks, you don't know which caused it. Do them in separate steps.
+- **Refactoring without a way to check behaviour.** "It looks the same" is not a check.
+- **Treating every smell as a bug.** Fix the ones that are in code you have to change soon.
+- **A big-bang rewrite.** Small steps that keep the code working beat one large change that doesn't.

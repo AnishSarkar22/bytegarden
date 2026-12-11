@@ -1,0 +1,135 @@
+---
+title: Comments and Error Handling
+description: Which comments earn their place, and how to handle exceptions so a failure explains itself.
+icon: Comment01Icon
+---
+
+It is 11 PM and a production issue is open. The stack trace leads to a `catch` block that swallows the exception and prints "Something went wrong". The method above it has a five-line comment describing what the code did *before* it was changed. Where do you start, and what would have made this a 30-second job instead of 30 minutes?
+
+Comments and exceptions share one failure mode: both are often used to **hide a problem instead of surfacing it**. A comment that explains a bad name defers the rename. A `catch` that prints a vague message defers the diagnosis.
+
+## Comments
+
+A comment is a second copy of the truth, kept by hand. When the code changes and the comment doesn't, the comment becomes a lie, and the compiler can't tell you.
+
+The principle: a comment should say something the code **structurally cannot**. That means legal text, a warning about a consequence, or the *why* behind a decision that isn't obvious. It should not say *what* the code does, because the code already does.
+
+| **Category**            | **Verdict**               | **Reason**                                                           |
+| ----------------------- | ------------------------- | -------------------------------------------------------------------- |
+| Legal notice            | Keep                      | The code can't carry a licence                                       |
+| Intent (the *why*)      | Keep                      | Explains a decision no name can express                              |
+| Warning of consequences | Keep                      | Tells the reader what the code won't (slow, not thread-safe)         |
+| TODO with a ticket      | Keep, and close it        | Findable and owned. A TODO with no owner stays forever               |
+| Noise (`// the count`)  | Remove                    | Repeats the code                                                     |
+| Redundant Javadoc       | Remove                    | Says nothing the signature doesn't                                   |
+| Explains a bad name     | Replace with a better name | The name should carry it (see [Naming and Readability](/docs/best-practices/clean-code/naming-readability)) |
+| Commented-out code      | Remove                    | Version control remembers it. Readers waste time wondering why it's there |
+| Journal entry (`// 2023-04-02 added retry`) | Remove | Version control records who changed what and when            |
+
+`CommentKinds.java` below marks each kind in code:
+
+<include meta='tab="CommentKinds.java"'>./CommentKinds.java</include>
+
+<include lang="text" meta='tab="CommentKinds.java"'>./CommentKinds.out</include>
+
+A big comment block above a method tells you something too: the method probably does too much or is badly named, and the comment is working around that. See [Functions and Single Responsibility](/docs/best-practices/clean-code/functions-srp).
+
+<Callout title="Rule">
+Before writing a comment, ask: can I rename something or extract a method so this comment isn't needed? Only if the answer is no does it earn its place.
+</Callout>
+
+## Exceptions in Java
+
+All exceptions descend from `Throwable`. The branches matter because the compiler treats them differently.
+
+```text
+Throwable
+├── Error                      (unchecked)  OutOfMemoryError, StackOverflowError
+└── Exception
+    ├── IOException            (checked)    FileNotFoundException, ...
+    ├── SQLException           (checked)
+    └── RuntimeException       (unchecked)
+        ├── IllegalArgumentException
+        ├── IllegalStateException
+        └── NullPointerException
+```
+
+- **Checked** exceptions must be caught or declared with `throws`. They suit conditions the caller can realistically recover from, like a missing file or a failed network call.
+- **Unchecked** exceptions (`RuntimeException` and its subclasses, plus `Error`) need no declaration. They suit programming errors and states where the caller can't do much, like a bad argument or a broken invariant.
+
+| **Situation**                                   | **Use**    | **Example**                                     |
+| ----------------------------------------------- | ---------- | ----------------------------------------------- |
+| The caller passed an invalid argument           | Unchecked  | `IllegalArgumentException`                      |
+| The object is in the wrong state for this call  | Unchecked  | `IllegalStateException`                         |
+| A recoverable external failure the caller can handle | Checked | `IOException` when a file may be missing       |
+| A failure from a lower layer your callers shouldn't depend on | Wrap in unchecked, with the cause | A `PaymentProcessingException` that wraps a gateway error |
+
+See [Exception Handling](/docs/java/advanced/exception-handling) for `try`, `catch`, `finally` and `throws`.
+
+## The swallowed exception
+
+`PaymentServiceBad.java` below has the two problems from the scenario: stale comments, and a `catch (Exception e)` that prints a generic message.
+
+<include meta='tab="PaymentServiceBad.java"'>./PaymentServiceBad.java</include>
+
+<include lang="text" meta='tab="PaymentServiceBad.java"'>./PaymentServiceBad.out</include>
+
+The output answers none of the questions you need at 11 PM:
+
+- **Which merchant failed?** Not shown.
+- **What went wrong?** Not shown. The timeout message and the stack trace were thrown away.
+- **Where did it fail?** Not shown.
+- **Did the caller notice?** No. The method returns normally, so the caller thinks the payment succeeded, and the program continues in a state that is wrong. The failure shows up later, somewhere unrelated, with none of the original context.
+
+The comments don't help either: "old flow, may need update for new gateway" and "see ticket #4521" describe a history the reader can't check.
+
+## The fix: catch narrowly, wrap, propagate
+
+`PaymentServiceClean.java` below fixes both.
+
+<include meta='tab="PaymentServiceClean.java"'>./PaymentServiceClean.java</include>
+
+<include lang="text" meta='tab="PaymentServiceClean.java"'>./PaymentServiceClean.out</include>
+
+What it does differently:
+
+- **It catches `GatewayException` only.** An `IllegalArgumentException` for a bad amount is a bug in the caller, so it passes through unchanged and isn't mislabelled as a gateway failure.
+- **It wraps the cause.** `new PaymentProcessingException(message, e)` keeps the original exception in `getCause()`. A stack trace then prints a `Caused by:` section with the original trace. A `catch` that discards `e` throws all of that away.
+- **The message says what failed and for whom:** the operation, the merchant and the amount.
+- **It propagates.** The exception is unchecked, so the caller finds out, and a top-level handler can log it with the full chain.
+- **Only one comment is left, and it is a warning** about thread safety, which the code can't say.
+
+## Three before and after pairs
+
+`ExceptionPatterns.java` below shows each fix in a small method and what the clean version keeps.
+
+<include meta='tab="ExceptionPatterns.java"'>./ExceptionPatterns.java</include>
+
+<include lang="text" meta='tab="ExceptionPatterns.java"'>./ExceptionPatterns.out</include>
+
+| **Before**                                        | **After**                                                       | **What the clean version preserves**                    |
+| ------------------------------------------------- | --------------------------------------------------------------- | ------------------------------------------------------- |
+| `catch (IOException e) { return null; }`          | `throw new UncheckedIOException("...[" + path + "]", e)`        | The cause and the path. The first prints `null`         |
+| `catch (Exception e) { return -1; }`              | `catch (NumberFormatException e)`, then throw with the input    | The real error type and the bad input. The broad catch also hides unrelated bugs |
+| `throw new IllegalStateException("insufficient funds")` | A message with the account, the amount and the balance    | The data you need to reproduce the failure              |
+
+## Is a broad `catch (Exception e)` ever acceptable?
+
+Rarely, and only at a boundary where you are about to do something with it, such as:
+
+- A top-level handler in a web framework or a thread's entry point, which logs the exception with its stack trace and returns an error response, so one failure doesn't kill the whole process.
+- A step that must always release a resource. Here `finally` or try-with-resources is usually the better tool.
+
+Inside business logic, a broad catch is almost always a mistake, because it catches bugs you didn't think of too.
+
+## What to fix first at 11 PM
+
+The exception handling, because it is what hides the cause. With the cause chain in the log, the next incident takes seconds. The stale comment is a smaller problem: it misleads, but it doesn't remove information. Fix it right after, by deleting or replacing it.
+
+## Common mistakes
+
+- **`catch (Exception e) { }` or `e.printStackTrace()` as handling.** Either hides the failure or sends it somewhere nobody reads. Log with a logger and rethrow, or handle it for real.
+- **Logging and rethrowing at every layer.** The same failure appears five times in the log. Log once, at the place that handles it.
+- **Wrapping without the cause:** `throw new MyException("failed")` throws away `e`. Always pass the cause.
+- **Checked exceptions for programming errors.** They force every caller to handle a case that is really a bug.
+- **A vague message:** `"error"`, `"bad merchant"`. Say what operation failed, for which input, and why.

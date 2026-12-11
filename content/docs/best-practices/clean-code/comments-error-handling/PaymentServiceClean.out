@@ -1,0 +1,3 @@
+Caught: Payment failed for merchant [ERR_MERCHANT_42] amount [150.0]
+Cause:  Gateway timeout for merchant [ERR_MERCHANT_42]: connection refused at 10.0.0.1:8443
+Cause type: GatewayException

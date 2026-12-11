@@ -1,0 +1,10 @@
+{
+  "title": "Best Practices",
+  "description": "Habits that make code easy to change.",
+  "icon": "SourceCodeIcon",
+  "root": true,
+  "pages": [
+    "index",
+    "clean-code"
+  ]
+}

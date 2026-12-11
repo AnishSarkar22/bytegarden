@@ -1,0 +1,6 @@
+null
+Cannot load config from [app.properties] <- java.io.IOException: disk read failed
+-1
+Quantity must be a whole number, received: [12x] <- NumberFormatException
+insufficient funds
+Withdraw failed for account [ACC-9]: requested 100.0 but balance is 40.0

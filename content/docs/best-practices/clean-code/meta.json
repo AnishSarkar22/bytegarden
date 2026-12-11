@@ -1,0 +1,9 @@
+{
+  "title": "Clean code",
+  "pages": [
+    "naming-readability",
+    "functions-srp",
+    "code-smells-refactoring",
+    "comments-error-handling"
+  ]
+}
