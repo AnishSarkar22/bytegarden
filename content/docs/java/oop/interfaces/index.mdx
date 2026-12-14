@@ -10,7 +10,7 @@ icon: PlugIcon
 - It is a **reference type**: you can use it as a variable or parameter type (`Payment p`), like a class name, even though you can't create an object of it with `new`
 - It enables **polymorphism**: one variable of the interface type can hold any class that signed the contract, and calling a method runs that class's own version
 - It gives **loose coupling**: code that uses the interface doesn't depend on any one class, so classes can be added or swapped without changing that code
-- Similar to an abstract class, but it describes what a class **can do**, not what it **is** (see [Abstract Class v/s Interface](#abstract-class-vs-interface))
+- Similar to an abstract class (both list methods a class must write, and neither can be created with `new`), but it describes what a class **can do**, not what it **is** (see [How They're Similar](#how-theyre-similar) and [How They're Different](#how-theyre-different))
 
 <Callout title="Analogy: a wall socket">
   A socket only fixes the plug's shape. A charger, a fan or a laptop can all plug in, as long as their plug matches. The interface is the socket shape, and the classes are the devices.
@@ -31,6 +31,9 @@ class Document implements Printable {
     public void print() { ... }
 }
 ```
+
+- **The method must be `public` in the class too.** Interface methods are always `public`, and a class can't make them less visible. Leave out `public` and it doesn't compile (`attempting to assign weaker access privileges; was public`)
+- **The class must write every abstract method, or be `abstract` itself.** Otherwise it doesn't compile (`Document is not abstract and does not override abstract method print() in Printable`). This is the same rule as for an abstract class's children (see [Abstraction](/docs/java/oop/abstraction#3-a-child-must-write-every-abstract-method-or-be-abstract-too))
 
 ## Members
 
@@ -234,13 +237,52 @@ class Submarine implements Swimmer { ... }                    // not an animal, 
 - A duck and a submarine have nothing in common except that both can swim. Only an interface can express that, because a submarine isn't an animal
 - **Use an abstract class** when closely related classes share code or fields. **Use an interface** when unrelated classes need the same ability, or one class needs several. Often you use both, like `Duck`
 
-### Comparison
+### How They're Similar
+
+Both are ways of saying **"anything of this type can do these things"**, so they share a lot:
+
+- **Neither can be created with `new`.** Both are unfinished: `new Animal()` and `new Speaker()` both fail with `... is abstract; cannot be instantiated`. Only a finished class that extends or implements them can be created (see [Abstract Classes](/docs/java/oop/abstraction#abstract-classes) and [What is an Interface](#what-is-an-interface))
+- **Both list methods with no body.** In an abstract class you write `abstract`. In an interface it's automatic (see [Abstract Methods](/docs/java/oop/abstraction#abstract-methods) and [Members](#members))
+- **The class below must write all of them, or be `abstract` itself.** The same rule, and the same compile error, for both (see [Abstraction](/docs/java/oop/abstraction#3-a-child-must-write-every-abstract-method-or-be-abstract-too) and [Syntax](#syntax))
+- **Both can also have methods with a body,** so children get some code for free. An abstract class has normal methods. An interface has `default` methods (since Java 8). Both can have `static` methods and `private` helper methods (in interfaces, since Java 8 and 9) (see [Members](#members))
+- **Both can be used as a type.** `Animal a = new Dog();` and `Speaker s = new Phone();` both work, and calling a method runs the real object's version (see [Dynamic Method Dispatch](/docs/java/oop/polymorphism#dynamic-method-dispatch-or-run-time-polymorphism))
+- **Both can be filled in on the spot** with an anonymous class, without writing a named class (see [Anonymous Inner Class](/docs/java/oop/inner-classes#anonymous-inner-class), later)
+- **Both hide the "how".** Code that uses them only knows what can be done, not how each class does it. That's abstraction, and both are how Java writes an ADT down (see [ADTs in Java](/docs/java/oop/abstraction#adts-in-java))
+
+The same idea written both ways. Everything below works for both:
+
+```java
+abstract class Animal {
+    abstract void sound();                     // no body: children write it
+    void soundTwice() { sound(); sound(); }    // body: children get it free
+}
+
+interface Speaker {
+    void sound();                                      // no body: classes write it
+    default void soundTwice() { sound(); sound(); }    // body: classes get it free
+}
+
+class Dog extends Animal { void sound() { System.out.println("Woof"); } }
+class Phone implements Speaker { public void sound() { System.out.println("Ring"); } }
+
+Animal a = new Dog();      // used as a type
+Speaker s = new Phone();
+a.soundTwice();            // Woof (printed twice)
+s.soundTwice();            // Ring (printed twice)
+
+Speaker bell = new Speaker() {                       // filled in on the spot
+    public void sound() { System.out.println("Ding"); }
+};
+```
+
+### How They're Different
 
 | Comparison Point     | Abstract Class                                                                                              | Interface                                                                                                                             |
 | -------------------- | ----------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
 | **Keyword**          | `abstract class`                                                                                            | `interface`                                                                                                                           |
 | **Methods**          | Abstract and concrete                                                                                       | Abstract by default; `default` and `static` since Java 8, `private` since Java 9                                                      |
 | **Variables**        | Any (final or not, static or not)                                                                           | Only constants (`public static final`)                                                                                                |
+| **Constructor**      | Yes: sets up the shared fields, called by the child with `super(...)`                                      | No: there are no per-object fields to set up                                                                                          |
 | **Access modifiers** | Any (`public`, `protected`, `private`)                                                                      | Members are `public`, except `private` methods                                                                                        |
 | **Inheritance**      | A class extends only one                                                                                    | A class can implement many                                                                                                            |
 | **Use when**         | Closely related classes share common code and fields                                                        | Unrelated classes need the same ability, whatever their hierarchy                                                                     |
