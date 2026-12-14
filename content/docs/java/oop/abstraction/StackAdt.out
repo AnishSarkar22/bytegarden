@@ -1,0 +1,10 @@
+-- ArrayStack --
+Top: 30, size: 3
+Popped: 30
+Popped: 20
+Empty? false
+-- LinkedStack --
+Top: 30, size: 3
+Popped: 30
+Popped: 20
+Empty? false

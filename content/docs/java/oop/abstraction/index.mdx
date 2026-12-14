@@ -5,83 +5,117 @@ icon: Layers01Icon
 
 **Abstraction:** "To represent the essential feature without representing the background details"
 
+- In plain words: **show what something does, hide how it does it**
+- You drive a car with a steering wheel and pedals. You don't need to know how the engine works. The steering wheel and pedals are the "what", the engine is the "how"
+
 ## Abstract Data Types (ADT)
 
-- Definition:
-  - A mathematical model for data types
-  - Defines a data type by its behavior from the user's perspective
-  - A logical representation focusing on what operations are available
+- An **abstract data type (ADT)** is a description of some data by **what you can do with it**: its operations
+- It says nothing about **how** the data is stored or how the operations work
+- Example: a **stack** is "a pile where you can `push` (put on top), `pop` (take from the top), `peek` (look at the top) and check its `size`". That's the whole ADT. It doesn't say whether the pile is kept in an array or somewhere else
 
-- Key Characteristics:
-  - Defines operations that can be performed (the "what")
-  - Hides implementation details (the "how")
-  - Provides implementation-independent view
-  - Abstracts internal data organization
-  - Specifies behavior without specifying mechanism
+<Callout title="Analogy: a restaurant menu">
+  The menu lists the dishes you can order (the operations). It doesn't tell you how the kitchen cooks them (the implementation). The kitchen can change its recipe, and you order exactly the same way.
+</Callout>
 
-- Relationship with Data Structures:
-  - Data structures are concrete implementations of ADTs
-  - Same ADT can have multiple data structure implementations
-  - ADT focuses on abstract properties, data structures focus on concrete representation
+### ADT vs data structure
 
-- Encapsulation:
-  - Separates specification from implementation
-  - Hides internal complexity
-  - Enables modularity in program design
-  - Allows implementation changes without affecting user code
+- The ADT is the **what**: the list of operations
+- A **data structure** is one **how**: an actual way of storing the data so those operations work, like an array or a linked list
+- One ADT can be built with **different** data structures. A stack can be built on an array, or on a chain of linked nodes. Both give the same `push`, `pop` and `peek`
 
-- Example:
-  - List ADT defines operations like insert, delete, search
-  - Can be implemented as Array List or Linked List
-  - Stack ADT defines push, pop operations
-  - Queue ADT defines enqueue, dequeue operations
+| Aspect          | ADT                                   | Data structure                                 |
+| --------------- | ------------------------------------- | ---------------------------------------------- |
+| **Answers**     | What can I do with the data?          | How is the data stored?                        |
+| **Contains**    | Operation names and what they do      | Real code and real memory (arrays, nodes)      |
+| **Example**     | Stack: `push`, `pop`, `peek`, `size`  | A stack built on an array, or on linked nodes  |
+| **How many**    | One                                   | Many possible for the same ADT                 |
 
-- **_Advantages:_**
+### Why it's useful
 
-  - **Abstraction:** Users only see essential operations
-  - **Conceptualization:** Better models real-world scenarios
-  - **Robust:** Effective error handling
-  - **Independence:** Works with multiple data structures
-  - **Information Hiding:** Controls data access
+- **Easy to use:** you only learn the operations, not the code behind them
+- **The "how" can change safely:** swap the array for linked nodes, and the code that uses the stack doesn't change at all
+- **The data is protected:** the user can only go through the operations, so they can't break the data by changing it directly (like setting a stack's size to `-5`). This is [Data Hiding](/docs/java/oop/data-hiding) at work
 
-- **_Disadvantages:_**
+### The catch
 
-  - **Overhead:** Extra memory and processing costs
-  - **Complexity:** Harder to implement large structures
-  - **Learning Curve:** Takes time to master
-  - **Cost:** Needs extra development resources
-  - **Limited Flexibility:** May not fit all use cases
+- **You can only do what the ADT offers.** A stack has no "get the 3rd item", so if you need that, a stack is the wrong ADT
+- **The ADT doesn't tell you the speed.** The same operation can be fast with one data structure and slow with another, so you still have to pick the right one
 
-- ADT:\
-  ![ADT](/images/java/adt.png)
+### How it looks
 
-- The list of ADT Functions is given below:\
-  ![Functions of ADT](/images/java/list-function-adt.png)
+![ADT](/images/java/adt.png)
+
+- The **application program** (your code) talks to the ADT only through its **public functions**: the operations
+- Everything else stays hidden inside: **private functions** (helpers the public ones use) and the **data structure** that holds the data (an array or a linked list)
+
+![Functions of ADT](/images/java/list-function-adt.png)
+
+- The same idea for a list: you call public operations like `add Node`, `search list` and `remove Node`
+- Inside, they use private helpers (`_insert`, `_search`, `delete`) that you never call yourself
+
+### ADTs in Java
+
+- In Java, an ADT is usually written as an **abstract class** (covered below) or an **interface** (the next topic): it lists the operations as abstract methods
+- Each data structure is a **class that extends it** and writes those methods
+- The code that uses it takes the ADT as its type, so it works with any of them
+
+A Stack ADT written as an abstract class, built two ways (`StackAdt.java`, below). It uses abstract classes and abstract methods, explained in [Abstract Classes](#abstract-classes), below:
+
+- `IntStack` is the ADT: `push`, `pop`, `peek` and `size` as abstract methods, plus `isEmpty()`, a normal method that uses `size()`
+- `ArrayStack` keeps the numbers in an array
+- `LinkedStack` keeps each number in its own `Node`, pointing to the one below it
+- `useStack(IntStack stack)` only knows the ADT, so it gives the same results with both
+
+<include meta='tab="StackAdt.java"'>./StackAdt.java</include>
+
+<include lang="text" meta='tab="Output"'>./StackAdt.out</include>
+
+Java has ready-made versions of these, like `ArrayList` and `LinkedList` for the List ADT, and `ArrayDeque` for stacks and queues.
 
 ## 3 Types of ADT
 
-- **List ADT:** The data is generally stored in key sequence in a list which has a head structure consisting of _count_, _pointers_ and _address_ of compare function needed to compare the data in the list. The data node contains the pointer to a data structure and a self-referential pointer which points to the next node in the list. Operations: `get()`, `insert()`, `remove()`, `removeAt()`, `replace()`, `size()`, `isEmpty()`, `isFull()`\
+- **List ADT:** items kept in order, one after another, like a to-do list. You can add, remove or read an item at any position
+  - Operations: `get()`, `insert()`, `remove()`, `removeAt()`, `replace()`, `size()`, `isEmpty()`, `isFull()`
+  - One way to build it is a **linked list**: a `list` record keeps the item `count`, and links to the first node (`head`), the current one (`pos`) and the last one (`rear`). Each `NODE` holds the data and a `link` to the next node
+
   ![List ADT](/images/java/list-adt.png)
 
-- **Stack ADT:** In Stack ADT Implementation instead of data being stored in each node, the pointer to data is stored. The program allocates memory for the _data_ and _address_ is passed to the stack ADT. The head node and the data nodes are encapsulated in the ADT. The calling function can only see the pointer to the stack. Operations: `push()`, `pop()`, `peek()`, `size()`, `isEmpty()`, `isFull()`
+- **Stack ADT:** a pile, like a stack of plates. You only add to the top and take from the top, so the **last item in is the first out** (LIFO)
+  - Operations: `push()`, `pop()`, `peek()`, `size()`, `isEmpty()`, `isFull()`
+  - In the picture, (a) is how you think of it, a pile. (b) is one way to build it: an array, with `top` holding the index of the top item, `count` the number of items and `stackMax` the most it can hold
 
   ![Stack ADT](/images/java/stack-adt.png)
 
-- **Queue ADT:** Each node contains a void pointer to the _data_ and the _link pointer_ to the next element in the queue. The program’s responsibility is to allocate memory for storing the data. Operations: `enqueue()`, `dequeue()`, `peek()`, `size()`, `isEmpty()`, `isFull()`
+- **Queue ADT:** a line, like a queue at a ticket counter. You join at the back and leave from the front, so the **first item in is the first out** (FIFO)
+  - Operations: `enqueue()` (join at the back), `dequeue()` (leave from the front), `peek()`, `size()`, `isEmpty()`, `isFull()`
+  - In the picture, (a) is the line. (b) is one way to build it: an array, with `front` and `rear` holding the indexes of the first and last items
 
   ![Queue ADT](/images/java/queue-adt.png)
 
 ## Difference Between ADTs and UDTs
 
-| Aspect                 | Abstract Data Types (ADTs)                                                   | User-Defined Data Types (UDTs)                                                       |
-| ---------------------- | ---------------------------------------------------------------------------- | ------------------------------------------------------------------------------------ |
-| Focus                  | Abstraction of data and operations                                           | Custom data types created by programmers                                             |
-| Purpose                | Provides a high-level conceptual view of data structures and functionalities | Models specific data structures based on primitive types or other UDTs               |
-| Implementation Details | Does not specify how operations are implemented or how data is structured    | Specifies how to create and organize data types to implement the structure           |
-| Usage                  | Used to design and conceptualize data structures                             | Used to implement data structures that realize the abstract concepts defined by ADTs |
-| Example                | List ADT, Stack ADT, Queue ADT                                               | Structures, classes, enumerations, records                                           |
+- A **user-defined data type (UDT)** is any new type you create yourself. In Java that's a class, an enum, an interface or a record (records since Java 16)
+- An ADT is an **idea** (a set of operations). A UDT is **real code**. You often use a UDT to write an ADT down, like `IntStack` and `ArrayStack` above
 
-- **Abstraction Function:** A function from an object's concrete representation to the abstract value it represents. ![Abstraction Function](/images/java/abstraction-fn.png)
+| Aspect                 | Abstract Data Types (ADTs)                          | User-Defined Data Types (UDTs)                         |
+| ---------------------- | --------------------------------------------------- | ------------------------------------------------------ |
+| **What it is**         | A plan: which operations the data supports          | A type you actually write in code                      |
+| **Says how it works?** | No, only what each operation does                   | Yes, it has real fields and real method bodies         |
+| **Purpose**            | Design: decide what the data should be able to do   | Build: write the code that does it                     |
+| **Example**            | List ADT, Stack ADT, Queue ADT                      | Classes, enums, interfaces, records                    |
+
+## Abstraction Function
+
+- The **abstraction function** is the rule that says what the stored data **means**
+- Different stored data can mean the same thing. Say a set of letters is stored as a `String`:
+  - `"abc"` and `"bac"` are different strings, but both mean the set `{a, b, c}`, because order doesn't matter in a set
+  - `""` means the empty set, `{}`
+  - `"abbc"` has no arrow: it repeats `b`, and a set can't have duplicates, so it isn't a valid way to store a set, and it has no meaning
+
+![Abstraction Function](/images/java/abstraction-fn.png)
+
+- The user only sees the meaning (the set). The string inside is the hidden "how"
 
 ## Abstract Methods
 
