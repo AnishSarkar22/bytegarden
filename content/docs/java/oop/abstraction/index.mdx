@@ -83,17 +83,58 @@ icon: Layers01Icon
 
 - **Abstraction Function:** A function from an object's concrete representation to the abstract value it represents. ![Abstraction Function](/images/java/abstraction-fn.png)
 
+## Abstract Methods
+
+### The problem it solves
+
+- You're designing a `Car` class. You know how to write `playMusic()`, but not `drive()`: that depends on the engine and the wheels, and every real car does it differently
+- But a car that can't drive isn't a car, so you can't just leave `drive()` out
+- **Option 1: write an empty body.** `void drive() { }` compiles and runs, but it does nothing. Anyone can create a `Car` and call `drive()`, and nothing happens. It's like a phone that lists a feature on the box but doesn't actually do it
+- **Option 2: declare the method without writing it.** Put a `;` where the `{ }` would go and mark it `abstract`. Now Java knows the method is missing on purpose, and makes each real car (each child class) write it
+
+```java
+void playMusic() { System.out.println("Playing music"); } // defined: has a body
+abstract void drive();                                     // declared: no body yet
+```
+
+- **Defining** a method means writing its body, `{ ... }`. **Declaring** it means giving only its name and parameters, ending in `;`
+- An **abstract method** is a declared method: the parent says "every child must have this", without saying how
+
+### Why no body
+
+- The parent knows *that* every child needs the method, but not *how* each one does it. A circle's area is `3.14 * r * r`, a rectangle's is `length * width`, so `Shape` has nothing sensible to write
+
+```java
+abstract double area();   // no body: each child writes its own
+```
+
+- **Why it helps:**
+  - **It forces every child to write it.** Forget it and the code doesn't compile, so the mistake shows up at once, not when the program runs
+  - **The parent's code can rely on it.** A normal method in `Shape` can call `area()`, and `for (Shape s : shapes) s.area();` works for every shape, even ones added later (see [Calling an Abstract Method](#calling-an-abstract-method), below)
+
+<Callout title="Analogy: a school project">
+  The school says "every student must submit a project", but not what the project is. Each student decides that. The rule is the abstract method, and each student's project is the body.
+</Callout>
+
+### Rules
+
+- An abstract method can't have a body, not even an empty `{ }` (`abstract methods cannot have a body`)
+- An abstract method can't be `final`, `private` or `static`: none of these can be overridden, so no child could ever write the body (`illegal combination of modifiers`)
+- An abstract method can only live in an abstract class (or an interface). See [How They're Connected](#how-abstract-methods-and-abstract-classes-are-connected), below
+- In an **interface**, every method without a body is abstract automatically, so the word `abstract` isn't written (see [Java Interfaces](/docs/java/oop/interfaces#members), the next topic)
+
 ## Abstract Classes
 
 - An **abstract class** is an unfinished class: it describes what its children have in common, but it's too general to make objects from
+- Think of `Car`: nobody buys "a car". You buy a particular model. `Car` is only the idea, and each model is a real thing you can create
 - Written with `abstract`: `abstract class Shape { ... }`
 - **You can't create its objects:** `new Shape()` doesn't compile (`Shape is abstract; cannot be instantiated`). Only its children can be created
-- **You can still use it as a type:** `Shape s = new Circle();`
+- **You can still use it as a type:** `Shape s = new Circle();`. Calling `s.area()` runs `Circle`'s `area()` (see [Dynamic Method Dispatch](/docs/java/oop/polymorphism#dynamic-method-dispatch-or-run-time-polymorphism))
 - **It can have both kinds of methods:**
   - **abstract methods**, with no body: "every shape must have an `area()`, but each shape works it out its own way"
   - **normal methods**, with a body: shared code every child gets for free
-- A child that isn't abstract must write every abstract method, or it won't compile
 - Otherwise it's a normal class: it can have fields, constructors, static methods and any access modifiers
+- An abstract class can't be `final`, because it exists to be extended (see [Final Methods and Classes](/docs/java/oop/inheritance#final-methods-and-classes))
 
 <Callout title="Analogy: a form with blanks">
   An abstract class is like a form with some parts filled in and some left blank. You can't hand in the form as it is. Each child class fills in the blanks (the abstract methods), and only then can you make objects from it.
@@ -113,32 +154,124 @@ icon: Layers01Icon
 
 - Abstract classes and interfaces are compared side by side in [Java Interfaces](/docs/java/oop/interfaces#abstract-class-vs-interface), the next topic
 
-## Abstract Methods
+## How Abstract Methods and Abstract Classes Are Connected
 
-- A method with **no body**: just the signature, marked `abstract`, ending with `;` instead of `{ }`
+There are three rules. They all come from one idea: **a class with a missing method is unfinished, and Java won't let you create an object of an unfinished class.**
+
+### 1. One abstract method makes the whole class abstract
+
+- If a class has even one abstract method, the class must be marked `abstract` too
+- **Why:** if Java let you write `new Car()`, you could call `drive()`, and there would be no code to run. Marking the class `abstract` blocks `new`, so that can never happen
+- Forget the `abstract` on the class and it doesn't compile:
 
 ```java
-abstract double area();   // no body: each child writes its own
+class Car {                  // error: Car is not abstract and does not
+    abstract void drive();   //        override abstract method drive() in Car
+}
 ```
 
-- It says "every child must have this method", without saying how
-- **Why no body:** the parent knows *that* every child needs the method, but not *how* each one does it. A circle's area is `3.14 * r * r`, a rectangle's is `length * width`, so `Shape` has nothing sensible to write
-- **Why it helps:**
-  - **It forces every child to write it.** Forget it and the code doesn't compile, so the mistake shows up at once, not when the program runs
-  - **The parent's code can rely on it.** A normal method in `Shape` can call `area()`, and `for (Shape s : shapes) s.area();` works for every shape, even ones added later
+### 2. An abstract class doesn't need any abstract methods
 
-<Callout title="Analogy: a school project">
-  The school says "every student must submit a project", but not what the project is. Each student decides that. The rule is the abstract method, and each student's project is the body.
+- The rule only goes one way: an abstract method needs an abstract class, but an abstract class doesn't need an abstract method
+- An abstract class can have:
+  - only abstract methods
+  - only normal methods
+  - a mix of both
+- **Why make a class abstract if nothing is missing?** To stop anyone creating an object of it. Every method is finished, but the class on its own still makes no sense, only its children do
+
+```java
+abstract class Animal {
+    void sleep() { System.out.println("sleeping"); } // no abstract methods at all
+}
+
+class Dog extends Animal { }
+
+new Animal();      // error: Animal is abstract; cannot be instantiated
+new Dog().sleep(); // sleeping
+```
+
+### 3. A child must write every abstract method, or be abstract too
+
+- A child gets the parent's abstract methods. If it doesn't write all of them, it still has a missing method, so it's unfinished too
+- **Either** write every abstract method, **or** mark the child `abstract` as well. Otherwise it doesn't compile:
+
+```java
+abstract class Car {
+    abstract void drive();
+    abstract void fly();
+}
+
+class SmallCar extends Car {   // error: SmallCar is not abstract and does not
+    void drive() { }           //        override abstract method fly() in Car
+}
+```
+
+- If the child is marked `abstract`, you can't create its objects either. A class further down has to write the rest: `SmallCar` writes `drive()`, and its child `FlyingCar` writes `fly()` (see `AbstractCar.java`, below)
+- The first class in the chain with nothing missing is a **concrete class**, and only it can be created with `new`
+
+| Situation                                                        | Allowed?                              |
+| ---------------------------------------------------------------- | ------------------------------------- |
+| **Abstract method in a normal class**                            | ❌ The class must be `abstract`        |
+| **Abstract method in an abstract class**                         | ✅                                     |
+| **Abstract class with no abstract methods**                      | ✅ It just can't be created with `new` |
+| **Child that doesn't write every abstract method**               | ❌ Unless the child is `abstract` too  |
+| **`new` on an abstract class**                                   | ❌ Always, even with no abstract methods |
+| **Abstract class as a reference type** (`Car c = new FlyingCar()`) | ✅                                   |
+
+## Calling an Abstract Method
+
+- **An abstract method can't call anything itself.** It has no body, so there's nowhere to write the call. The child's version has a body, and can call whatever it likes
+- **But it can be called**, even from a normal method inside the abstract class itself:
+
+```java
+abstract class Car {
+    abstract void drive();
+
+    void startTrip() {
+        drive();   // calls a method with no body?
+    }
+}
+```
+
+- When this runs, **the child's `drive()` runs**, because the object is always a child
+- **Why this is safe:** you can never create a plain `Car`. Any object that runs `startTrip()` is a finished child, like a `FlyingCar`, and the compiler has already made sure it wrote `drive()`. So there's always real code to run
+- This is the same [Dynamic Method Dispatch](/docs/java/oop/polymorphism#dynamic-method-dispatch-or-run-time-polymorphism) as any overridden method: Java picks the method by the object, not the reference
+
+## Constructors in an Abstract Class
+
+- An abstract class **can** have a constructor, even though `new Car()` isn't allowed
+- **Why have one:** the abstract class has its own fields (like `name`), and they need setting up, just like any other class's
+- **Who runs it:** the child. `new FlyingCar("Zippy")` creates one object, and its `Car` part is set up by `Car`'s constructor, called with `super(name)`
+- The constructors run **parent first**: `Car`, then `SmallCar`, then `FlyingCar` (the order is explained in [this vs super](/docs/java/oop/inheritance#this-vs-super))
+
+```java
+abstract class Car {
+    String name;
+    Car(String name) { this.name = name; }   // sets up the Car part
+}
+
+class SmallCar extends Car {
+    SmallCar(String name) { super(name); }   // runs Car's constructor first
+}
+```
+
+<Callout>
+  `new` on an abstract class is blocked, but its constructor still runs, as part of creating a child. You never get a plain `Car`, but every `FlyingCar` has a `Car` part inside it.
 </Callout>
 
-- A class with even one abstract method must itself be `abstract`. Otherwise it doesn't compile (`Shape is not abstract and does not override abstract method area() in Shape`)
-- An abstract method can't have a body, not even an empty `{ }` (`abstract methods cannot have a body`)
-- An abstract class can't be `final`, because it exists to be extended (see [Final Methods and Classes](/docs/java/oop/inheritance#final-methods-and-classes))
-- An abstract method can't be `final`, `private` or `static` either: none of these can be overridden, so no child could ever write the body (`illegal combination of modifiers`)
-- In an **interface**, every method without a body is abstract automatically, so the word `abstract` isn't written (see [Java Interfaces](/docs/java/oop/interfaces#members), the next topic)
-- A child class doesn't need a name: an anonymous class can extend an abstract class and write its methods in one step (see [Inner Classes](/docs/java/oop/inner-classes#anonymous-class-from-an-abstract-class), later)
+All of this together (`AbstractCar.java`, below):
+
+- `Car` is abstract, with two abstract methods (`drive()`, `fly()`), a normal method (`playMusic()`), a constructor, and `startTrip()`, a normal method that calls the abstract `drive()`
+- `SmallCar` writes `drive()` but not `fly()`, so it's abstract too
+- `FlyingCar` writes `fly()`, so nothing is missing: it's concrete, and the only one that can be created
+- Creating a `FlyingCar` runs all three constructors, parent first
+
+<include meta='tab="AbstractCar.java"'>./AbstractCar.java</include>
+
+<include lang="text" meta='tab="Output"'>./AbstractCar.out</include>
 
 ## Concrete Class
 
 - A normal class, without `abstract`: you can create its objects
-- A concrete class that extends an abstract class must write every abstract method it inherits (like `Circle` writing `area()` and `perimeter()` in `ShapeCalculator.java`, above)
+- A concrete class that extends an abstract class must write every abstract method it inherits, including ones from further up the chain (like `Circle` writing `area()` and `perimeter()` in `ShapeCalculator.java`, or `FlyingCar` writing `fly()` in `AbstractCar.java`, above)
+- A child doesn't need a name: an anonymous class can extend an abstract class and write its methods in one step (see [Inner Classes](/docs/java/oop/inner-classes#anonymous-class-from-an-abstract-class), later)
