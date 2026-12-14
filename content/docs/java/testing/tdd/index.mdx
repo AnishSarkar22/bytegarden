@@ -1,0 +1,117 @@
+---
+title: Test-Driven Development
+description: Writing the test first, with the Red, Green, Refactor loop.
+icon: RepeatIcon
+---
+
+## What is TDD
+
+- **Test-driven development (TDD):** write the test **first**, then write the code that makes it pass
+- It sounds backwards, but it makes you decide **what the code should do** before deciding **how**
+- You work in tiny steps, one test at a time
+
+## Red, Green, Refactor
+
+TDD is a loop of three steps, repeated for every new piece of behaviour:
+
+1. **Red:** write one test for something the code can't do yet. Run it and watch it **fail** (it may not even compile yet). A failing test is shown in red
+2. **Green:** write the **least** code that makes the test pass. Not perfect code, just enough. Run every test: all **pass** (green)
+3. **Refactor:** clean up the code (better names, less repetition) without changing what it does. Run the tests again: still green
+
+Then start again with the next test.
+
+<Callout title="Why watch it fail first?">
+  If a new test passes before you've written any code, either the feature already exists or the test checks nothing. Seeing it fail proves the test can catch a mistake.
+</Callout>
+
+## Example: Leap Years
+
+The rules: a year is a leap year if it divides by 4, **except** years that divide by 100, **except** years that divide by 400. So `2024` is a leap year, `1900` isn't, `2000` is.
+
+### Cycle 1: divisible by 4
+
+- **Red:** test the simplest rule first
+
+```java
+@Test
+void isLeap_divisibleBy4_true() {
+    assertTrue(Year.isLeap(2024));
+}
+
+@Test
+void isLeap_notDivisibleBy4_false() {
+    assertFalse(Year.isLeap(2023));
+}
+```
+
+- It doesn't compile: `Year` doesn't exist yet. That counts as red
+- **Green:** the least code that passes
+
+```java
+static boolean isLeap(int year) {
+    return year % 4 == 0;
+}
+```
+
+### Cycle 2: except divisible by 100
+
+- **Red:** `1900` divides by 4, so the current code says `true`. The new test fails
+
+```java
+@Test
+void isLeap_divisibleBy100_false() {
+    assertFalse(Year.isLeap(1900));
+}
+```
+
+- **Green:**
+
+```java
+static boolean isLeap(int year) {
+    if (year % 100 == 0) return false;
+    return year % 4 == 0;
+}
+```
+
+### Cycle 3: except divisible by 400
+
+- **Red:** `2000` divides by 100, so the current code says `false`. The new test fails
+
+```java
+@Test
+void isLeap_divisibleBy400_true() {
+    assertTrue(Year.isLeap(2000));
+}
+```
+
+- **Green:**
+
+```java
+static boolean isLeap(int year) {
+    if (year % 400 == 0) return true;
+    if (year % 100 == 0) return false;
+    return year % 4 == 0;
+}
+```
+
+- **Refactor:** the code is already short and clear, so there's nothing to clean up. All four tests pass
+
+<Callout>
+  Each cycle added exactly one rule, and each rule came with a test that failed first. At the end, every rule is proven by a test, and if anyone breaks one later, its test turns red.
+</Callout>
+
+## Example: The User Service
+
+The same loop works with mocks (see [Mockito](/docs/java/testing/mockito)):
+
+- **Red:** `getUserById_existingUser_returnsUser` fails because `UserService` doesn't exist
+- **Green:** `getUserById` just returns `userRepository.findById(id)`
+- **Next cycle:** a new failing test, `getUserById_missingUser_throwsException`, then add the `null` check that throws `UserNotFoundException`
+- Adding the exception check is new behaviour, so it starts with a new red test, not a "refactor"
+
+## Common Mistakes
+
+- **Writing many tests at once.** Write one, make it pass, then the next. Small steps make it obvious which change broke something
+- **Writing more code than the test needs.** Extra code has no test proving it works. If you need it, write a test for it first
+- **Skipping the refactor step.** Green code is allowed to be messy for a moment, not forever
+- **Changing behaviour while refactoring.** Refactoring must keep all tests green. New behaviour needs a new red test

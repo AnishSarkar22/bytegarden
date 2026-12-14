@@ -1,0 +1,89 @@
+---
+title: Testing Basics
+description: What a test is, why we write tests, and a first test in plain Java.
+icon: CheckListIcon
+---
+
+## What is a Test
+
+- A **test** is a small piece of code that **runs your code and checks the answer**
+- You give a method an input you know, say what answer you **expect**, and compare it with the answer it **actually** gives
+  - Same answer: the test **passes**
+  - Different answer: the test **fails**, and you've found a bug
+
+```java
+// Input: 2 and 3. Expected: 5. Actual: whatever add() returns
+if (add(2, 3) != 5) {
+    System.out.println("add is broken");
+}
+```
+
+<Callout title="Analogy: checking your answers">
+  After solving a maths problem, you put the answer back into the question to see if it works. A test does the same for your code, except the computer does the checking, every time, in a second.
+</Callout>
+
+## Why Write Tests
+
+- **Catch mistakes early:** a test finds the bug in seconds, not weeks later when a user hits it
+- **Change code without fear:** after changing something, run the tests. If they all pass, you didn't break what already worked. A bug that comes back in code that used to work is called a **regression**
+- **They explain the code:** a test like `isOdd(-3)` should be `true` shows exactly how a method is meant to behave
+- **They save time:** checking 50 cases by hand after every change is slow and boring, so people stop doing it. Tests check all 50 every time
+
+## Manual vs Automated Testing
+
+| Aspect          | Manual testing                        | Automated testing                          |
+| --------------- | ------------------------------------- | ------------------------------------------ |
+| **Who checks**  | You: run the program, look at the output | Code: the test compares the answers      |
+| **Speed**       | Slow                                  | Seconds, even for hundreds of tests        |
+| **Repeatable**  | Easy to skip a case or misread one    | Checks exactly the same thing every time   |
+| **Good for**    | How something looks and feels         | Checking that the logic is right           |
+
+- In these notes, "testing" means **automated** testing: code that tests code
+
+## Kinds of Tests
+
+- **Unit test:** checks **one small piece** (one method or one class) on its own. Fast, and when it fails, you know exactly where the problem is
+- **Integration test:** checks that **several pieces work together**, like your code with a real database
+- **End-to-end test:** checks the **whole program** the way a user uses it, from start to finish. Slowest, and hardest to tell what broke
+
+- Most tests in a project should be unit tests: many small, fast ones. Fewer integration tests, and only a few end-to-end tests
+- The rest of these notes are about **unit tests**
+
+## Words You'll See
+
+- **Test case:** one check: one input and its expected answer
+- **Expected vs actual:** what the answer should be, and what the code really gave
+- **Edge case:** an unusual input where bugs like to hide: `0`, negative numbers, an empty string, `null`, the biggest possible value
+- **Code under test:** the code that's being tested (not the test itself)
+
+## A First Test in Plain Java
+
+You don't need any library to test. A test (`FirstTest.java`, below):
+
+- `check(name, expected, actual)` compares the expected answer with the actual one, and prints `PASS` or `FAIL`
+- `isOdd` passes for `3`, `4` and `0`, so it looks fine
+- The **edge case** `-3` finds a bug. In Java, `%` takes the sign of the number on the left, so `-3 % 2` is `-1`, not `1`, and `n % 2 == 1` says `-3` is not odd
+- The fix is `n % 2 != 0`, which works for negatives too. Run the test again and all four pass
+
+<include meta='tab="FirstTest.java"'>./FirstTest.java</include>
+
+<include lang="text" meta='tab="Output"'>./FirstTest.out</include>
+
+<Callout>
+  Without the `-3` test, this bug would look like working code. Good tests try the edge cases, not only the easy ones.
+</Callout>
+
+## Why Use a Testing Library
+
+Writing tests like `FirstTest.java` works, but it gets painful as the project grows:
+
+- You write your own `check` helpers for numbers, strings, exceptions and so on
+- You have to call every test yourself from `main`, and it's easy to forget one
+- If one test throws an exception, the rest don't run
+- There's no clear report of which tests failed and why
+
+A testing library does all of this for you. In Java, that's **JUnit** (see [JUnit](/docs/java/testing/junit), the next topic).
+
+<Callout type="warn">
+  Java has an `assert` keyword (`assert x > 0;`), but it's **turned off by default**. Run a program normally and every `assert` is skipped. It only runs with the `-ea` flag (`java -ea MyProgram`). It's meant for checking your own assumptions while developing, not for writing tests. Tests use JUnit's assertions instead.
+</Callout>

@@ -1,0 +1,5 @@
+PASS isOdd(3)
+PASS isOdd(4)
+PASS isOdd(0)
+FAIL isOdd(-3): expected true but got false
+3 passed, 1 failed

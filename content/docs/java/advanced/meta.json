@@ -3,7 +3,6 @@
   "pages": [
     "packages",
     "exception-handling",
-    "multithreading",
-    "unit-testing"
+    "multithreading"
   ]
 }

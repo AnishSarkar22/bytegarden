@@ -1,0 +1,219 @@
+---
+title: Mockito
+description: Replacing a class's dependencies with mocks, stubs and spies.
+icon: DramaIcon
+---
+
+- **Mockito** replaces a class's dependencies (database, network, other services) with fake objects, so the test checks only the class itself
+- It works together with [JUnit](/docs/java/testing/junit): JUnit runs the test, Mockito supplies the fake dependencies
+
+## Why mock
+
+- A class often depends on other classes (a repository, an HTTP client). Testing it with the real ones makes the test slow, flaky and dependent on a database or network
+- A **mock** is a fake object created by Mockito that:
+  - returns values you choose (**stubbing**)
+  - records how it was used, so you can check calls (**verification**)
+- By default every method of a mock returns a "zero" value: `null` for objects, `0` for numbers, `false`, an empty collection
+
+## Setup
+
+```xml
+<dependency>
+    <groupId>org.mockito</groupId>
+    <artifactId>mockito-junit-jupiter</artifactId>
+    <version>5.25.0</version>
+    <scope>test</scope>
+</dependency>
+```
+
+- `mockito-junit-jupiter` brings `mockito-core` plus the JUnit 5 extension used below
+
+<Callout type="warn">
+Mockito generates classes with Byte Buddy, which must support your JDK. With an old Mockito on a new JDK (here: Mockito 5.14 on Java 25) mocking fails with `Java 25 (69) is not supported by the current version of Byte Buddy`. The fix is a newer Mockito.
+</Callout>
+
+## Code under test
+
+```java
+public record User(int id, String name) {}   // record: Java 16+
+```
+
+```java
+public interface UserRepository {
+    User findById(int id);
+    void save(User user);
+}
+```
+
+```java
+public class UserNotFoundException extends RuntimeException {
+    public UserNotFoundException(String message) { super(message); }
+}
+```
+
+```java
+public class UserService {
+    private final UserRepository userRepository;
+
+    public UserService(UserRepository userRepository) {   // dependency passed in
+        this.userRepository = userRepository;
+    }
+
+    public User getUserById(int id) {
+        User user = userRepository.findById(id);
+        if (user == null) {
+            throw new UserNotFoundException("User not found with ID: " + id);
+        }
+        return user;
+    }
+
+    public void register(String name) {
+        userRepository.save(new User(0, name));
+    }
+}
+```
+
+- `UserService` receives its `UserRepository` through the constructor (**constructor injection**). That is what lets a test hand it a mock instead of a real database
+
+## Mocks, stubs and verification
+
+```java
+import org.junit.jupiter.api.Test;
+import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.InjectMocks;
+import org.mockito.Mock;
+import org.mockito.junit.jupiter.MockitoExtension;
+
+import static org.junit.jupiter.api.Assertions.*;
+import static org.mockito.ArgumentMatchers.*;
+import static org.mockito.Mockito.*;
+
+@ExtendWith(MockitoExtension.class)   // creates the mocks, no setUp needed
+class UserServiceTest {
+    @Mock
+    private UserRepository userRepository;     // fake repository
+
+    @InjectMocks
+    private UserService userService;           // real service, mock injected
+
+    @Test
+    void getUserById_existingUser_returnsUser() {
+        // Arrange
+        when(userRepository.findById(1)).thenReturn(new User(1, "Alice"));
+
+        // Act
+        User result = userService.getUserById(1);
+
+        // Assert
+        assertNotNull(result);
+        assertEquals("Alice", result.name());
+        verify(userRepository, times(1)).findById(1);
+    }
+}
+```
+
+- `@Mock`: creates a mock of the field's type
+- `@InjectMocks`: creates the real object and injects the mocks into it (constructor first, then setter/field injection)
+- `@ExtendWith(MockitoExtension.class)`: initialises the annotations before each test
+  - The older way is `MockitoAnnotations.openMocks(this)` in a `@BeforeEach`. It works, but the extension is shorter and also turns on **strict stubs** (see gotchas)
+- `when(call).thenReturn(value)`: stubbing
+- `verify(mock, times(1)).method(args)`: checks the call happened exactly once. `times(1)` is the default, so `verify(mock).method(args)` is the same
+
+## Stubbing exceptions and consecutive calls
+
+```java
+@Test
+void getUserById_missingUser_throwsException() {
+    when(userRepository.findById(2)).thenReturn(null);
+
+    UserNotFoundException e = assertThrows(UserNotFoundException.class,
+            () -> userService.getUserById(2));
+
+    assertEquals("User not found with ID: 2", e.getMessage());
+}
+
+@Test
+void getUserById_repositoryFails_propagates() {
+    when(userRepository.findById(anyInt()))
+            .thenThrow(new RuntimeException("Database error"));
+
+    assertThrows(RuntimeException.class, () -> userService.getUserById(1));
+}
+```
+
+- `thenThrow(...)`: the mock throws when called. Use it to test your error handling
+- Chain `thenReturn(a).thenReturn(b)` to return different values on successive calls (the last one repeats)
+- For a `void` method the order is reversed: `doThrow(new IllegalStateException()).when(repo).save(any());`. `when(repo.save(...))` can't compile because `save` returns nothing
+
+## Argument matchers
+
+- `anyInt()`, `anyString()`, `any()`, `eq(value)`: match arguments instead of fixed values
+- If **one** argument uses a matcher, **all** arguments must. Wrap plain values with `eq`: `verify(repo).update(eq(1), anyString())`, not `update(1, anyString())`
+
+## Capturing and `never()`
+
+```java
+@Test
+void register_savesUserWithGivenName() {
+    userService.register("Bob");
+
+    ArgumentCaptor<User> captor = ArgumentCaptor.forClass(User.class);
+    verify(userRepository).save(captor.capture());   // grab what was passed
+    assertEquals("Bob", captor.getValue().name());
+}
+
+@Test
+void register_doesNotLookUpUsers() {
+    userService.register("Bob");
+
+    verify(userRepository, never()).findById(anyInt());
+}
+```
+
+- `ArgumentCaptor` records the argument so you can assert on its fields
+- `never()`, `times(n)`, `atLeastOnce()` control how many calls are expected
+
+## Spy
+
+- A **spy** wraps a *real* object: real methods run, unless you stub them
+- A mock is the opposite: nothing real runs unless you ask for it
+
+```java
+static class Counter {
+    int count;
+
+    int increment() {
+        return ++count;
+    }
+}
+
+@Test
+void spy_callsRealMethodsUntilStubbed() {
+    Counter counter = spy(new Counter());
+
+    assertEquals(1, counter.increment());   // real method ran
+    verify(counter).increment();
+
+    doReturn(100).when(counter).increment();   // now stubbed
+    assertEquals(100, counter.increment());
+}
+```
+
+- Stub a spy with `doReturn(...).when(spy).method()`. `when(spy.method())` would call the real method once while stubbing
+- Prefer mocks. Needing a spy often means the class does too much
+
+## Mock vs spy
+
+| Aspect | **Mock** | **Spy** |
+| --- | --- | --- |
+| **Underlying object** | None, fully fake | A real object |
+| **Unstubbed method** | Returns a default (`null`, `0`, ...) | Runs the real code |
+| **Use for** | Dependencies | Partial overriding of a real object |
+
+## Gotchas
+
+- **Strict stubs:** with `MockitoExtension`, a stub that no code ever uses fails the test with `UnnecessaryStubbingException`. It keeps tests free of dead setup
+- **Unstubbed calls return defaults:** a mock method you forgot to stub returns `null`, which usually shows up as a `NullPointerException` later
+- **Verification uses `equals`:** `verify(repo).save(new User(1, "x"))` passes if the real call used an *equal* `User` (records have `equals`). A class without `equals` would need the same instance or a captor
+- **Final classes:** Mockito 5 can mock `final` classes and methods by default. Older versions needed extra configuration
+- **Mock only the dependencies**, never the class under test. Otherwise you test the mock

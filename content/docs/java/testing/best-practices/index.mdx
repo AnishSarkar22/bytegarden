@@ -1,0 +1,67 @@
+---
+title: Testing Best Practices
+description: How to write tests that are clear, reliable and worth keeping.
+icon: CheckmarkBadge01Icon
+---
+
+## Writing a Test
+
+- **Arrange, Act, Assert:** prepare the data, call the method, check the result. Keep the three parts visible, with a blank line or a comment between them
+
+```java
+@Test
+void add_twoPositives_returnsSum() {
+    Calculator calculator = new Calculator();   // Arrange
+
+    int result = calculator.add(2, 3);          // Act
+
+    assertEquals(5, result);                    // Assert
+}
+```
+
+- **Name tests by behaviour:** `methodName_condition_expectedResult`, like `getUserById_missingUser_throwsException`. When it fails, the name alone tells you what broke
+- **One behaviour per test:** small, focused tests tell you exactly what broke. A test that checks five things only tells you "something is wrong"
+- **Test edge cases:** `null`, empty, zero, negative, maximum values, exceptions. That's where bugs hide (like `isOdd(-3)` in [Testing Basics](/docs/java/testing/testing-basics#a-first-test-in-plain-java))
+
+## Keeping Tests Reliable
+
+- **Independent tests:** no test may rely on another's result or on shared state. The order tests run in is not guaranteed
+- **Remove duplication** with `@BeforeEach` (not with shared mutable state)
+- **Same result every time:** a test that sometimes passes and sometimes fails (a **flaky** test) is worse than none, because people learn to ignore it. Avoid depending on the current time, random numbers, the network or the order of a `HashMap`
+- **Fast:** unit tests should run in milliseconds, so you run them after every change
+
+## What to Test (and What Not To)
+
+- **Test behaviour, not implementation:** check what a method returns or does, not how it does it. A refactoring that keeps behaviour must not break the tests. Don't `verify` every internal call
+- **Test through public methods.** Private methods get tested by the public methods that call them. If a private method feels like it needs its own tests, it may belong in its own class
+- **Don't test the library:** you don't need to check that `ArrayList.add` works. Test your own code
+- **Skip trivial code:** a getter that only returns a field isn't worth its own test
+- **Mock only external dependencies:** databases, APIs, file systems. Don't mock simple value objects or the class under test (see [Mockito](/docs/java/testing/mockito))
+
+## Common Mistakes
+
+- **A test with no assertion.** It passes as long as nothing throws, so it checks almost nothing
+- **Swapping expected and actual.** It's `assertEquals(expected, actual)`. Swapped, the failure message says the opposite of the truth: "expected 7 but was 5" when 5 was the right answer
+- **Catching the exception yourself.** A `try`/`catch` around the code can swallow the error, so the test passes when it shouldn't. Use `assertThrows` (see [JUnit Assertions](/docs/java/testing/junit#assertions))
+- **Testing Java instead of your code:** `assertThrows(ArithmeticException.class, () -> 10 / 0)` tests Java's division, not your method
+- **Only testing the happy path:** if every test uses normal inputs, the edge cases are never checked
+
+## Running Tests Automatically
+
+- **Run in CI** (continuous integration): a server runs every test on every push, so a broken change is caught even if you forgot to run the tests yourself
+- For example, `mvn test` on every push with GitHub Actions:
+
+```yaml
+name: Run JUnit Tests
+on: [push]
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with:
+          java-version: '21'
+          distribution: 'temurin'
+      - run: mvn test
+```

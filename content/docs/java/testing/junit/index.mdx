@@ -1,0 +1,155 @@
+---
+title: JUnit
+description: Writing and running unit tests with JUnit 5.
+icon: TestTube01Icon
+---
+
+- **JUnit** is the library that finds your tests, runs them and reports which passed and which failed. It gives you annotations (to mark tests) and assertions (to check answers)
+- It does the work you'd otherwise do by hand in a plain-Java test (see [Why Use a Testing Library](/docs/java/testing/testing-basics#why-use-a-testing-library))
+- These notes use **JUnit 5**
+
+## Setup
+
+- JUnit 5 = **Platform** (launches tests) + **Jupiter** (the new API and engine) + **Vintage** (runs old JUnit 3/4 tests)
+- Test code goes in `src/test/java`, mirroring the package of the class under test
+- Add the aggregate `junit-jupiter` artifact. It brings both the API (annotations, assertions) and the engine that runs them
+
+```xml
+<dependency>
+    <groupId>org.junit.jupiter</groupId>
+    <artifactId>junit-jupiter</artifactId>
+    <version>5.14.5</version>
+    <scope>test</scope>
+</dependency>
+```
+
+```groovy
+testImplementation 'org.junit.jupiter:junit-jupiter:5.14.5'
+test {
+    useJUnitPlatform()   // Gradle needs this line to run JUnit 5
+}
+```
+
+<Callout type="warn">
+`junit-jupiter-api` alone only lets the tests *compile*. Without the engine (`junit-jupiter-engine`, included in `junit-jupiter`) nothing runs. Also use a recent Maven Surefire plugin (the one that runs tests), because old ones don't detect JUnit 5.
+</Callout>
+
+- Run with `mvn test` or `gradle test`, or the run button in the IDE
+
+## A first test
+
+```java
+public class Calculator {
+    public int add(int a, int b) { return a + b; }
+    public int subtract(int a, int b) { return a - b; }
+    public int divide(int a, int b) { return a / b; }
+}
+```
+
+```java
+import org.junit.jupiter.api.*;
+import static org.junit.jupiter.api.Assertions.*;
+
+class CalculatorTest {
+    private Calculator calculator;
+
+    @BeforeEach
+    void setUp() {
+        calculator = new Calculator();   // fresh object for every test
+    }
+
+    @Test
+    void add_twoPositives_returnsSum() {
+        assertEquals(5, calculator.add(2, 3));   // expected first, actual second
+    }
+}
+```
+
+- A test method is annotated `@Test`. It needs no `public`, no return value (`void`) and no parameters (except for parameterized tests)
+- A test passes if it finishes without throwing. An assertion that fails throws `AssertionFailedError`
+
+## Annotations
+
+| Annotation | Runs |
+| --- | --- |
+| `@Test` | Marks a test method |
+| `@BeforeEach` | Before every test (setup) |
+| `@AfterEach` | After every test (cleanup) |
+| `@BeforeAll` | Once, before all tests in the class. Method must be `static` (unless `@TestInstance(PER_CLASS)`) |
+| `@AfterAll` | Once, after all tests. Same `static` rule |
+| `@Disabled("reason")` | Skips the test (reported as skipped) |
+| `@Timeout(2)` | Fails the test if it takes longer than 2 seconds |
+| `@DisplayName("...")` | Readable name in reports |
+
+- JUnit 4 names are different: `@Before`, `@After`, `@BeforeClass`, `@AfterClass`, `@Ignore`. They are not recognised by Jupiter
+- By default JUnit creates a **new instance of the test class for every test method**, so instance fields are not shared between tests. That is why a field set in `@BeforeEach` is always fresh
+
+## Assertions
+
+- `assertEquals(expected, actual)`: equal values (uses `equals`)
+- `assertTrue(condition)` / `assertFalse(condition)`
+- `assertNull(x)` / `assertNotNull(x)`
+- `assertSame(a, b)`: same object (`==`)
+- `assertArrayEquals(expectedArray, actualArray)`: compares contents, not references
+- `assertThrows(Type.class, executable)`: the code must throw that type (or a subclass). It also *returns* the exception so you can check the message
+
+```java
+@Test
+void divide_byZero_throwsArithmeticException() {
+    ArithmeticException e = assertThrows(ArithmeticException.class,
+            () -> calculator.divide(10, 0));
+    assertEquals("/ by zero", e.getMessage());
+}
+```
+
+<Callout type="warn">
+Do not put a literal like `10 / 0` inside the lambda and call it a test of your code. Call the method of the class under test (`calculator.divide(10, 0)`), otherwise you are testing Java, not your method.
+</Callout>
+
+- `assertAll(...)` runs several assertions and reports **all** failures, not just the first
+- An optional last argument is the failure message: `assertEquals(5, result, "add(2, 3)")`
+
+## Parameterized tests
+
+- Run the same test with different inputs. Needs the same `junit-jupiter` artifact (it includes `junit-jupiter-params`)
+- Use `@ParameterizedTest` instead of `@Test`, plus a source:
+  - `@ValueSource(ints = {1, 2, 3})`: a single argument per run
+  - `@CsvSource({"2,3,5", "4,5,9"})`: several arguments per run, as CSV rows
+  - `@MethodSource("name")`: arguments from a `static` method returning a `Stream`
+
+```java
+@ParameterizedTest
+@CsvSource({"2,3,5", "4,5,9", "10,20,30"})
+void add_manyInputs_returnsSum(int a, int b, int expected) {
+    assertEquals(expected, calculator.add(a, b));
+}
+
+@ParameterizedTest
+@ValueSource(ints = {1, 2, 3})
+void subtractZero_returnsSame(int n) {
+    assertEquals(n, calculator.subtract(n, 0));
+}
+```
+
+- Each row is reported as its own test, so one failing row doesn't hide the others
+
+## Timeout and disabling
+
+```java
+@Test
+@Timeout(2)   // seconds. Fails if the test takes longer
+void fast_finishesInTime() throws InterruptedException {
+    Thread.sleep(100);
+}
+
+@Test
+@Disabled("not ready")
+void skipped() {}
+```
+
+- A test that calls `Thread.sleep` must declare `throws InterruptedException`
+
+## Test suites
+
+- A suite groups several test classes into one run. In JUnit 5 it needs the extra `junit-platform-suite` dependency, then `@Suite` with `@SelectClasses` (pick classes) or `@SelectPackages` (pick packages)
+- Most projects don't need one: `mvn test` already runs every test class

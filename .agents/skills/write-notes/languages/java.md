@@ -17,6 +17,7 @@ The groups follow the course route, the order a learner reads them in (the route
 - `data-memory/`: arrays, sorting, stack and heap memory, strings, regular expressions
 - `oop/`: introduction to OOP, classes and objects, constructors, data hiding, inheritance, polymorphism, abstraction, interfaces, relationships
 - `advanced/`: packages, exception handling, multithreading
+- `testing/`: testing basics, JUnit, Mockito, test-driven development, best practices
 - `under-the-hood/`: JVM, garbage collection
 - `practice/`: standalone practice problems (no note)
 
