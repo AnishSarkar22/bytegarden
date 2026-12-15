@@ -2,5 +2,3 @@ PDF: [Ann,30, Bob,25]
 CSV: Ann,30;Bob,25
 XLSX: 2 rows
 JSON: [Ann,30, Bob,25]
-[Al, Bob, Cara]
-[Cara, Bob, Al]

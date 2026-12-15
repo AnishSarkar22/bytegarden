@@ -1,6 +1,4 @@
-// Strategy: formats live in their own classes, and a lambda is a strategy when it fits in one method.
-import java.util.ArrayList;
-import java.util.Comparator;
+// Strategy: each format is its own class, and a lambda is a strategy when it fits in one method.
 import java.util.List;
 
 public class StrategyDemo {
@@ -19,18 +17,6 @@ public class StrategyDemo {
         // ExportStrategy has one abstract method, so a lambda is a strategy
         exporter.setStrategy(data -> System.out.println("JSON: " + data));
         exporter.export(rows);
-
-        // Comparator is the JDK's Strategy: List.sort is the Context
-        List<String> names = new ArrayList<>(List.of("Cara", "Al", "Bob"));
-        names.sort(Comparator.comparing(String::length)); // lambda-style strategy
-        System.out.println(names); // [Al, Bob, Cara]
-        names.sort(new Comparator<String>() {              // pre-Java 8 style, same strategy
-            @Override
-            public int compare(String a, String b) {
-                return b.compareTo(a);
-            }
-        });
-        System.out.println(names); // [Cara, Bob, Al]
     }
 }
 

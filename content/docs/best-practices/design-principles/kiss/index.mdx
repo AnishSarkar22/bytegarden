@@ -44,10 +44,6 @@ You can't remove essential complexity. You can avoid the accidental kind.
 - In IntelliJ, SonarQube for IDE (formerly SonarLint) flags methods above the limit.
 - Also count how many files you must read to understand one feature. A ten-class design can score well method by method and still be hard to follow.
 
-## In the JDK
-
-`Optional<T>` keeps one idea explicit: a result may be absent. In `KissSimple.java`, `findEmail(emails, 1).map(String::toUpperCase).orElse("unknown")` shows both the success path and the fallback.
-
 <Callout>
 Simple does not mean short. A few well-named methods can be easier to follow than one dense method.
 </Callout>

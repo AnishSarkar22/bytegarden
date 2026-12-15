@@ -1,17 +1,14 @@
-// LSP fix: a narrower contract (area) that both shapes can honour, and Flyable only for birds that fly.
-import java.util.List;
-
+// LSP fix: both shapes promise only area(), and only birds that can fly implement Flyable.
 public class LspShapes {
     public static void main(String[] args) {
-        List<Shape> shapes = List.of(new Rect(5, 4), new Sq(5));
+        Shape[] shapes = { new Rect(5, 4), new Sq(5) };
         for (Shape shape : shapes) {
-            System.out.println(shape + " area: " + shape.area());
+            System.out.println("area: " + shape.area());
         }
 
-        Sparrow sparrow = new Sparrow();
-        Penguin penguin = new Penguin();
-        System.out.println(sparrow.name() + ": " + sparrow.fly()); // Sparrow: flaps
-        System.out.println(penguin.name() + " cannot fly: it is not Flyable");
+        Flyable sparrow = new Sparrow();
+        System.out.println(sparrow.fly()); // flaps
+        // Flyable penguin = new Penguin(); // does not compile: a Penguin is not Flyable
     }
 }
 
@@ -19,38 +16,33 @@ interface Shape {
     int area();
 }
 
-record Rect(int width, int height) implements Shape {
-    public int area() {
-        return width * height;
+class Rect implements Shape {
+    private final int width;
+    private final int height;
+
+    Rect(int width, int height) {
+        this.width = width;
+        this.height = height;
     }
+
+    public int area() { return width * height; }
 }
 
-record Sq(int side) implements Shape {
-    public int area() {
-        return side * side;
-    }
-}
+class Sq implements Shape {
+    private final int side;
 
-interface Bird {
-    String name();
+    Sq(int side) { this.side = side; }
+
+    public int area() { return side * side; }
 }
 
 interface Flyable {
     String fly();
 }
 
-class Sparrow implements Bird, Flyable {
-    public String name() {
-        return "Sparrow";
-    }
-
-    public String fly() {
-        return "flaps";
-    }
+class Sparrow implements Flyable {
+    public String fly() { return "flaps"; }
 }
 
-class Penguin implements Bird { // no fly() to break
-    public String name() {
-        return "Penguin";
-    }
+class Penguin { // no fly() to break
 }

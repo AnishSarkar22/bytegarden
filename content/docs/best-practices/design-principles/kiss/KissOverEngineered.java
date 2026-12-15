@@ -1,4 +1,4 @@
-// Over-engineering: a plugin framework for a report that ships with the application.
+// Over-engineering: an interface, two plugins, a registry and an engine just to print two lines.
 import java.util.ArrayList;
 import java.util.List;
 
@@ -6,7 +6,7 @@ public class KissOverEngineered {
     public static void main(String[] args) {
         PluginRegistry registry = new PluginRegistry();
         registry.register(new TitlePlugin());
-        registry.register(new TotalPlugin(List.of(10, 20, 30)));
+        registry.register(new TotalPlugin(60));
         System.out.println(new ReportEngine(registry).run());
     }
 }
@@ -22,14 +22,14 @@ class TitlePlugin implements ReportPlugin {
 }
 
 class TotalPlugin implements ReportPlugin {
-    private final List<Integer> values;
+    private final int total;
 
-    TotalPlugin(List<Integer> values) {
-        this.values = values;
+    TotalPlugin(int total) {
+        this.total = total;
     }
 
     public String render() {
-        return "Total: " + values.stream().mapToInt(Integer::intValue).sum();
+        return "Total: " + total;
     }
 }
 
@@ -53,10 +53,10 @@ class ReportEngine {
     }
 
     String run() {
-        StringBuilder out = new StringBuilder();
+        String report = "";
         for (ReportPlugin plugin : registry.all()) {
-            out.append(plugin.render()).append('\n');
+            report = report + plugin.render() + "\n";
         }
-        return out.toString().trim();
+        return report.trim();
     }
 }

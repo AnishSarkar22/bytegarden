@@ -30,13 +30,13 @@ Every new payment method adds a branch to `PaymentProcessor` in `OcpIfElse.java`
 
 Ask what actually varies. Here it is *how the payment is performed*. The workflow around it (take an amount, pay it) is stable. Put the varying part behind an interface and keep the workflow separate.
 
-In `OcpStrategy.java`, crypto is a new class and `PaymentProcessor` is not touched. A lambda also works, because `PaymentStrategy` has one abstract method.
+In `OcpStrategy.java`, crypto is a new class and `PaymentProcessor` is not touched.
 
 <include meta='tab="OcpStrategy.java"'>./OcpStrategy.java</include>
 
 <include lang="text" meta='tab="OcpStrategy.java"'>./OcpStrategy.out</include>
 
-The last two lines are the same idea in the JDK: `List.sort` is fixed, and the `Comparator` you pass in is the strategy.
+The same idea is in the JDK: `List.sort` is fixed, and the `Comparator` you pass in is the strategy.
 
 ## Two patterns that apply it
 

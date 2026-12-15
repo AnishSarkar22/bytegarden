@@ -20,7 +20,7 @@ A `PoolManager` creates a connection pool lazily. Tested with one thread, it wor
 
 The cause is **check-then-act**: `if (instance == null)` and `instance = new ...` are two separate steps, so another thread can run between them. One thread never interleaves with itself, which is why single-threaded tests pass.
 
-`LazyRace.java` makes the constructor slow, so the race is easy to hit.
+`LazyRace.java` makes the constructor slow, so the race is easy to hit. If the race happens, "Pool created" prints twice.
 
 <include meta='tab="LazyRace.java"'>./LazyRace.java</include>
 
@@ -81,7 +81,7 @@ The holder idiom puts the instance in a private nested class. The JVM initialise
 ## Why enum wins
 
 1. **Atomic initialisation:** the JVM initialises an enum class once, under the class-initialisation lock.
-2. **Serialisation:** an enum is serialised by name, so deserialising never creates a second instance, and no `readResolve()` is needed. The output above shows `Eager` failing and the enum surviving.
+2. **Serialisation:** an enum is serialised by name, so deserialising never creates a second instance, and no `readResolve()` is needed. A `Serializable` class like `Eager` gets a second instance unless it adds `readResolve()`.
 3. **Reflection:** `Constructor.newInstance()` refuses to create enum objects (`Cannot reflectively create enum objects`), while a `private` constructor of a normal class can be forced open with `setAccessible(true)`.
 
 ```java

@@ -18,7 +18,7 @@ Here, `Worker` is the remote with every button, and a robot has no use for the "
 
 ## The problem
 
-`Worker` requires five methods. A robot supports only two. Throwing `UnsupportedOperationException` in the other three lets the code compile and moves the failure to run time: a scheduler that sees only `Worker` cannot know that `eat()` will blow up.
+`Worker` requires three methods. A robot supports only one. Throwing `UnsupportedOperationException` in the other two lets the code compile and moves the failure to run time: code that sees only `Worker` cannot know that `eat()` will blow up.
 
 <include meta='tab="IspFat.java"'>./IspFat.java</include>
 
@@ -26,7 +26,7 @@ Here, `Worker` is the remote with every button, and a robot has no use for the "
 
 ## The fix: split by role
 
-Make one small interface per capability that a client actually needs. A human implements all of them. A robot implements two. A lunch scheduler asks for `Eatable`, so passing a robot is a **compile error**, not a surprise.
+Make one small interface per capability that a client actually needs. A human implements all of them. A robot implements only `Workable`. The `lunch` method asks for `Eatable`, so passing a robot is a **compile error**, not a surprise.
 
 In `IspRoles.java`, the commented-out line is the one that no longer compiles.
 
@@ -37,11 +37,11 @@ In `IspRoles.java`, the commented-out line is the one that no longer compiles.
 ## Migrating safely
 
 1. Add the small interfaces next to the old one.
-2. Keep the old `Worker` as a bundle that extends all five, so existing callers still compile (see the end of `IspRoles.java`).
+2. Keep the old `Worker` as a bundle that extends all the small ones, so existing callers still compile.
 3. Change callers to ask for the narrow type they need.
 4. When nothing needs `Worker` any more, move the robot off it.
 
-A change to `Eatable` then does not touch code that only handles timesheets.
+A change to `Eatable` then does not touch code that only needs `Workable`.
 
 ## In the JDK
 

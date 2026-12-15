@@ -34,7 +34,7 @@ The exporter never knows the format. Adding a fourth format is **one new class**
 
 If the strategy interface has a **single abstract method**, a lambda is a valid strategy and no new class is needed. In `StrategyDemo.java`, the JSON exporter is a one-line lambda.
 
-`Comparator` is the JDK's Strategy: `List.sort()` is the Context, and the comparator is the injected algorithm. The same sort with a lambda-style comparator and with a pre-Java 8 anonymous class is in the example.
+`Comparator` is the JDK's Strategy: `List.sort()` is the Context, and the comparator is the injected algorithm.
 
 <include meta='tab="StrategyDemo.java"'>./StrategyDemo.java</include>
 

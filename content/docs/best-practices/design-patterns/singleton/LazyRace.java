@@ -1,19 +1,15 @@
-// A lazy Singleton with no synchronisation: a slow constructor makes the race easy to see.
-import java.util.concurrent.CountDownLatch;
-import java.util.concurrent.atomic.AtomicInteger;
-
+// A lazy Singleton with no synchronisation: two threads can each create their own instance.
 public class LazyRace {
-    static final AtomicInteger created = new AtomicInteger();
 
     static class PoolManager {
         private static PoolManager instance;
 
         private PoolManager() {
-            created.incrementAndGet();
+            System.out.println("Pool created");
             try {
                 Thread.sleep(100); // simulates opening real connections
             } catch (InterruptedException e) {
-                Thread.currentThread().interrupt();
+                // ignored in this demo
             }
         }
 
@@ -26,23 +22,13 @@ public class LazyRace {
     }
 
     public static void main(String[] args) throws InterruptedException {
-        CountDownLatch start = new CountDownLatch(1);
-        Runnable task = () -> {
-            try {
-                start.await(); // release both threads at the same moment
-            } catch (InterruptedException e) {
-                return;
-            }
-            PoolManager.getInstance();
-        };
+        Runnable task = () -> PoolManager.getInstance();
         Thread t1 = new Thread(task);
         Thread t2 = new Thread(task);
         t1.start();
         t2.start();
-        start.countDown();
         t1.join();
         t2.join();
-        // Usually 2, but a race is never guaranteed to happen: that is the point
-        System.out.println("Pools created: " + created.get());
+        // Usually prints "Pool created" twice, but a race is never guaranteed: that is the point
     }
 }

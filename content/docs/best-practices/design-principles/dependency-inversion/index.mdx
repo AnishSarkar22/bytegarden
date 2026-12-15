@@ -14,7 +14,7 @@ High-level business logic and low-level details should both depend on abstractio
 
 Think of a lamp and a wall socket. The lamp doesn't need to know whether its electricity comes from solar panels or a power plant. It just needs a socket that supplies power. If the power source changes, you don't have to redesign the lamp.
 
-Here, `ReportService` is the lamp and `ReportRepository` is the socket. MySQL or an in-memory fake is the power source.
+Here, `ReportService` is the lamp and `ReportRepository` is the socket. MySQL or a fake is the power source.
 
 ## The problem
 
@@ -26,7 +26,7 @@ Here, `ReportService` is the lamp and `ReportRepository` is the socket. MySQL or
 
 ## The fix
 
-Define a business-facing `ReportRepository` interface and pass an implementation into the constructor. Production gets MySQL, tests get an in-memory version, and **no line inside `ReportService` changes**.
+Define a business-facing `ReportRepository` interface and pass an implementation into the constructor. Production gets MySQL, tests get a fake one, and **no line inside `ReportService` changes**.
 
 <include meta='tab="DipAfter.java"'>./DipAfter.java</include>
 

@@ -1,14 +1,10 @@
-// DIP applied: ReportService depends on a contract it owns, and the implementation is injected.
-import java.util.Map;
-
+// DIP applied: ReportService depends on an interface, and the implementation is passed in.
 public class DipAfter {
     public static void main(String[] args) {
-        // production wiring
         ReportService production = new ReportService(new MySqlReportRepository());
         System.out.println(production.generate("R-1"));
 
-        // test wiring: same ReportService, no database
-        ReportService test = new ReportService(new InMemoryReportRepository(Map.of("R-1", "Fake report")));
+        ReportService test = new ReportService(new FakeReportRepository()); // no database needed
         System.out.println(test.generate("R-1"));
     }
 }
@@ -24,22 +20,16 @@ class MySqlReportRepository implements ReportRepository {
     }
 }
 
-class InMemoryReportRepository implements ReportRepository {
-    private final Map<String, String> reports;
-
-    InMemoryReportRepository(Map<String, String> reports) {
-        this.reports = reports;
-    }
-
+class FakeReportRepository implements ReportRepository {
     public String find(String id) {
-        return reports.get(id);
+        return "Fake report";
     }
 }
 
 class ReportService {
     private final ReportRepository repository;
 
-    ReportService(ReportRepository repository) { // injected from outside
+    ReportService(ReportRepository repository) { // passed in from outside
         this.repository = repository;
     }
 
