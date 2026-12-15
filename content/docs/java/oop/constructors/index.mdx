@@ -176,6 +176,32 @@ Member(String name) {
   You hand a clerk a form with only your name on it. They fill in the usual age and pass it on. The next clerk fills in the usual college and passes it on. The last one has every detail and does the actual saving.
 </Callout>
 
+### Which Constructor Gets Called
+
+The values in the brackets decide, the same way as with `new`:
+
+| You write              | It calls                            |
+| ---------------------- | ----------------------------------- |
+| **`this()`**           | `Student()`, the one with no parameters |
+| **`this("Riya")`**     | `Student(String name)`              |
+| **`this("Riya", 20)`** | `Student(String name, int age)`     |
+
+- An empty `this()` is useful when the no-argument constructor does some setup the others need too:
+
+```java
+Student() {
+    college = "Not joined yet";
+}
+
+Student(String name) {
+    this();             // run Student() first
+    this.name = name;   // then set the name
+}
+```
+
+- `new Student("Riya")` now has both: the name `Riya` and the college `Not joined yet`
+- Don't mix up `this()` and `this.name`: with **brackets** it calls a constructor, with a **dot** it gets a field or method of the current object
+
 ### The Order It Runs In
 
 A chain can have several steps (`ConstructorChaining.java`, below). `new Student()` goes down the chain, then comes back up:
