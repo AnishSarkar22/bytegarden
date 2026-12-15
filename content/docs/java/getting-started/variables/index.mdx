@@ -23,9 +23,47 @@ icon: VariableIcon
   boolean isValid;
   ```
 
+## Kinds of Variables
+
+Where you declare a variable decides **who it belongs to**: an object, the class or a method.
+
+- **Instance field** (or instance variable): declared in a class, outside any method. Every object gets its own
+- **Static field** (or static variable): declared in the same place, but with `static`. There is only one, shared by the whole class (see [Static](/docs/java/oop/static#static-variable), later)
+- **Local variable:** declared inside a method. Every call to the method gets a new one. Parameters are local variables too
+
+| Aspect           | Instance field                                    | Static field                                                  | Local variable                              |
+| ---------------- | ------------------------------------------------- | ------------------------------------------------------------- | ------------------------------------------- |
+| **Belongs to**   | One object                                        | The class                                                     | One method call                             |
+| **Lives until**  | Its object is garbage collected                   | The class is unloaded, usually when the program ends          | Its method or `{ }` block ends              |
+| **Used as**      | `s1.name`                                         | `Student.count`                                               | `letters`, only inside its own block        |
+| **Use it when**  | The value is different for each object            | Everyone shares the same value                                | You only need it while the method runs      |
+
+- Where each kind is stored is covered later, in [Stack and Heap Memory](/docs/java/data-memory/memory#where-each-kind-of-variable-lives)
+
+All three in one class (`VariableKinds.java`, below). Each student keeps their own `name`, but both change the same `count`:
+
+<include meta='tab="VariableKinds.java"'>./VariableKinds.java</include>
+
+<include lang="text" meta='tab="Output"'>./VariableKinds.out</include>
+
+### Scope of a Local Variable
+
+- **Scope** means the part of the code where a variable can be used
+- A local variable works only from the line that declares it to the end of the `{ }` block it's in. Outside that, Java doesn't know the name:
+
+```java
+for (int i = 0; i < 3; i++) {
+    int square = i * i;
+}
+System.out.println(square);   // error: cannot find symbol
+```
+
+- The same goes for methods: one method can't use another method's local variables. Pass the value as a parameter or return it instead
+- If you need the variable after the block, declare it **before** the block
+
 ## Default Values
 
-- A **local variable** (declared inside a method, like `main`) has **no default value**. You must give it a value before you use it, or the code doesn't compile:
+- A **local variable** has **no default value**. You must give it a value before you use it, or the code doesn't compile:
 
 ```java
 int count;
@@ -44,7 +82,7 @@ if (args.length > 0) { x = 1; }
 System.out.println(x);       // error: variable x might not have been initialized
 ```
 
-- **Fields** (variables declared in a class, outside any method) and **array elements** are different. Java gives them a default value, based on their type:
+- **Fields** and **array elements** are different. Java gives them a default value, based on their type:
 
 | Type                                                          | Default value                      |
 | ------------------------------------------------------------- | ---------------------------------- |
@@ -54,7 +92,7 @@ System.out.println(x);       // error: variable x might not have been initialize
 | **`char`**                                                    | `'\u0000'` (the character number 0) |
 | **Any object type** (`String`, arrays, `Integer`, your own classes) | `null`                       |
 
-- This is true for both kinds of field: instance variables (one per object) and static variables (one per class)
+- This is true for both instance and static fields
 - An array's elements get defaults even when the array variable itself is local: after `int[] a = new int[2];`, `a[0]` is `0`
 
 ## Final Keyword
