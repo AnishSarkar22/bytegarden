@@ -1,0 +1,63 @@
+---
+title: Simple Factory
+description: Move object creation into one method, so callers don't name concrete classes.
+icon: Store01Icon
+---
+
+<Callout title="Rule">
+Put the decision of which class to create into one method, so callers ask for a type and never use `new` on a concrete class.
+</Callout>
+
+Simple Factory is an **idiom**, not one of the GoF patterns. It is the starting point for [Factory Method](/docs/best-practices/design-patterns/factory-method).
+
+## In real life
+
+Think of a coffee counter. You say "latte" and the counter decides how to make it. You don't need to know which machine or which steps are used.
+
+Here, `NotificationFactory` is the counter. You say `"email"` or `"sms"`, and it hands you the right object.
+
+## The problem
+
+Every place that sends a notification writes `new EmailNotification()` or `new SmsNotification()` itself. Each caller has to know every concrete class, and when the way of creating one changes, you edit every caller.
+
+## The structure
+
+| **Role**            | **Here**                                  | **Job**                                         |
+| ------------------- | ----------------------------------------- | ----------------------------------------------- |
+| **Factory**         | `NotificationFactory`                     | One method that decides which class to create   |
+| **Product**         | `Notification`                            | The interface callers work with                 |
+| **ConcreteProduct** | `EmailNotification`, `SmsNotification`    | The actual objects                              |
+
+The caller uses only `Notification`. It never names `EmailNotification`, so it keeps working when the concrete class changes.
+
+<include meta='tab="SimpleFactoryDemo.java"'>./SimpleFactoryDemo.java</include>
+
+<include lang="text" meta='tab="SimpleFactoryDemo.java"'>./SimpleFactoryDemo.out</include>
+
+## The cost
+
+Adding Push means **editing** `create()`: a new `case`. The factory is not closed for modification, so it breaks [Open/Closed](/docs/best-practices/design-principles/open-closed). The commented line in the example marks that edit.
+
+[Factory Method](/docs/best-practices/design-patterns/factory-method) removes that edit by moving the choice into subclasses.
+
+## Common mistakes
+
+- **A `String` type has no compile-time check.** `"emial"` compiles and fails at run time. An `enum` as the parameter catches the typo earlier.
+- **An unknown type must fail loudly.** Throw an exception, as the example does. Returning `null` just moves the failure to the caller.
+- **Keep the factory small.** It creates objects. It should not hold business logic.
+
+## In the JDK
+
+`Integer.valueOf(int)` and `List.of(...)` are **static factory methods**: the caller asks for a value and the method decides which object to return. They are close to this idiom, but not an exact match, because they do not switch on a type name.
+
+## When to use it
+
+| **Situation**                                         | **Use**                                    |
+| ----------------------------------------------------- | ------------------------------------------ |
+| The class depends on a run-time value, few types      | Simple Factory                             |
+| New types keep arriving, and editing the factory hurts | [Factory Method](/docs/best-practices/design-patterns/factory-method) |
+| Only one class is ever created                        | A plain `new`                              |
+
+<Callout>
+Don't build a factory for a class that is created in one place and never changes. A plain `new` is clearer.
+</Callout>

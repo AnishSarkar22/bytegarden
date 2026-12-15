@@ -2,6 +2,7 @@
   "title": "Design patterns",
   "pages": [
     "singleton",
+    "simple-factory",
     "factory-method",
     "abstract-factory",
     "builder",
