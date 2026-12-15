@@ -61,6 +61,17 @@ A class with no constructor of its own, so `new Rectangle()` uses the default on
 
 <include lang="text" meta='tab="Output"'>./RectangleTest.out</include>
 
+## Parameterized Constructor
+
+- Takes values in the brackets and puts them in the fields, so the object is set up in one line: `new Rectangle(10.5, 5.5)`
+- The parameters usually have the same names as the fields. `this.length = length` means "put the parameter `length` into this object's field `length`"
+
+The same `Rectangle` with a parameterized constructor (`RectangleParameterized.java`, below). The results are the same, but there are no separate lines to set the fields:
+
+<include meta='tab="RectangleParameterized.java"'>./RectangleParameterized.java</include>
+
+<include lang="text" meta='tab="Output"'>./RectangleParameterized.out</include>
+
 ## Default vs Parameterized: When to Use Which
 
 - Ask: can the object make sense without being given any values?

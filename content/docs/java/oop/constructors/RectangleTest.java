@@ -1,8 +1,7 @@
-// program to calculate the area and perimeter of a rectangle and also to check if it is a square or not using default constructor
-
+// Default constructor: Rectangle has no constructor of its own, so the fields are set one by one
 class Rectangle {
-    public double length;    // default value: 0.0
-    public double breadth;   // default value: 0.0
+    public double length;  // default value: 0.0
+    public double breadth; // default value: 0.0
 
     public double area() {
         return length * breadth;
@@ -13,64 +12,18 @@ class Rectangle {
     }
 
     public boolean isSquare() {
-        if (length == breadth)
-            return true;
-        else
-            return false;
+        return length == breadth;
     }
 }
 
 public class RectangleTest {
     public static void main(String[] args) {
-        Rectangle r = new Rectangle();
+        Rectangle r = new Rectangle(); // the compiler's default constructor
         r.length = 10.5;
         r.breadth = 5.5;
 
-        System.out.println("Area" + r.area());
-        System.out.println("Perimeter" + r.perimeter());
-
-        System.out.println("Is it a Square" + r.isSquare());
+        System.out.println("Area: " + r.area());              // Area: 57.75
+        System.out.println("Perimeter: " + r.perimeter());    // Perimeter: 32.0
+        System.out.println("Is it a square? " + r.isSquare()); // Is it a square? false
     }
 }
-
-
-
-
-
-
-
-// The below is the code for the same program using parameterized constructor
-
-// class Rectangle {
-// public double length;
-// public double breadth;
-
-// // Parameterized constructor
-// public Rectangle(double length, double breadth) {
-// this.length = length;
-// this.breadth = breadth;
-// }
-
-// public double area() {
-// return length * breadth;
-// }
-
-// public double perimeter() {
-// return 2 * (length + breadth);
-// }
-
-// public boolean isSquare() {
-// return length == breadth;
-// }
-// }
-
-// public class P1 {
-// public static void main(String[] args) {
-// // Using the parameterized constructor
-// Rectangle r = new Rectangle(10.5, 5.5);
-
-// System.out.println("Area: " + r.area());
-// System.out.println("Perimeter: " + r.perimeter());
-// System.out.println("Is it a Square? " + r.isSquare());
-// }
-// }
