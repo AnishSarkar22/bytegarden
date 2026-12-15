@@ -1,0 +1,137 @@
+---
+title: OOD Fundamentals
+description: Encapsulation, abstraction, inheritance, polymorphism and composition, plus patterns, UML and the anti-patterns to avoid.
+icon: ModernTvIcon
+---
+
+Object-oriented design (OOD) solves a problem by building a system of cooperating objects. Each object has a clear job, hides how it does it, and talks to the others through a small interface. The goal is a design that is modular, easy to change and easy to understand.
+
+This note covers the five core ideas, the patterns built on them, the UML diagrams used to draw them, and the traps that come with them. For the language details, see [Introduction to OOP](/docs/java/oop/introduction).
+
+## The five core concepts
+
+### Encapsulation
+
+Bundle data and the methods that work on it in one class, and hide the data. Outside code can't set the state directly, so every change goes through a method that can protect the rules.
+
+- Fields are `private`. Methods are the only way in.
+- The class keeps its **invariants** (for example, "fuel never goes negative") in one place.
+
+In `Encapsulation.java` below, nobody can set `speed` or `fuel` directly. `accelerate()` refuses a change the car can't afford.
+
+<include meta='tab="Encapsulation.java"'>./Encapsulation.java</include>
+
+<include lang="text" meta='tab="Encapsulation.java"'>./Encapsulation.out</include>
+
+### Abstraction
+
+Show what an object does and hide how. Callers work with a simple idea (`Animal`, which can `makeSound()`), not with the details of each kind.
+
+- In Java, an `abstract` class or an `interface` is the usual tool.
+- The more of the detail you hide, the more freely you can change it.
+
+### Polymorphism
+
+One interface, many behaviours. Code written against `Animal` works with a `Dog`, a `Cat` or a class that doesn't exist yet, and the runtime picks the method of the actual object.
+
+`AbstractionPolymorphism.java` shows both ideas together: `describe()` knows only `Animal`.
+
+<include meta='tab="AbstractionPolymorphism.java"'>./AbstractionPolymorphism.java</include>
+
+<include lang="text" meta='tab="AbstractionPolymorphism.java"'>./AbstractionPolymorphism.out</include>
+
+### Inheritance
+
+A class reuses the fields and methods of a parent and adds its own. It models an **is-a** relationship: a `Car` is a `Vehicle`.
+
+- Shared code lives in the parent, so it is written once.
+- A child is tied to its parent. Changing the parent can break every child.
+
+### Composition
+
+A class is built from other objects and uses them. It models a **has-a** relationship: a `Library` has `Book`s.
+
+- It is more flexible than inheritance: the parts can be swapped, and there is no tight link to a parent class.
+- Prefer composition when the relationship isn't truly "is a".
+
+`InheritanceVsComposition.java` shows both. `Car` and `Bike` extend `Vehicle`, while `Library` holds a list of `Book`s.
+
+<include meta='tab="InheritanceVsComposition.java"'>./InheritanceVsComposition.java</include>
+
+<include lang="text" meta='tab="InheritanceVsComposition.java"'>./InheritanceVsComposition.out</include>
+
+<Callout title="Rule">
+Favour composition over inheritance. Use inheritance only when the child really is a kind of the parent and can be used everywhere the parent can.
+</Callout>
+
+| **Concept**   | **Question it answers**        | **Java tool**                  |
+| ------------- | ------------------------------ | ------------------------------ |
+| Encapsulation | Who may change this state?     | `private` fields, methods      |
+| Abstraction   | What does the caller need?     | `abstract` class, `interface`  |
+| Inheritance   | What do these types share?     | `extends`                      |
+| Polymorphism  | Which behaviour runs?          | Overriding, interfaces         |
+| Composition   | What is this object made of?   | Fields that hold other objects |
+
+## Design patterns
+
+A design pattern is a proven solution to a problem that keeps coming back, with a name so people can talk about it. Patterns are grouped by what they deal with.
+
+| **Group**      | **Deals with**                       | **Examples**                                     |
+| -------------- | ------------------------------------ | ------------------------------------------------ |
+| **Creational** | How objects are created              | Singleton, Factory Method                        |
+| **Structural** | How objects are put together         | Adapter, Composite                               |
+| **Behavioral** | How objects communicate              | Observer, Strategy                               |
+
+- **Singleton:** one instance of a class, with one global access point.
+- **Factory Method:** an interface for creating an object, where subclasses decide which class to create.
+- **Adapter:** converts one interface into another that the client expects, so incompatible classes can work together.
+- **Composite:** builds tree structures of objects, so a single object and a group of them are treated the same way.
+- **Observer:** when one object changes state, all its dependents are notified automatically.
+- **Strategy:** a family of interchangeable algorithms, so the algorithm can vary independently of the client.
+
+`StrategyAndObserver.java` shows the last two in a few lines each.
+
+<include meta='tab="StrategyAndObserver.java"'>./StrategyAndObserver.java</include>
+
+<include lang="text" meta='tab="StrategyAndObserver.java"'>./StrategyAndObserver.out</include>
+
+<Callout type="warn">
+Singleton is the most overused pattern. A global instance is hidden shared state, which makes code harder to test. Reach for it only when exactly one instance is truly required.
+</Callout>
+
+## UML diagrams
+
+UML (Unified Modeling Language) gives teams a shared way to draw a design before, or while, building it.
+
+| **Diagram**  | **Shows**                                           | **Use it to**                               |
+| ------------ | --------------------------------------------------- | ------------------------------------------- |
+| **Class**    | Classes, attributes, methods and relationships      | Plan how data and behaviour are organised   |
+| **Sequence** | Messages between objects, in time order             | Understand one flow, such as a checkout     |
+| **State**    | The states of one object and the events that move it | Design things like an order or a connection |
+
+## Common challenges
+
+- **Over-engineering:** designing for future needs that may never come.
+  - *Impact:* code that is harder to read, maintain and extend.
+  - *Fix:* build for the current requirements. Add extensibility when there is a clear need.
+- **Rigid design:** not foreseeing change, so every change is painful.
+  - *Fix:* apply SOLID and patterns that keep the parts loosely coupled.
+- **Encapsulation cost:** extra layers of abstraction can slow hot paths.
+  - *Fix:* use it judiciously, and measure before optimising.
+- **Wrong level of abstraction:** too much hides what the code does, too little duplicates code.
+  - *Fix:* abstract what the problem domain really names.
+
+## Anti-patterns
+
+| **Anti-pattern**   | **What it is**                                                       |
+| ------------------ | -------------------------------------------------------------------- |
+| **God Object**     | One class takes on too many responsibilities (breaks SRP)            |
+| **Spaghetti code** | Tangled control flow that is hard to follow and maintain             |
+| **Lava flow**      | Dead code and obsolete design that nobody dares to remove            |
+| **Object orgy**    | Classes share data and methods freely: tight coupling, no encapsulation |
+
+`GodObject.java` shows the first one. `ShopManager` prices, mails and saves, and the fix gives each reason to change its own class. See [Functions and Single Responsibility](/docs/best-practices/clean-code/functions-srp).
+
+<include meta='tab="GodObject.java"'>./GodObject.java</include>
+
+<include lang="text" meta='tab="GodObject.java"'>./GodObject.out</include>
