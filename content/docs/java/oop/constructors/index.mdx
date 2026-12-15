@@ -17,7 +17,7 @@ Car myCar = new Car("Toyota", 2024); // runs Car's constructor
 - Same name as the class
 - No return type (not even `void`)
 - Can be overloaded
-- Uses the `this` keyword to refer to the current object
+- Often uses the [`this` keyword](#the-this-keyword) to refer to the current object
 - Usually `public` (can be `private` in special cases)
 
 ## Why We Need Constructors
@@ -64,13 +64,51 @@ A class with no constructor of its own, so `new Rectangle()` uses the default on
 ## Parameterized Constructor
 
 - Takes values in the brackets and puts them in the fields, so the object is set up in one line: `new Rectangle(10.5, 5.5)`
-- The parameters usually have the same names as the fields. `this.length = length` means "put the parameter `length` into this object's field `length`"
+- The parameters usually have the same names as the fields, so `this` tells them apart (see [The this Keyword](#the-this-keyword), below)
 
 The same `Rectangle` with a parameterized constructor (`RectangleParameterized.java`, below). The results are the same, but there are no separate lines to set the fields:
 
 <include meta='tab="RectangleParameterized.java"'>./RectangleParameterized.java</include>
 
 <include lang="text" meta='tab="Output"'>./RectangleParameterized.out</include>
+
+## The this Keyword
+
+- **`this`** means **"the current object"**: the one being created, or the one the method was called on
+- In `s1.addMarks(5)`, `this` is `s1`. In `s2.addMarks(5)`, the same code runs, but `this` is `s2`
+
+<Callout title='Analogy: the word "my"'>
+  Everyone can say "my name", and it means a different name depending on who is speaking. `this.name` is an object saying "my name".
+</Callout>
+
+### When You Need It
+
+- **The parameter and the field have the same name.** Inside the constructor, plain `name` means the parameter, because the closest one wins. `this.name` means the field:
+
+```java
+Student(String name) {
+    this.name = name;   // my field name = the name I was given
+}
+```
+
+- **Calling another constructor** of the same class, with `this(...)` (see [Constructor Chaining](#constructor-chaining), below)
+- **Handing the current object to someone else:** pass it to a method (`course.add(this)`), or return it (`return this;`) so calls can be joined: `s.addMarks(40).addMarks(50)`
+
+### When You Don't
+
+- If nothing else has the same name, `marks` and `this.marks` are the same field, so `this` is optional
+
+<Callout type="warn">
+  **Forgetting `this` still compiles.** `name = name;` only sets the parameter to itself. The field is never touched, so it keeps its [default value](/docs/java/getting-started/variables#default-values), `null`.
+</Callout>
+
+- `this` can't be used in a static method, because there is no current object (see [Static](/docs/java/oop/static#the-rule-that-trips-everyone-up), the next topic)
+
+Forgetting `this`, using it, returning it and passing it (`ThisKeyword.java`, below):
+
+<include meta='tab="ThisKeyword.java"'>./ThisKeyword.java</include>
+
+<include lang="text" meta='tab="Output"'>./ThisKeyword.out</include>
 
 ## Default vs Parameterized: When to Use Which
 
@@ -101,18 +139,7 @@ The same `Rectangle` with a parameterized constructor (`RectangleParameterized.j
 - Allows flexible object creation, like **method overloading**
 - Java picks the constructor that matches the arguments you pass: `new Member("Anish")` runs `Member(String)`, `new Member("Ms. Rao", 5)` runs `Member(String, int)`
 - Two constructors with the same parameter list don't compile, because Java couldn't tell which one you meant
-- One constructor can call another with `this(...)`, so the setup code is written once. In Java 21 it must be the first statement (Java 25 allows some statements before it)
-
-```java
-Member(String name, int maxBooks) {
-    this.name = name;
-    this.maxBooks = maxBooks;
-}
-
-Member(String name) {
-    this(name, 2);   // reuse the other constructor, with a limit of 2
-}
-```
+- One constructor can reuse another instead of repeating its code (see [Constructor Chaining](#constructor-chaining), below)
 
 Examples (tabs below):
 
@@ -126,6 +153,54 @@ Examples (tabs below):
 <include meta='tab="RelationshipTest.java"'>./RelationshipTest.java</include>
 
 <include lang="text" meta='tab="RelationshipTest.java"'>./RelationshipTest.out</include>
+
+## Constructor Chaining
+
+- **Constructor chaining** means one constructor **calls another constructor** of the same class, with `this(...)`
+- **Why:** with several constructors, you'd repeat the same `this.name = name;` lines in each one. With chaining, **one** constructor sets the fields and the others pass their values to it. If the setup changes, you change it in one place
+
+```java
+Member(String name, int maxBooks) {
+    this.name = name;
+    this.maxBooks = maxBooks;
+}
+
+Member(String name) {
+    this(name, 2);   // reuse the other constructor, with a limit of 2
+}
+```
+
+- `new Member("Anish")` runs `Member(String)`, which passes `"Anish"` and `2` to `Member(String, int)`. Still only **one object** is created
+
+<Callout title="Analogy: filling in a form">
+  You hand a clerk a form with only your name on it. They fill in the usual age and pass it on. The next clerk fills in the usual college and passes it on. The last one has every detail and does the actual saving.
+</Callout>
+
+### The Order It Runs In
+
+A chain can have several steps (`ConstructorChaining.java`, below). `new Student()` goes down the chain, then comes back up:
+
+```text
+Student()  →  Student(name)  →  Student(name, age)  →  Student(name, age, college)
+                                                        sets the fields, finishes first
+```
+
+- Each constructor waits at its `this(...)` line until the one it called is done. So the **last one called finishes first**, and `Student()` finishes last
+
+<include meta='tab="ConstructorChaining.java"'>./ConstructorChaining.java</include>
+
+<include lang="text" meta='tab="Output"'>./ConstructorChaining.out</include>
+
+### Rules
+
+- `this(...)` must be the **first statement** in Java 21 (Java 25 allows some statements before it)
+- It works only inside a constructor. A normal method can't call `this(...)`
+- The chain can't go in a circle. If two constructors call each other, it doesn't compile (`recursive constructor invocation`)
+- A child class can also call its **parent's** constructor, with `super(...)`. Covered later, in [Inheritance](/docs/java/oop/inheritance#this-vs-super)
+
+<Callout type="warn">
+  Use `this("Riya")`, not `new Student("Riya")`, inside a constructor. `new` creates a **second, separate object** and sets that one's fields. The object you're creating stays empty.
+</Callout>
 
 ## A Longer Example
 
