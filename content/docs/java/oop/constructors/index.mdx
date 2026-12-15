@@ -22,7 +22,7 @@ Car myCar = new Car("Toyota", 2024); // runs Car's constructor
 
 ## Why We Need Constructors
 
-- Every new object starts with blank values (`0`, `false`, `null`)
+- Every new object starts with only [default values](/docs/java/getting-started/variables#default-values) in its fields
 - A constructor gives it real values in one line, so you can't forget one and end up with a half-set-up object
 - It can reject bad values (like a negative year), so a broken object never exists
 
@@ -52,11 +52,7 @@ Car c2 = new Car("Toyota", 2024);
 - Once you write any constructor yourself, the compiler doesn't add it
 
 <Callout type="warn">
-  The default constructor does not set the default values. Fields always get them, whether or not a constructor exists:
-
-  - numeric types (`int`, `double`, ...) → `0`
-  - `boolean` → `false`
-  - object references → `null`
+  The default constructor does not set the default values. Fields always get their [default values](/docs/java/getting-started/variables#default-values), whether or not a constructor exists.
 </Callout>
 
 A class with no constructor of its own, so `new Rectangle()` uses the default one (`RectangleTest.java`, below):

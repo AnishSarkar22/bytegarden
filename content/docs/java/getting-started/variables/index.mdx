@@ -23,6 +23,40 @@ icon: VariableIcon
   boolean isValid;
   ```
 
+## Default Values
+
+- A **local variable** (declared inside a method, like `main`) has **no default value**. You must give it a value before you use it, or the code doesn't compile:
+
+```java
+int count;
+System.out.println(count);   // error: variable count might not have been initialized
+
+count = 5;
+System.out.println(count);   // OK: 5
+```
+
+- Declaring it without a value is fine. Only **using** it too early is the error
+- The value must be set on **every** path. If it's set only inside an `if`, the `if` might not run, so it's the same error:
+
+```java
+int x;
+if (args.length > 0) { x = 1; }
+System.out.println(x);       // error: variable x might not have been initialized
+```
+
+- **Fields** (variables declared in a class, outside any method) and **array elements** are different. Java gives them a default value, based on their type:
+
+| Type                                                          | Default value                      |
+| ------------------------------------------------------------- | ---------------------------------- |
+| **`byte`, `short`, `int`, `long`**                            | `0`                                |
+| **`float`, `double`**                                         | `0.0`                              |
+| **`boolean`**                                                 | `false`                            |
+| **`char`**                                                    | `'\u0000'` (the character number 0) |
+| **Any object type** (`String`, arrays, `Integer`, your own classes) | `null`                       |
+
+- This is true for both kinds of field: instance variables (one per object) and static variables (one per class)
+- An array's elements get defaults even when the array variable itself is local: after `int[] a = new int[2];`, `a[0]` is `0`
+
 ## Final Keyword
 
 - `final` means **"can't be changed after it's set"**

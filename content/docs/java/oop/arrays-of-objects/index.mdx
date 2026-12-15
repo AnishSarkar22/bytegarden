@@ -27,7 +27,7 @@ students ──► [ null | null | null ]   students ──► [  ●   |   ● 
                                                   Student Student Student
 ```
 
-- Default values: a new `int[]` is filled with `0`, a new object array with `null`
+- The slots start empty because array elements get [default values](/docs/java/getting-started/variables#default-values)
 
 <Callout type="warn">
   Calling a method on an empty slot throws `NullPointerException`: `new Student[3]` followed by `students[0].printMarks()` fails, because slot 0 holds `null`, not a `Student`.
