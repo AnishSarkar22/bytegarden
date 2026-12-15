@@ -1,0 +1,53 @@
+---
+title: KISS
+description: Pick the simplest design that meets the requirements, and measure complexity.
+icon: SmileIcon
+---
+
+<Callout title="Rule">
+Choose the simplest design that meets the requirements and is clear to maintain.
+</Callout>
+
+## In real life
+
+Think of crossing a small stream. A plank is enough. You don't build a suspension bridge until many people need to cross every day.
+
+Here, the one-method report is the plank, and the plugin framework is the bridge.
+
+## The problem
+
+One engineer proposes a plugin framework (registry, plugin interface, engine) for a daily report. Another proposes one method. `KissOverEngineered.java` and `KissSimple.java` produce the same report.
+
+<include meta='tab="KissOverEngineered.java"'>./KissOverEngineered.java</include>
+
+<include lang="text" meta='tab="KissOverEngineered.java"'>./KissOverEngineered.out</include>
+
+<include meta='tab="KissSimple.java"'>./KissSimple.java</include>
+
+<include lang="text" meta='tab="KissSimple.java"'>./KissSimple.out</include>
+
+Start with the method if it handles the requirements clearly. Add extension points when a real need appears, such as loading independently deployed plugins.
+
+## Two kinds of complexity
+
+| **Type**      | **Meaning**                         | **Example**                                              |
+| ------------- | ----------------------------------- | -------------------------------------------------------- |
+| **Essential** | Comes from the problem itself       | Implementing 12 tax rules because the law requires them  |
+| **Accidental**| Comes from how you chose to solve it | A plugin registry when every report ships together       |
+
+You can't remove essential complexity. You can avoid the accidental kind.
+
+## Measuring it
+
+- **Cyclomatic complexity** estimates the number of independent control-flow paths. Around **10** is a common review trigger, not a universal limit.
+- **Cognitive complexity** estimates how hard the control flow is to follow, and penalises nesting. Sonar's Java rule `S3776` defaults to **15**. Going over is a prompt to review the method, not proof that it is badly designed.
+- In IntelliJ, SonarQube for IDE (formerly SonarLint) flags methods above the limit.
+- Also count how many files you must read to understand one feature. A ten-class design can score well method by method and still be hard to follow.
+
+## In the JDK
+
+`Optional<T>` keeps one idea explicit: a result may be absent. In `KissSimple.java`, `findEmail(emails, 1).map(String::toUpperCase).orElse("unknown")` shows both the success path and the fallback.
+
+<Callout>
+Simple does not mean short. A few well-named methods can be easier to follow than one dense method.
+</Callout>

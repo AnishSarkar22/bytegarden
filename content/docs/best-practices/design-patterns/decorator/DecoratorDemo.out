@@ -1,0 +1,12 @@
+-- Logging(Compression(file)) --
+LOG: writing 'hello hello hello'
+File got: compressed(hello hello hello)
+-- Compression(Logging(file)) --
+LOG: writing 'compressed(hello hello hello)'
+File got: compressed(hello hello hello)
+-- All three stacked --
+LOG: writing 'report'
+File got: encrypted(compressed(report))
+-- Broken chain: the decorator forgets to delegate --
+LOG: writing 'important data'
+(no 'File got' line above: the data was silently lost)

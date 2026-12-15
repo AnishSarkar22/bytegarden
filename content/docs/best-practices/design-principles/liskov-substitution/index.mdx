@@ -1,0 +1,56 @@
+---
+title: Liskov Substitution (LSP)
+description: A subtype must keep the promises of its parent, not only its method signatures.
+icon: ArrowDataTransferHorizontalIcon
+---
+
+The **L** of SOLID.
+
+<Callout title="Rule">
+A subtype should be usable wherever its parent type is expected, without breaking the behaviour callers rely on.
+</Callout>
+
+## In real life
+
+Think of a taxi app. Any driver it sends should take you where you ask. If a car with a "taxi" sign shows up and refuses to drive, it looks like a taxi but doesn't act like one.
+
+Here, `Rectangle` is the taxi everyone expects, and `Square` is the car that looks the same but behaves differently.
+
+Matching signatures is not enough. The subtype must honour the parent's **behavioural contract**:
+
+| **Contract**      | **Meaning**                             | **The subtype must not**               |
+| ----------------- | --------------------------------------- | -------------------------------------- |
+| **Precondition**  | What must be true before the call       | Demand more from the caller            |
+| **Postcondition** | What the method promises after the call | Promise less than the parent did       |
+| **Invariant**     | What stays true for every valid object  | Break a property the parent guarantees |
+
+## The problem: Square extends Rectangle
+
+A mutable `Rectangle` promises that `setWidth()` leaves the height alone. `Square` overrides it to change both sides. Code written against `Rectangle` now gets a different answer.
+
+<include meta='tab="LspRectangle.java"'>./LspRectangle.java</include>
+
+<include lang="text" meta='tab="LspRectangle.java"'>./LspRectangle.out</include>
+
+Both classes compile and have identical signatures, and `resize()` still breaks for one of them. The bug is in the contract, which the compiler cannot see.
+
+## The fix: a narrower contract
+
+Don't give `Square` setters it can't honour. Let both shapes implement a smaller interface (`area()`), which is a promise both can keep. In the same way, don't make `Penguin` inherit a `fly()` promise: only birds that can fly implement `Flyable`.
+
+<include meta='tab="LspShapes.java"'>./LspShapes.java</include>
+
+<include lang="text" meta='tab="LspShapes.java"'>./LspShapes.out</include>
+
+## Testing it
+
+Create the object through a factory in your JUnit tests, and run the **same public-contract assertions** against the parent and every subtype. When an assertion fails, you can name the exact promise that was broken.
+
+## Warning signs
+
+- `instanceof` checks before calling a method.
+- Methods that throw `UnsupportedOperationException` or do nothing.
+
+<Callout type="warn">
+Those are warning signs, not proof. `Arrays.asList()` rejects `add()`, but that is **not** an LSP violation: the `List` contract explicitly allows `add()` to be unsupported.
+</Callout>

@@ -1,0 +1,3 @@
+Order[customerId=CUST-1, projectId=PROJ-9, currency=EUR, coupon=SAVE10, express=true]
+Order[customerId=PROJ-9, projectId=CUST-1, currency=USD, coupon=none, express=false]
+Rejected: customerId and projectId are required

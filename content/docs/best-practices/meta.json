@@ -6,6 +6,9 @@
   "pages": [
     "index",
     "clean-code",
-    "object-oriented-design"
+    "object-oriented-design",
+    "design-principles",
+    "design-patterns"
+
   ]
 }

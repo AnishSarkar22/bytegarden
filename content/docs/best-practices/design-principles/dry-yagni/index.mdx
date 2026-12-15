@@ -1,0 +1,58 @@
+---
+title: DRY and YAGNI
+description: One home for each piece of knowledge, and no code for needs nobody has.
+icon: Copy01Icon
+---
+
+| **Guideline** | **Meaning**                                                       | **Question to ask**                                    |
+| ------------- | ----------------------------------------------------------------- | ------------------------------------------------------ |
+| **DRY**       | Don't Repeat Yourself: give each piece of knowledge one authoritative representation | If this rule changes, must all the copies change together? |
+| **YAGNI**     | You Aren't Gonna Need It: don't build a capability just because you might need it later | What current requirement justifies this code?          |
+
+<Callout title="Rule">
+DRY is about shared **knowledge**, not identical lines of code.
+</Callout>
+
+## In real life
+
+**DRY:** think of a school's phone number written on 40 posters. When it changes, you will probably miss a few posters. If it is written in one place, you update it once.
+
+**YAGNI:** think of buying a first bicycle and adding a baby seat "just in case". You pay for it and carry it every day, and you never use it. Add it when you actually have a baby.
+
+Be careful with DRY: two things that only look alike but change for different reasons should stay separate.
+
+## The problem: three e-mail checks that look alike
+
+Three features start with similar e-mail validation. Later, one allows `+tag` addresses, one requires a corporate domain, and one keeps the original rules. Merging them into one helper gives `DryFlags.java`: a method with a flag per requirement. What does `(true, true)` mean? Every new requirement adds another flag. The helper is hiding three different policies.
+
+<include meta='tab="DryFlags.java"'>./DryFlags.java</include>
+
+<include lang="text" meta='tab="DryFlags.java"'>./DryFlags.out</include>
+
+## The fix: share what is the same rule
+
+- If two features must enforce **the same** corporate-domain policy, put that policy in one place.
+- Keep independent rules separate, even when their code looks alike.
+- Share the syntax check only if the callers truly agree on what counts as valid.
+
+In `DryRules.java`, `EmailSyntax` and `CorporateDomainPolicy` are each defined once. `Signup`, `Payroll` and `Newsletter` each own their own policy and reuse only what really is shared.
+
+<include meta='tab="DryRules.java"'>./DryRules.java</include>
+
+<include lang="text" meta='tab="DryRules.java"'>./DryRules.out</include>
+
+## The Rule of Three
+
+When you aren't sure what is common, wait for a third example: it shows what stays the same and what varies. It is a heuristic. It is not a reason to leave an obviously shared rule duplicated.
+
+## YAGNI
+
+A helper with flags for requirements nobody has asked for is YAGNI breaking. Unused flexibility still has to be read, tested and kept working.
+
+## In the JDK and libraries
+
+Apache Commons Lang's `StringUtils.isBlank()` defines what *blank* means once. It does not decide whether a blank value is acceptable in your form: that policy belongs to the caller.
+
+<Callout type="warn">
+Over-eager DRY is as costly as duplication. Two pieces of code that look alike but change for different reasons should stay separate. See [Single Responsibility](/docs/best-practices/design-principles/single-responsibility).
+</Callout>

@@ -1,0 +1,12 @@
+{
+  "title": "Design principles",
+  "pages": [
+    "single-responsibility",
+    "open-closed",
+    "liskov-substitution",
+    "interface-segregation",
+    "dependency-inversion",
+    "dry-yagni",
+    "kiss"
+  ]
+}

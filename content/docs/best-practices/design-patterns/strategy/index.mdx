@@ -1,0 +1,65 @@
+---
+title: Strategy
+description: Put each algorithm in its own class, so a new variant is a new file.
+icon: DashboardSquare01Icon
+---
+
+<Callout title="Rule">
+Define a family of algorithms, put each behind an interface, and make them interchangeable.
+</Callout>
+
+## In real life
+
+Think of going to school. You can walk, ride a bike or take a bus. The goal is the same, and you can switch the route whenever you like without changing where you are going.
+
+Here, `ReportExporter` is the trip. PDF, CSV and Excel are the different routes.
+
+## The problem
+
+`ReportExporter.export()` started with PDF. CSV was added with an `if/else`, then Excel with another branch. The method grows with every format, and each new format risks the old ones.
+
+## The structure
+
+| **Role**             | **Here**                                | **Job**                                       |
+| -------------------- | --------------------------------------- | --------------------------------------------- |
+| **Context**          | `ReportExporter`                        | Holds a strategy and calls it                 |
+| **Strategy**         | `ExportStrategy`                        | The interface                                 |
+| **ConcreteStrategy** | `PdfExport`, `CsvExport`, `ExcelExport` | One algorithm each                            |
+
+The exporter never knows the format. Adding a fourth format is **one new class**, and `ReportExporter` is not edited. Each format can also be tested alone.
+
+**Who decides which strategy to use?** Not the context. The caller, or a configuration layer, picks it and passes it in. It can also be swapped at run time, as `setStrategy` does.
+
+## Lambdas as strategies
+
+If the strategy interface has a **single abstract method**, a lambda is a valid strategy and no new class is needed. In `StrategyDemo.java`, the JSON exporter is a one-line lambda.
+
+`Comparator` is the JDK's Strategy: `List.sort()` is the Context, and the comparator is the injected algorithm. The same sort with a lambda-style comparator and with a pre-Java 8 anonymous class is in the example.
+
+<include meta='tab="StrategyDemo.java"'>./StrategyDemo.java</include>
+
+<include lang="text" meta='tab="StrategyDemo.java"'>./StrategyDemo.out</include>
+
+## Strategy vs Factory Method
+
+Both have an interface with many implementations. They answer different questions.
+
+| **Aspect**       | **Strategy**                         | **Factory Method**                    |
+| ---------------- | ------------------------------------ | ------------------------------------- |
+| **Decides**      | **How** something is done            | **Which object** gets created         |
+| **Mechanism**    | Composition, swappable at run time   | Inheritance, fixed by the subclass    |
+
+## When it is worth it
+
+| **Condition**         | **Keep `if/else`**     | **Apply Strategy**             | **Why**                                       |
+| --------------------- | ---------------------- | ------------------------------ | --------------------------------------------- |
+| **Number of branches**| 2, fixed               | 3 or more, and growing         | Each new branch edits the old code            |
+| **Algorithm size**    | A few lines            | 10 to 20 or more lines         | Big branches bury the method's story          |
+| **Runtime swapping**  | Not needed             | Needed                         | The choice has to change while running        |
+| **Isolated testing**  | Not needed             | Needed                         | Each algorithm can be tested alone            |
+
+A `Comparator` lambda is Strategy without the cost of an extra class, so for a short, one-method algorithm it is the right choice.
+
+<Callout>
+A two-branch `if/else` that will never get a third is better left alone. Strategy adds indirection, and it only pays off when the variation is real and growing. See [Open/Closed](/docs/best-practices/design-principles/open-closed).
+</Callout>

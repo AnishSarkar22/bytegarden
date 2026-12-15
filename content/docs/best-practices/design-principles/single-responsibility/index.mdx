@@ -1,0 +1,58 @@
+---
+title: Single Responsibility (SRP)
+description: One class, one actor, one reason to change.
+icon: UserIcon
+---
+
+A **principle** helps you judge whether a design is good. A **pattern** is a reusable way to structure code. Principles come first, because patterns are one way to apply them. This note is the **S** of SOLID.
+
+<Callout title="Rule">
+A class should have one reason to change: it should answer to one **actor**, meaning one person or group whose requirements drive changes.
+</Callout>
+
+## In real life
+
+Think of a restaurant. The chef cooks, the waiter serves and the cashier takes payment. If the menu changes, only the chef is affected. If one person did all three jobs, a change to one job could break the others.
+
+Here, `UserService` is the one person doing everything. The split classes are the chef, waiter and cashier.
+
+An actor is not the developer making the change. It is whoever *asks* for it: the security team, the onboarding team, the finance team.
+
+## The problem
+
+`UserService` in `SrpMixed.java` handles storage, the welcome e-mail and login. The e-mail provider changes its API, so someone edits the shared state. Login now breaks, though it has nothing to do with e-mail.
+
+<include meta='tab="SrpMixed.java"'>./SrpMixed.java</include>
+
+<include lang="text" meta='tab="SrpMixed.java"'>./SrpMixed.out</include>
+
+The three responsibilities can change independently, for different reasons, at the request of different people:
+
+| **Responsibility**                | **Who drives the change** | **Where it belongs**  |
+| --------------------------------- | ------------------------- | --------------------- |
+| Login and credential verification | Security team             | `AuthService`         |
+| Welcome e-mail delivery           | Onboarding team           | `WelcomeEmailService` |
+| User persistence                  | Data storage team         | `UserRepository`      |
+
+## The fix: Extract Class
+
+Move related methods and their state together into a new class. Give each class only the dependencies it needs. Registration still has to save a user and send an e-mail, so a small `RegistrationService` **coordinates** the two steps without implementing either.
+
+<include meta='tab="SrpSplit.java"'>./SrpSplit.java</include>
+
+<include lang="text" meta='tab="SrpSplit.java"'>./SrpSplit.out</include>
+
+The behaviour is the same. What changed is that a new e-mail provider now touches `WelcomeEmailService` only.
+
+## Spotting a violation
+
+- The same class keeps being edited for unrelated reasons.
+- Its tests need dependencies that have nothing to do with each other.
+- Its methods share mutable state for no good reason.
+- Checkstyle's `ClassFanOutComplexity` flags a class with many type dependencies. It is an alarm, not proof of an SRP violation.
+
+<Callout type="warn">
+Don't count methods. A class with ten methods can follow SRP, and a class with three can break it. Count **independent reasons to change**.
+</Callout>
+
+The same idea applies to methods: see [Functions and Single Responsibility](/docs/best-practices/clean-code/functions-srp).

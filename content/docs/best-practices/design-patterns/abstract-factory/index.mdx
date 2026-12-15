@@ -1,0 +1,63 @@
+---
+title: Abstract Factory
+description: Create families of matching objects so mixing families is a compile error.
+icon: Layers01Icon
+---
+
+<Callout title="Rule">
+Provide one interface for creating a family of related objects, without naming their concrete classes.
+</Callout>
+
+## In real life
+
+Think of buying a full outfit from one store. A dark store gives you a dark shirt, dark pants and dark shoes, so they always match. You can't leave with a dark shirt and light pants.
+
+Here, each theme factory is a store. `DarkThemeFactory` only hands out dark components.
+
+## The problem
+
+A UI toolkit has Light and Dark themes. Someone writes `new LightButton()` and `new DarkTextField()` on the same screen. It compiles and ships, and Dark-theme users see a Light button.
+
+"Don't mix themes" in a document is not a guarantee. The code has to make mixing **impossible**.
+
+## The structure
+
+One factory interface has one method per product. Each family has one implementation of it. The client holds only the factory and the product interfaces.
+
+- `UiComponentFactory` declares `createButton()` and `createTextField()`.
+- `LightThemeFactory` returns a `LightButton` and a `LightTextField`.
+- `DarkThemeFactory` returns a `DarkButton` and a `DarkTextField`.
+
+In `render()`, the client has no way to name a `LightButton` next to a `DarkTextField`: it only asks one factory, so both products come from the same family. The last lines of the example show the mixing that is possible when the classes are created directly.
+
+<include meta='tab="AbstractFactoryDemo.java"'>./AbstractFactoryDemo.java</include>
+
+<include lang="text" meta='tab="AbstractFactoryDemo.java"'>./AbstractFactoryDemo.out</include>
+
+Adding a new family (`HighContrastThemeFactory`) is one new class that implements the existing interface, with no change to the client or the existing factories.
+
+## Factory Method vs Abstract Factory
+
+| **Dimension**              | **Factory Method**                  | **Abstract Factory**                          |
+| -------------------------- | ----------------------------------- | --------------------------------------------- |
+| **Products created**       | One                                 | A family                                      |
+| **Mechanism**              | Inheritance (override)              | Composition (an injected factory object)      |
+| **Add a product type**     | A new product and creator           | Change the interface and every factory        |
+| **Add a product family**   | Not its concern                     | One new factory class                         |
+| **Open for extension in**  | New products                        | New families                                  |
+
+## The cost: adding a product type
+
+Adding `Checkbox` is a vertical change, and it cannot be avoided:
+
+1. Create the `Checkbox` interface.
+2. Create `LightCheckbox` and `DarkCheckbox`.
+3. Add `createCheckbox()` to `UiComponentFactory`, because the interface is the contract that enforces consistency.
+4. Implement it in `LightThemeFactory` and `DarkThemeFactory`, because every concrete factory must satisfy the interface (the build breaks until they do).
+5. Update client code that wants to render checkboxes.
+
+So the pattern is **flexible in product family and rigid in product type**.
+
+<Callout>
+In the JDK, `DocumentBuilderFactory` is a related example of factory abstraction. It is a hybrid, and does not match the GoF structure exactly.
+</Callout>

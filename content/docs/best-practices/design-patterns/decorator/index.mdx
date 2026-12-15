@@ -1,0 +1,79 @@
+---
+title: Decorator
+description: Add behaviour by wrapping an object, so features stack without a class per combination.
+icon: Package01Icon
+---
+
+<Callout title="Rule">
+Attach extra behaviour to an object by wrapping it in another object that has the same interface.
+</Callout>
+
+## In real life
+
+Think of an ice cream. You add chocolate on top, then sprinkles on top of that. It is still an ice cream, just with more on it, and you can choose the toppings and their order.
+
+Here, `FileDataWriter` is the plain ice cream. Logging, compression and encryption are toppings you wrap around it.
+
+## The problem: combinatorial explosion
+
+A data writer needs logging, compression and encryption, and each client wants a different mix. With subclasses you need one class per combination: **2ⁿ − 1**.
+
+| **Features** | **Subclasses** | **Decorators** |
+| ------------ | -------------- | -------------- |
+| 3            | 7              | 3              |
+| 4            | 15             | 4              |
+| 5            | 31             | 5              |
+
+## The four roles
+
+| **Role**              | **Here**                                                     | **Job**                                           |
+| --------------------- | ------------------------------------------------------------ | ------------------------------------------------- |
+| **Component**         | `DataWriter`                                                 | The interface everyone shares                     |
+| **ConcreteComponent** | `FileDataWriter`                                             | The real object being decorated                   |
+| **Decorator**         | `WriterDecorator`                                            | Implements the interface and holds a `wrapped` one |
+| **ConcreteDecorator** | `LoggingWriter`, `CompressingWriter`, `EncryptingWriter`     | Each adds one feature, then delegates             |
+
+A call enters the outermost decorator, which adds its behaviour and passes the call to the object it wraps. To the caller, the whole stack is just a `DataWriter`.
+
+```java
+DataWriter writer = new LoggingWriter(new CompressingWriter(new EncryptingWriter(new FileDataWriter())));
+```
+
+## Order matters
+
+Decorators are not commutative. The call reaches the **outermost** one first. In `DecoratorDemo.java`:
+
+- `Logging(Compression(file))`: logging sees the original data, then compression changes it.
+- `Compression(Logging(file))`: compression changes the data first, so logging sees the compressed form.
+
+<include meta='tab="DecoratorDemo.java"'>./DecoratorDemo.java</include>
+
+<include lang="text" meta='tab="DecoratorDemo.java"'>./DecoratorDemo.out</include>
+
+<Callout type="warn">
+The last test is the **broken-chain bug**. A decorator that forgets to call `wrapped.write(data)` compiles and runs, but silently drops every write below it. Nothing fails, and the data just never arrives.
+</Callout>
+
+## In the JDK: `java.io`
+
+| **Role**              | **`java.io` class**                                          | **What it adds**                                  |
+| --------------------- | ------------------------------------------------------------ | ------------------------------------------------- |
+| **Component**         | `InputStream`                                                | The common interface                              |
+| **ConcreteComponent** | `FileInputStream`                                            | Reads raw bytes from a file                       |
+| **Decorator**         | `FilterInputStream`                                          | Holds the wrapped stream                          |
+| **ConcreteDecorator** | `BufferedInputStream`, `DataInputStream`, `GZIPInputStream`  | Buffering, typed reads, decompression             |
+
+```java
+new GZIPInputStream(                        // decompresses what it reads
+    new BufferedInputStream(                // buffers reads to cut system calls
+        new FileInputStream("data.gz")));   // reads the raw bytes from the file
+```
+
+That is why these classes take a stream as a constructor argument: they wrap it, rather than extending `FileInputStream`.
+
+## Downsides
+
+- Many small classes.
+- Stack traces pass through every layer.
+- `instanceof` and equality see the wrapper, not the original object.
+- Order mistakes are silent.

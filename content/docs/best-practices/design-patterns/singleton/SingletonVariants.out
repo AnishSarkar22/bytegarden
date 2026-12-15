@@ -1,0 +1,9 @@
+true
+true
+true
+true
+Eager survives serialisation: false
+Enum survives serialisation: true
+Eager via reflection is a new object: true
+Enum via reflection: Cannot reflectively create enum objects
+Same Runtime: true

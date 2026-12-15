@@ -1,0 +1,4 @@
+Rect[width=5, height=4] area: 20
+Sq[side=5] area: 25
+Sparrow: flaps
+Penguin cannot fly: it is not Flyable

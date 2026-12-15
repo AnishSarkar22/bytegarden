@@ -1,0 +1,66 @@
+---
+title: Factory Method
+description: Let subclasses decide which class to instantiate, so a new product is a new class.
+icon: Factory01Icon
+---
+
+<Callout title="Rule">
+Define a method for creating an object, and let subclasses decide which class it creates.
+</Callout>
+
+## In real life
+
+Think of ordering a pizza. You say "one pizza, please" and each shop makes its own kind. You don't make the dough yourself, and to get a different style you just go to a different shop.
+
+Here, `NotificationService` is you, and each subclass is a shop. Email, SMS and Push each make their own notification.
+
+## The problem
+
+`NotificationService` is 400 lines with 20 tests, and it contains `new EmailNotification()`. SMS arrives. Adding `if (type.equals("SMS"))` edits the class and risks all 20 tests. Everything that uses the service is also tied to e-mail.
+
+## The four roles
+
+| **Role**             | **Here**                                       | **Job**                                     |
+| -------------------- | ---------------------------------------------- | ------------------------------------------- |
+| **Creator**          | `NotificationService`                          | Holds the business logic and the factory method |
+| **ConcreteCreator**  | `EmailNotificationService`, `SmsNotificationService` | Override the factory method          |
+| **Product**          | `Notification`                                 | The interface the creator works with        |
+| **ConcreteProduct**  | `EmailNotification`, `SmsNotification`         | The actual objects                          |
+
+Two methods matter:
+
+- **Template method** (`notifyUser`): the business logic. It calls `createNotification()` but never knows the concrete type.
+- **Factory method / hook** (`createNotification`): abstract. Each subclass returns its own product.
+
+Adding a channel needs one new creator and one new product. The creator's template method is not edited.
+
+## Factory Method vs Simple Factory
+
+A static `create(String type)` with a `switch` is the **Simple Factory** idiom. It is not the GoF pattern, and adding a type means editing the method.
+
+| **Aspect**              | **Simple Factory**                | **Factory Method**                       |
+| ----------------------- | --------------------------------- | ---------------------------------------- |
+| **Extension point**     | A `switch` in one method          | The class hierarchy (override)           |
+| **Adding Push**         | 1 file edited, 1 new              | 0 files edited, 2 new                    |
+| **Open to extension?**  | No, the factory must change       | Yes                                      |
+
+`FactoryMethodDemo.java` shows both. The `SimpleFactory` has a commented line marking the edit that adding Push would force.
+
+<include meta='tab="FactoryMethodDemo.java"'>./FactoryMethodDemo.java</include>
+
+<include lang="text" meta='tab="FactoryMethodDemo.java"'>./FactoryMethodDemo.out</include>
+
+## In the JDK: `Collection.iterator()`
+
+| **Role**            | **Collections framework** |
+| ------------------- | ------------------------- |
+| **Creator**         | `Collection`              |
+| **ConcreteCreator** | `ArrayList`, `LinkedList`, `HashSet` |
+| **Product**         | `Iterator`                |
+| **ConcreteProduct** | `ArrayList$Itr` and similar |
+
+Code written against `Collection` calls `iterator()` and works the same with an `ArrayList`, a `LinkedList` or a `HashSet`. Each one returns its own `Iterator`, and the caller never learns which.
+
+<Callout>
+Factory Method works through **inheritance**: the subclass is the choice. If you only need to pick a class from a value at run time, a Simple Factory is often enough. Don't introduce a hierarchy you don't need.
+</Callout>

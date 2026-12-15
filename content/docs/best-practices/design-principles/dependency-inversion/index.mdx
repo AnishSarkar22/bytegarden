@@ -1,0 +1,49 @@
+---
+title: Dependency Inversion (DIP)
+description: Depend on abstractions, and inject the implementation from outside.
+icon: Plug01Icon
+---
+
+The **D** of SOLID.
+
+<Callout title="Rule">
+High-level business logic and low-level details should both depend on abstractions. The abstraction should not depend on the details.
+</Callout>
+
+## In real life
+
+Think of a lamp and a wall socket. The lamp doesn't need to know whether its electricity comes from solar panels or a power plant. It just needs a socket that supplies power. If the power source changes, you don't have to redesign the lamp.
+
+Here, `ReportService` is the lamp and `ReportRepository` is the socket. MySQL or an in-memory fake is the power source.
+
+## The problem
+
+`ReportService` in `DipBefore.java` calls `new MySqlReportRepository()` itself. The report logic is now tied to MySQL, although all it needs is *a way to find a report*. It can't run in a test without a database.
+
+<include meta='tab="DipBefore.java"'>./DipBefore.java</include>
+
+<include lang="text" meta='tab="DipBefore.java"'>./DipBefore.out</include>
+
+## The fix
+
+Define a business-facing `ReportRepository` interface and pass an implementation into the constructor. Production gets MySQL, tests get an in-memory version, and **no line inside `ReportService` changes**.
+
+<include meta='tab="DipAfter.java"'>./DipAfter.java</include>
+
+<include lang="text" meta='tab="DipAfter.java"'>./DipAfter.out</include>
+
+## Two ideas, often mixed up
+
+| **Term**                 | **What it is**                                                                                                          |
+| ------------------------ | ----------------------------------------------------------------------------------------------------------------------- |
+| **Dependency inversion** | The design principle: the service and the storage code both depend on the repository contract                           |
+| **Dependency injection** | The wiring technique: something outside passes the dependency in. Plain Java can do it, and Spring can wire it for you  |
+
+## Spring notes
+
+- A Spring bean with a single constructor does not need `@Autowired` on it.
+- Spring Data can supply a repository implementation. To keep the business layer independent of Spring Data, define your own interface and write an adapter.
+
+<Callout>
+`new` is not bad by itself. `new ArrayList<>()` is fine, while a database implementation hard-coded inside business logic is not. Put interfaces at meaningful boundaries, not on every class.
+</Callout>

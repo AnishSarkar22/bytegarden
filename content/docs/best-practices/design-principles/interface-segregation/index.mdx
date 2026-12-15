@@ -1,0 +1,52 @@
+---
+title: Interface Segregation (ISP)
+description: Don't force clients to depend on methods they don't use.
+icon: ScissorIcon
+---
+
+The **I** of SOLID.
+
+<Callout title="Rule">
+Clients should not be forced to depend on methods they don't use.
+</Callout>
+
+## In real life
+
+Think of a TV remote. A fan only needs on, off and speed. If its remote also had buttons for TV channels and AC temperature, most buttons would do nothing. Each device should get a remote with only its own buttons.
+
+Here, `Worker` is the remote with every button, and a robot has no use for the "eat" button. Small interfaces like `Eatable` and `Workable` are the small remotes.
+
+## The problem
+
+`Worker` requires five methods. A robot supports only two. Throwing `UnsupportedOperationException` in the other three lets the code compile and moves the failure to run time: a scheduler that sees only `Worker` cannot know that `eat()` will blow up.
+
+<include meta='tab="IspFat.java"'>./IspFat.java</include>
+
+<include lang="text" meta='tab="IspFat.java"'>./IspFat.out</include>
+
+## The fix: split by role
+
+Make one small interface per capability that a client actually needs. A human implements all of them. A robot implements two. A lunch scheduler asks for `Eatable`, so passing a robot is a **compile error**, not a surprise.
+
+In `IspRoles.java`, the commented-out line is the one that no longer compiles.
+
+<include meta='tab="IspRoles.java"'>./IspRoles.java</include>
+
+<include lang="text" meta='tab="IspRoles.java"'>./IspRoles.out</include>
+
+## Migrating safely
+
+1. Add the small interfaces next to the old one.
+2. Keep the old `Worker` as a bundle that extends all five, so existing callers still compile (see the end of `IspRoles.java`).
+3. Change callers to ask for the narrow type they need.
+4. When nothing needs `Worker` any more, move the robot off it.
+
+A change to `Eatable` then does not touch code that only handles timesheets.
+
+## In the JDK
+
+`Runnable`, `Callable`, `Predicate`, `Readable` and `Closeable` each express one focused role.
+
+<Callout>
+A large interface is not automatically bad. Ask whether its methods belong together **from the client's point of view**. `List` is big, and that is fine, because clients that use a list use most of it.
+</Callout>

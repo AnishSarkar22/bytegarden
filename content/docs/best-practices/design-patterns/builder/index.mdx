@@ -1,0 +1,82 @@
+---
+title: Builder
+description: Build an object step by step with named options, then validate and freeze it.
+icon: Wrench01Icon
+---
+
+<Callout title="Rule">
+Separate the construction of a complex object from its representation, so options are named and the finished object is immutable.
+</Callout>
+
+## In real life
+
+Think of ordering a burger with a labelled form: "cheese: yes, onions: no, sauce: spicy". Every answer has a name, so you can't mix them up. A long unlabelled list, where two answers can swap, gives you the wrong burger.
+
+Here, the Builder methods are the labels on the form, and `build()` is the kitchen checking the order before cooking.
+
+## The problem: the telescoping constructor
+
+An `Order` has 12 fields. A colleague writes one constructor with all 12 parameters. A call site passes `projectId` where `customerId` was expected. Both are `String`, so the compiler accepts it.
+
+`TelescopingBug.java` is a 6-parameter version of the same bug. It compiles, runs without error, and creates an order with swapped IDs.
+
+<include meta='tab="TelescopingBug.java"'>./TelescopingBug.java</include>
+
+<include lang="text" meta='tab="TelescopingBug.java"'>./TelescopingBug.out</include>
+
+Parameter names and IDE hints help, but the language has no named arguments, so nothing in the type system says which `String` is which.
+
+### Why not JavaBeans (setters)?
+
+A no-argument constructor plus setters reads well, but:
+
+- The object is **mutable**: any code can call a setter later.
+- It can be **half-built**: it exists in an invalid state between the setter calls.
+
+## Bloch's Builder
+
+- The `Order` constructor is `private`, and its fields are `final`, so it is **immutable**.
+- **Required** fields go in the Builder's constructor.
+- **Optional** fields are named, chainable methods.
+- `build()` validates, then creates the `Order` in one step, so an invalid order never exists.
+
+<include meta='tab="OrderBuilderDemo.java"'>./OrderBuilderDemo.java</include>
+
+<include lang="text" meta='tab="OrderBuilderDemo.java"'>./OrderBuilderDemo.out</include>
+
+<Callout type="warn">
+Be precise about what this catches. Optional fields are named, so they cannot be swapped. But two **required** `String`s in the Builder constructor are still positional, and the example shows them swapped without any error. To close that gap, use distinct types (for example `CustomerId` and `ProjectId` records) or make those fields named methods that `build()` checks.
+</Callout>
+
+## Lombok `@Builder`
+
+Lombok generates the same structure at compile time: a `builder()` method, the fluent setters and `build()`.
+
+```java
+@Builder
+public class Order {
+    private final String customerId;
+    private final String projectId;
+    private final String currency;
+}
+
+Order order = Order.builder().customerId("CUST-1").projectId("PROJ-9").build();
+```
+
+It removes the boilerplate. It does **not** enforce required fields by itself: a missing field is just `null`. Add `@NonNull` to get a runtime check.
+
+## In the JDK: `StringBuilder`
+
+`new StringBuilder().append("a").append("b").toString()` chains because each `append()` returns `this`, and `toString()` produces the final result. It is a looser fit than Bloch's builder: the builder and the result are not separate types, and there is no validation step.
+
+## When to use it
+
+| **Situation**                                            | **Use**                              |
+| -------------------------------------------------------- | ------------------------------------ |
+| 4 or more parameters                                     | Builder                              |
+| A mix of required and optional fields                    | Builder                              |
+| 2 or 3 required fields                                   | A plain constructor, or a `record`   |
+
+<Callout>
+For a small immutable value, a `record` (Java 16) is simpler than a Builder. Don't reach for the pattern when a constructor reads clearly.
+</Callout>

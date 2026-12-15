@@ -1,0 +1,99 @@
+---
+title: Singleton
+description: Exactly one instance, why the lazy version breaks under threads, and which implementation is safe.
+icon: LockIcon
+---
+
+<Callout title="Rule">
+A Singleton ensures a class has exactly one instance and gives global access to it.
+</Callout>
+
+## In real life
+
+Think of a school with one principal. Everyone goes to the same person for decisions. If two people each believed they were the principal, they would give different orders and cause chaos.
+
+Here, the connection pool is the principal. Only one may exist, and every thread goes to it.
+
+## The problem: it worked in testing
+
+A `PoolManager` creates a connection pool lazily. Tested with one thread, it works. In production, 50 threads call `getInstance()`, two of them see `null` at the same moment, and two pools are created. The second one leaks connections.
+
+The cause is **check-then-act**: `if (instance == null)` and `instance = new ...` are two separate steps, so another thread can run between them. One thread never interleaves with itself, which is why single-threaded tests pass.
+
+`LazyRace.java` makes the constructor slow, so the race is easy to hit.
+
+<include meta='tab="LazyRace.java"'>./LazyRace.java</include>
+
+<include lang="text" meta='tab="LazyRace.java"'>./LazyRace.out</include>
+
+<Callout type="warn">
+A race is never guaranteed to happen on a given run. Testing with one thread proves nothing, and one passing run with many threads proves little. Reason about it from the code.
+</Callout>
+
+## Fixing it with `synchronized`
+
+Marking `getInstance()` as `synchronized` is correct, but every read pays for the lock. **Double-checked locking** (DCL) avoids the lock once the instance exists, and it needs `volatile`.
+
+### Why DCL needs `volatile`
+
+`instance = new Pool()` is really three steps:
+
+1. Allocate memory.
+2. Run the constructor, which sets the fields.
+3. Assign the reference to `instance`.
+
+Without `volatile`, the compiler or CPU may reorder steps 2 and 3. A second thread can then read a non-null `instance` that is **not yet initialised**, skip the lock, and use a half-built object.
+
+`volatile` creates a **happens-before** edge: the write to `instance` happens-before every later read of it, and everything done before that write (the constructor) is visible to the reader.
+
+```java
+private static volatile Pool instance;   // volatile is what makes this safe
+
+static Pool getInstance() {
+    Pool local = instance;               // volatile read, no lock when already created
+    if (local == null) {
+        synchronized (Pool.class) {
+            local = instance;            // check again, now under the lock
+            if (local == null) {
+                instance = local = new Pool();
+            }
+        }
+    }
+    return local;
+}
+```
+
+## The four implementations
+
+| **Implementation**     | **Thread-safe?**          | **Lazy?**                          | **Serialisation-safe?**  | **Needs `volatile`?** | **Use when**                          |
+| ---------------------- | ------------------------- | ---------------------------------- | ------------------------ | --------------------- | ------------------------------------- |
+| **Eager** (`static final`) | Yes (a class is initialised once) | No                       | No (needs `readResolve`) | No                    | Cheap to create, always needed        |
+| **Double-checked locking** | Only with `volatile`  | Yes                                | No (needs `readResolve`) | **Yes**               | Lazy, with constructor logic          |
+| **Holder idiom**       | Yes (a class is initialised once) | Yes                        | No (needs `readResolve`) | No                    | Lazy, no lock, with constructor logic |
+| **Enum**               | Yes                       | Effectively (on first use of the class) | Yes                 | No                    | The default choice (Bloch)            |
+
+The holder idiom puts the instance in a private nested class. The JVM initialises that class only when `getInstance()` first touches it, and initialises it exactly once.
+
+<include meta='tab="SingletonVariants.java"'>./SingletonVariants.java</include>
+
+<include lang="text" meta='tab="SingletonVariants.java"'>./SingletonVariants.out</include>
+
+## Why enum wins
+
+1. **Atomic initialisation:** the JVM initialises an enum class once, under the class-initialisation lock.
+2. **Serialisation:** an enum is serialised by name, so deserialising never creates a second instance, and no `readResolve()` is needed. The output above shows `Eager` failing and the enum surviving.
+3. **Reflection:** `Constructor.newInstance()` refuses to create enum objects (`Cannot reflectively create enum objects`), while a `private` constructor of a normal class can be forced open with `setAccessible(true)`.
+
+```java
+enum Pool { INSTANCE; /* fields and methods */ }
+```
+
+An enum cannot extend another class, and it is created when first used, not lazily on a later call.
+
+## In the JDK: `Runtime`
+
+`Runtime.getRuntime()` returns the one `Runtime` of the JVM. It lets a program ask for `availableProcessors()`, `freeMemory()` and `maxMemory()`, and register shutdown hooks. The last line of the output above shows two calls returning the same object.
+
+<Callout type="warn">
+Singleton is the most overused pattern. A global instance is hidden shared state, which makes code harder to test. Use it only when exactly one instance is truly required, and prefer passing it in (see [Dependency Inversion](/docs/best-practices/design-principles/dependency-inversion)).
+</Callout>

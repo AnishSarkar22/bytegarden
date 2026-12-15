@@ -1,0 +1,11 @@
+{
+  "title": "Design patterns",
+  "pages": [
+    "singleton",
+    "factory-method",
+    "abstract-factory",
+    "builder",
+    "decorator",
+    "strategy"
+  ]
+}

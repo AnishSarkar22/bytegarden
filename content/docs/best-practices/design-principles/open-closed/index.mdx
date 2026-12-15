@@ -1,0 +1,62 @@
+---
+title: Open/Closed (OCP)
+description: Add new variations without rewriting the stable code, with Strategy and Template Method.
+icon: ToggleOnIcon
+---
+
+The **O** of SOLID.
+
+<Callout title="Rule">
+Software should be open for extension but closed for modification.
+</Callout>
+
+## In real life
+
+Think of a power strip. When you buy a new device, you plug it in. You don't open the wall or rebuild the strip.
+
+Here, `PaymentProcessor` is the power strip and each payment method is a device. Adding crypto means plugging in a new device.
+
+In practice: **add a known kind of variation without rewriting the stable code that uses it.** It does not mean you can never edit a class.
+
+## The problem
+
+Every new payment method adds a branch to `PaymentProcessor` in `OcpIfElse.java`. A change for crypto can accidentally break the card branch, because they live in the same method.
+
+<include meta='tab="OcpIfElse.java"'>./OcpIfElse.java</include>
+
+<include lang="text" meta='tab="OcpIfElse.java"'>./OcpIfElse.out</include>
+
+## Find the axis of variation
+
+Ask what actually varies. Here it is *how the payment is performed*. The workflow around it (take an amount, pay it) is stable. Put the varying part behind an interface and keep the workflow separate.
+
+In `OcpStrategy.java`, crypto is a new class and `PaymentProcessor` is not touched. A lambda also works, because `PaymentStrategy` has one abstract method.
+
+<include meta='tab="OcpStrategy.java"'>./OcpStrategy.java</include>
+
+<include lang="text" meta='tab="OcpStrategy.java"'>./OcpStrategy.out</include>
+
+The last two lines are the same idea in the JDK: `List.sort` is fixed, and the `Comparator` you pass in is the strategy.
+
+## Two patterns that apply it
+
+| **Pattern**         | **How it works**                                                   | **Mechanism** | **Use when**                                              |
+| ------------------- | ------------------------------------------------------------------ | ------------- | --------------------------------------------------------- |
+| **Strategy**        | Pass in an object or lambda that supplies the behaviour            | Composition   | You want to swap an algorithm, such as payments or sorting |
+| **Template Method** | A base class fixes the sequence, subclasses override chosen steps | Inheritance   | Several variants follow the same sequence, differing in some steps |
+
+Strategy has its own note: [Strategy](/docs/best-practices/design-patterns/strategy).
+
+### Template Method
+
+In `TemplateMethod.java`, `generate()` is `final`, so no subclass can change the order of header, body and footer. `body()` is required, and `header()` and `footer()` have defaults that a subclass may override.
+
+<include meta='tab="TemplateMethod.java"'>./TemplateMethod.java</include>
+
+<include lang="text" meta='tab="TemplateMethod.java"'>./TemplateMethod.out</include>
+
+In the JDK, `AbstractList` is a Template Method: it builds operations such as `iterator()` and `indexOf()` on top of the `get(int)` and `size()` that a subclass supplies.
+
+<Callout>
+A growing `if/else` chain is a clue, not a rule. Use a pattern when that kind of change really recurs or is clearly coming. Two branches that will never grow are fine as they are.
+</Callout>
