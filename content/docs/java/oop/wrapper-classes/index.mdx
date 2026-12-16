@@ -7,9 +7,10 @@ icon: GiftIcon
 ## What Is a Wrapper Class
 
 - A **wrapper class** wraps a primitive value (`int`, `double`, ...) inside an **object**
+- The primitive (`int`) is a **primitive type**, not a class. The wrapper (`Integer`) is a **non-primitive type**: a class whose objects live on the heap, with the primitive stored inside as a field
 - Every primitive has one, all in `java.lang` (no `import` needed):
 
-| Primitive | Wrapper     |
+| Primitive (not a class) | Wrapper (non-primitive class) |
 | --------- | ----------- |
 | `byte`    | `Byte`      |
 | `short`   | `Short`     |
