@@ -112,13 +112,26 @@ class Hack extends Secure { }   // error: cannot inherit from final Secure
 ## The Object Class
 
 - Every class in Java extends **`Object`** automatically: `class Student { }` really means `class Student extends Object { }`
-- So every object gets `Object`'s methods for free. The three you'll override most:
+- If a class already has a parent, it gets `Object` **through** that parent. `Object` is always at the top, and it's the only class with no parent:
 
-| Method       | Answers                          | Default version                                   | Override it to                          |
-| ------------ | -------------------------------- | ------------------------------------------------- | --------------------------------------- |
-| **`toString()`** | "How do I describe myself?"  | Class name, `@` and a hex number: `Student@1dbd16a6` | Print useful text                    |
-| **`equals()`**   | "Am I the same as that one?" | Same as `==`: `true` only for the very same object | Compare the contents                  |
-| **`hashCode()`** | "What's my quick ID number?" | An unspecified number                             | Match `equals`: same data, same number  |
+```java
+class Animal { }               // parent: Object
+class Dog extends Animal { }   // parent: Animal, whose parent is Object
+```
+
+- It's in the `java.lang` package, which Java imports automatically, so you never write an `import` for it (see [Packages](/docs/java/advanced/packages), later)
+- So every object gets `Object`'s methods for free
+
+### The Four Core Methods
+
+`Object` has a few more methods, but these are the four you'll use most. You usually **override** the first three, and only **use** the last one:
+
+| Method           | Answers                      | By default                                           | Override it?                                   |
+| ---------------- | ---------------------------- | ---------------------------------------------------- | ---------------------------------------------- |
+| **`toString()`** | "How do I describe myself?"  | Class name, `@` and a hex number: `Student@1dbd16a6` | Yes, to print useful text                      |
+| **`equals()`**   | "Am I the same as that one?" | Same as `==`: `true` only for the very same object   | Yes, to compare the contents                   |
+| **`hashCode()`** | "What's my quick ID number?" | An unspecified number                                | Yes, with `equals`: same data, same number     |
+| **`getClass()`** | "What was I created as?"     | The object's real class: `class Student`             | No, it's `final` (`overridden method is final`) |
 
 ### toString()
 
@@ -160,8 +173,33 @@ public boolean equals(Object o) {
   Override only `equals`, and two "equal" objects usually get different hash codes. A `HashSet` then looks in the wrong bucket: it accepts the duplicate, and `contains` can't find an equal object.
 </Callout>
 
-A `Student` that overrides all three (`ObjectMethods.java`, below):
+A `Student` that overrides `toString`, `equals` and `hashCode` (`ObjectMethods.java`, below):
 
 <include meta='tab="ObjectMethods.java"'>./ObjectMethods.java</include>
 
 <include lang="text" meta='tab="Output"'>./ObjectMethods.out</include>
+
+### getClass()
+
+- Gives the object's **real** class, even when the variable's type is a parent
+
+```java
+Animal a = new Dog();
+System.out.println(a.getClass());                   // class Dog
+System.out.println(a.getClass().getSimpleName());   // Dog
+```
+
+- **`getClass()` vs `instanceof`:** `instanceof` also says yes for a parent type, while `getClass()` matches only the exact class:
+
+```java
+a instanceof Animal             // true: a Dog is an Animal
+a.getClass() == Animal.class    // false: it was created as a Dog
+```
+
+### Other Methods
+
+You'll see these in the list too, but rarely need them at first:
+
+- **`clone()`**: makes a copy of the object. The class must allow it by implementing `Cloneable` (see [Marker Interface](/docs/java/oop/interfaces#marker-interface), later)
+- **`wait()`, `notify()`, `notifyAll()`**: let threads wait for each other and wake each other up
+- **`finalize()`**: outdated, don't use it (see [Garbage Collection](/docs/java/under-the-hood/garbage-collection), later)
