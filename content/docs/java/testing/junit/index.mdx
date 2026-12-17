@@ -24,14 +24,20 @@ icon: TestTube01Icon
 ```
 
 ```groovy
-testImplementation 'org.junit.jupiter:junit-jupiter:5.14.5'
+dependencies {
+    testImplementation 'org.junit.jupiter:junit-jupiter:5.14.5'
+    testRuntimeOnly 'org.junit.platform:junit-platform-launcher'   // needed since Gradle 9
+}
+
 test {
     useJUnitPlatform()   // Gradle needs this line to run JUnit 5
 }
 ```
 
 <Callout type="warn">
-`junit-jupiter-api` alone only lets the tests *compile*. Without the engine (`junit-jupiter-engine`, included in `junit-jupiter`) nothing runs. Also use a recent Maven Surefire plugin (the one that runs tests), because old ones don't detect JUnit 5.
+Use `junit-jupiter`, not only `junit-jupiter-api`. The API lets the tests *compile*, but running them also needs the engine (`junit-jupiter-engine`, included in `junit-jupiter`). Recent versions of Maven's Surefire plugin (the one that runs tests) add a missing engine for you, but don't rely on that.
+
+Very old Surefire versions (like 2.12.4) don't detect JUnit 5 at all: they report `Tests run: 0` and the build still **passes**.
 </Callout>
 
 - Run with `mvn test` or `gradle test`, or the run button in the IDE
@@ -118,6 +124,9 @@ Do not put a literal like `10 / 0` inside the lambda and call it a test of your 
   - `@MethodSource("name")`: arguments from a `static` method returning a `Stream`
 
 ```java
+import org.junit.jupiter.params.ParameterizedTest;   // not in org.junit.jupiter.api
+import org.junit.jupiter.params.provider.*;          // @CsvSource, @ValueSource, ...
+
 @ParameterizedTest
 @CsvSource({"2,3,5", "4,5,9", "10,20,30"})
 void add_manyInputs_returnsSum(int a, int b, int expected) {

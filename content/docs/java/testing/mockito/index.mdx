@@ -29,7 +29,7 @@ icon: DramaIcon
 - `mockito-junit-jupiter` brings `mockito-core` plus the JUnit 5 extension used below
 
 <Callout type="warn">
-Mockito generates classes with Byte Buddy, which must support your JDK. With an old Mockito on a new JDK (here: Mockito 5.14 on Java 25) mocking fails with `Java 25 (69) is not supported by the current version of Byte Buddy`. The fix is a newer Mockito.
+Mockito generates classes with Byte Buddy, which must support your JDK. With an old Mockito on a new JDK (like Mockito 5.14.0 on Java 25) every test that uses a mock fails with an error that mentions Byte Buddy, such as `Could not initialize inline Byte Buddy mock maker`. The fix is a newer Mockito.
 </Callout>
 
 ## Code under test
@@ -80,6 +80,7 @@ public class UserService {
 ```java
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.api.extension.ExtendWith;
+import org.mockito.ArgumentCaptor;   // used further down
 import org.mockito.InjectMocks;
 import org.mockito.Mock;
 import org.mockito.junit.jupiter.MockitoExtension;
