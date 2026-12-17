@@ -1,6 +1,7 @@
 {
   "title": "Spring Core",
   "pages": [
-    "ioc-di"
+    "ioc-di",
+    "beans"
   ]
 }

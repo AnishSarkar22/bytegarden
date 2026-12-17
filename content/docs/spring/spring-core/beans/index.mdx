@@ -1,0 +1,138 @@
+---
+title: Beans
+description: The objects Spring creates and manages, and how to define them.
+icon: CoffeeBeansIcon
+---
+
+## What is a Bean
+
+- A **bean** is an object that the [IoC container](/docs/spring/spring-core/ioc-di#the-ioc-container) creates and manages. It's a normal Java object: only who created it is different
+- By default, Spring creates **one** object per bean and gives everyone the same one
+
+## Three Ways to Define a Bean
+
+Two ways use **annotations**, and an older one uses **XML**. The result is the same each time: a bean in the same container.
+
+### 1. @Component, on Your Own Classes
+
+```java
+@Component
+class EmailSender implements MessageSender { ... }
+
+@Service
+class OrderService {
+    private final MessageSender sender;
+
+    OrderService(MessageSender sender) {   // Spring passes the EmailSender bean in
+        this.sender = sender;
+    }
+}
+```
+
+- `@Component` means "Spring, create and manage an object of this class"
+- `@Service`, `@Repository` and `@Controller` are also `@Component`s, with a name that says what the class is for
+- Spring finds these classes by searching your packages, which is called **component scanning**. In Spring Boot, `@SpringBootApplication` turns it on. It searches the main class's package and everything inside it, so keep the main class in the top package
+
+### 2. @Bean, for Classes You Can't Edit
+
+```java
+@Configuration
+class AppConfig {
+    @Bean
+    Clock clock() {
+        return Clock.systemUTC();   // you create it, Spring manages it
+    }
+}
+```
+
+- Use it when the class isn't yours, like Java's own `Clock` or a class from a library, so you can't put `@Component` on it. Also use it when creating the object takes a few steps
+- Spring calls the method once, and the object it returns becomes the bean
+
+### 3. XML, in Older Projects
+
+The classes have no annotations. A separate file, `beans.xml`, lists every bean and how they connect:
+
+```xml
+<beans xmlns="http://www.springframework.org/schema/beans"
+       xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+       xsi:schemaLocation="http://www.springframework.org/schema/beans
+                           http://www.springframework.org/schema/beans/spring-beans.xsd">
+
+    <bean id="emailSender" class="com.shop.EmailSender"/>
+
+    <bean id="orderService" class="com.shop.OrderService">
+        <constructor-arg ref="emailSender"/>   <!-- pass emailSender into the constructor -->
+    </bean>
+</beans>
+```
+
+```java
+ApplicationContext context = new ClassPathXmlApplicationContext("beans.xml");
+context.getBean(OrderService.class).placeOrder("Book");   // Email: Order placed for Book
+```
+
+- It still works, but new projects use annotations: there's less to write, and the setup sits next to the code it's about
+- A mistyped class name in the XML isn't a compile error. You only find out when the application starts
+- Learn to **read** it, because you'll meet it in older projects
+
+## Starting the Container
+
+```java
+@SpringBootApplication
+public class ShopApplication {
+    public static void main(String[] args) {
+        ApplicationContext context = SpringApplication.run(ShopApplication.class, args);
+
+        OrderService service = context.getBean(OrderService.class);
+        service.placeOrder("Book");
+    }
+}
+```
+
+- `SpringApplication.run` starts the container, which creates all the beans and connects them
+- `getBean` is here only to show what's going on. In a real application you rarely call it: you ask for what you need in a constructor
+
+## Bean or Normal Object?
+
+- Every bean is an object, but **not every object is a bean**. You still use `new` for plenty of things
+- **It does work** (`OrderService`, `EmailSender`): make it a **bean**. One is usually enough, and other classes need it
+- **It holds data** (`Order`, `Student`, a `List`): make it a **normal object**. You need many, each with different values
+
+```java
+@Service
+class OrderService {                      // a bean: one, shared by everyone
+    void placeOrder(String item) {
+        Order order = new Order(item);    // a normal object: a new one per order
+    }
+}
+```
+
+## When Two Beans Match
+
+If `EmailSender` and `SmsSender` are both beans, which one does `OrderService` get? Tell Spring which one you want:
+
+- **`@Primary`:** "use this one, unless someone asks for another"
+
+```java
+@Component
+@Primary
+class EmailSender implements MessageSender { ... }
+```
+
+- **`@Qualifier`:** ask for a specific bean by name, at the place that needs it. It wins over `@Primary`
+
+```java
+OrderService(@Qualifier("smsSender") MessageSender sender) {
+    this.sender = sender;
+}
+```
+
+- A bean's default name is its class name with a small first letter: `SmsSender` becomes `smsSender`. For `@Bean`, it's the method name
+- With neither, Spring's last try is the **parameter's name**: `MessageSender smsSender` gets the `smsSender` bean. If no bean has that name, the application doesn't start (`NoUniqueBeanDefinitionException`)
+
+## Common Mistakes
+
+- **Using `new` on a class Spring should manage.** Spring doesn't know about that object, so it injects nothing. Its `@Autowired` fields stay `null`. `new` is fine for objects that only hold data (see [Bean or Normal Object?](#bean-or-normal-object))
+- **Forgetting `@Component`, or putting the class outside the scanned packages.** Spring can't find it, and the application doesn't start (`NoSuchBeanDefinitionException`)
+- **Keeping one user's data in a bean's field.** Everyone shares the same bean, so one user could see another's data. Pass it as a method parameter instead
+- **Reading only the first error.** An application that doesn't start often shows `UnsatisfiedDependencyException` first. It only means "I couldn't build this bean". The real reason is further down, after `Caused by`

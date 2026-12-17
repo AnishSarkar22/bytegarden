@@ -81,7 +81,7 @@ A tiny hand-written container (`TinyContainer.java`, below). `main` never create
 
 - **Dependency inversion** sounds similar, but it's a design rule: depend on an interface, not on a specific class. See [Dependency Inversion](/docs/best-practices/design-principles/dependency-inversion)
 
-## The Spring Container
+## The IoC Container
 
 - Spring's container is called the **IoC container**, because it's the part of Spring that takes over control of your objects. It has three jobs:
   1. **Creates** the objects. You don't write `new OrderService(...)`, Spring does
@@ -89,79 +89,11 @@ A tiny hand-written container (`TinyContainer.java`, below). `main` never create
   3. **Manages** them. It keeps them while the application runs, and cleans up when it stops
 - It does what `TinyContainer` did, but for your whole application, and it works out the wiring by itself
 - In code, the container is an **`ApplicationContext`**. It extends a simpler one, `BeanFactory`, which you rarely use directly
-- A **bean** is an object that the container creates and manages. It's a normal Java object: only who created it is different
-- By default, Spring creates **one** object per bean and gives everyone the same one
-
-There are two ways to tell Spring about a bean.
-
-### 1. @Component, on Your Own Classes
-
-```java
-@Component
-class EmailSender implements MessageSender { ... }
-
-@Service
-class OrderService {
-    private final MessageSender sender;
-
-    OrderService(MessageSender sender) {   // Spring passes the EmailSender bean in
-        this.sender = sender;
-    }
-}
-```
-
-- `@Component` means "Spring, create and manage an object of this class"
-- `@Service`, `@Repository` and `@Controller` are also `@Component`s, with a name that says what the class is for
-- Spring finds these classes by searching your packages, which is called **component scanning**. In Spring Boot, `@SpringBootApplication` turns it on. It searches the main class's package and everything inside it, so keep the main class in the top package
-
-### 2. @Bean, for Classes You Can't Edit
-
-```java
-@Configuration
-class AppConfig {
-    @Bean
-    Clock clock() {
-        return Clock.systemUTC();   // you create it, Spring manages it
-    }
-}
-```
-
-- Use it when the class isn't yours, like Java's own `Clock` or a class from a library, so you can't put `@Component` on it. Also use it when creating the object takes a few steps
-- Spring calls the method once, and the object it returns becomes the bean
-
-### Starting It
-
-```java
-@SpringBootApplication
-public class ShopApplication {
-    public static void main(String[] args) {
-        ApplicationContext context = SpringApplication.run(ShopApplication.class, args);
-
-        OrderService service = context.getBean(OrderService.class);
-        service.placeOrder("Book");
-    }
-}
-```
-
-- `SpringApplication.run` starts the container, which creates all the beans and connects them
-- `getBean` is here only to show what's going on. In a real application you rarely call it: you ask for what you need in a constructor
-
-### Bean or Normal Object?
-
-- Every bean is an object, but **not every object is a bean**. You still use `new` for plenty of things
-- **It does work** (`OrderService`, `EmailSender`): make it a **bean**. One is usually enough, and other classes need it
-- **It holds data** (`Order`, `Student`, a `List`): make it a **normal object**. You need many, each with different values
-
-```java
-@Service
-class OrderService {                      // a bean: one, shared by everyone
-    void placeOrder(String item) {
-        Order order = new Order(item);    // a normal object: a new one per order
-    }
-}
-```
+- The objects it creates and manages are called **beans**. How to define and use them is in [Beans](/docs/spring/spring-core/beans), the next topic
 
 ## Three Ways to Inject
+
+Spring can pass a bean in through the constructor, a setter, or straight into the field:
 
 ```java
 // 1. Constructor
@@ -189,35 +121,11 @@ private MessageSender sender;
 
 - **Prefer the constructor.** It shows everything the class needs in one place, and you can't create the object without it
 
-## When Two Beans Match
+## Common Mistake: Two Beans That Need Each Other
 
-If `EmailSender` and `SmsSender` are both beans, which one does `OrderService` get? Spring doesn't guess. Pick one:
-
-- **`@Primary`:** "use this one, unless someone asks for another"
-
-```java
-@Component
-@Primary
-class EmailSender implements MessageSender { ... }
-```
-
-- **`@Qualifier`:** ask for a specific bean by name, at the place that needs it. It wins over `@Primary`
-
-```java
-OrderService(@Qualifier("smsSender") MessageSender sender) {
-    this.sender = sender;
-}
-```
-
-- A bean's default name is its class name with a small first letter: `SmsSender` becomes `smsSender`. For `@Bean`, it's the method name
-- With neither, Spring tries to match the **parameter's name** to a bean's name. If that fails too, the application doesn't start (`NoUniqueBeanDefinitionException`)
-
-## Common Mistakes
-
-- **Using `new` on a class Spring should manage.** Spring doesn't know about that object, so it injects nothing. Its `@Autowired` fields stay `null`. `new` is fine for objects that only hold data (see [Bean or Normal Object?](#bean-or-normal-object))
-- **Forgetting `@Component`, or putting the class outside the scanned packages.** Spring can't find it, and the application doesn't start (`NoSuchBeanDefinitionException`)
-- **Two beans that need each other (a circular dependency).** `A` needs `B` first, and `B` needs `A` first. Spring Boot doesn't allow this by default (since 2.6). Usually the fix is to move the shared part into a third class
-- **Keeping one user's data in a bean's field.** Everyone shares the same bean, so one user could see another's data. Pass it as a method parameter instead
+- `A` needs `B` first, and `B` needs `A` first, so Spring can't finish either one. This is a **circular dependency**
+- Spring Boot doesn't allow it by default (since 2.6), and the application doesn't start
+- Usually the fix is to move the shared part into a third class
 
 <Callout title="Remember">
   **IoC:** Spring is in charge of creating the objects. **DI:** it hands each object what it needs. **Bean:** an object Spring manages. **Container:** the part of Spring that does all this.
