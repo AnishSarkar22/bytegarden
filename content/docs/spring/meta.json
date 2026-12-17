@@ -1,0 +1,10 @@
+{
+  "title": "Spring",
+  "description": "Building Java applications with Spring and Spring Boot.",
+  "icon": "Leaf01Icon",
+  "root": true,
+  "pages": [
+    "index",
+    "spring-core"
+  ]
+}

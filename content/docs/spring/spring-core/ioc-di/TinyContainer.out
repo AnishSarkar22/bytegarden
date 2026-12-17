@@ -1,0 +1,4 @@
+Container creates EmailSender
+Container creates OrderService and gives it the sender
+Email: Order placed for Book
+true
