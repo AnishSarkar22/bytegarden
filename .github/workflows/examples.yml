@@ -16,6 +16,9 @@ jobs:
         with:
           distribution: temurin
           java-version: '21'
+          # Spring examples need the Spring jars, which the script fetches with Maven (preinstalled here)
+          cache: maven
+          cache-dependency-path: scripts/spring/pom.xml
       - uses: actions/setup-node@v4
         with:
           node-version: '22'

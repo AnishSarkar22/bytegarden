@@ -52,6 +52,15 @@ To produce the outputs the site shows, run `pnpm examples` from the repo root (i
 
 First check that a JDK exists with `javac -version`. If the command is missing, stop and follow the "can't compile" rule in SKILL.md. Suggest the user install a JDK (for example, `brew install openjdk@21`).
 
+## Spring examples
+
+A file that imports `org.springframework.*` is compiled and run with the Spring jars on the classpath. `pnpm examples` fetches them once with Maven (so Maven must be installed) into `node_modules/.cache/spring-jars`. The version is pinned in `scripts/spring/pom.xml`, which holds only `spring-context`. Add a dependency there if an example needs more, and say which version the note was checked against.
+
+- Register classes directly: `new AnnotationConfigApplicationContext(A.class, B.class)`. No package or `@ComponentScan` is needed, so the example can stay in the default package.
+- Spring's own logging is switched off for these runs (`scripts/spring/logging.properties`), so only what the example prints appears in `X.out`.
+- Don't print an exception's message: it holds temp file paths that change between runs. Print `getClass().getSimpleName()`, following the causes if needed.
+- Spring Boot is not on the classpath. Behaviour that is specific to Boot (for example, its circular-reference default) can't be run by the examples. Test it in a scratch Maven project outside the repo, and say in the note that the example runs plain Spring.
+
 ## Known traps
 
 Agents often get these wrong. Check them carefully if a note touches them:

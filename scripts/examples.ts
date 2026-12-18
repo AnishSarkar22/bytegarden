@@ -14,19 +14,28 @@
  * A file with a `package` line is compiled together with every file under its package root (the
  * folder its package path starts from, so packages can import each other) and run by its full
  * name, e.g. `bookdetails.Main` or `bank.Main`.
+ *
+ * Spring: a file that imports `org.springframework` is compiled and run with the Spring jars on the
+ * classpath. The jars are listed in scripts/spring/pom.xml and fetched once with Maven into
+ * node_modules/.cache/spring-jars (so Maven is only needed for Spring examples). Spring's own
+ * logging is switched off (scripts/spring/logging.properties), so its output stays the same on
+ * every run. Examples register their classes directly (`new AnnotationConfigApplicationContext(A.class)`),
+ * so they can stay in the default package, like the other examples.
  */
 import { spawnSync } from 'node:child_process';
-import { existsSync, mkdtempSync, openSync, closeSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
+import { existsSync, mkdirSync, mkdtempSync, openSync, closeSync, readFileSync, readdirSync, rmSync, statSync, writeFileSync } from 'node:fs';
 import { tmpdir } from 'node:os';
-import { basename, dirname, join, relative, resolve } from 'node:path';
+import { basename, delimiter, dirname, join, relative, resolve } from 'node:path';
 
 const ROOT = resolve(import.meta.dirname, '..');
 const CONTENT = join(ROOT, 'content');
+const SPRING_DIR = join(ROOT, 'scripts', 'spring');
+const SPRING_JARS = join(ROOT, 'node_modules', '.cache', 'spring-jars');
 const JAVA_RELEASE = '21';
 const TIMEOUT_MS = 20_000;
 const check = process.argv.includes('--check');
 
-type Compiled = { out: string; pkg: string | undefined; ok: boolean; errors: string };
+type Compiled = { out: string; pkg: string | undefined; ok: boolean; errors: string; spring: boolean };
 type RunResult = { output: string } | { error: string };
 
 const walk = (dir: string, ext: string): string[] =>
@@ -47,19 +56,41 @@ function packageRoot(javaFile: string, pkg: string): string {
   return dir;
 }
 
+const usesSpring = (src: string): boolean => /\bimport\s+(static\s+)?org\.springframework\./.test(src);
+
+/** the Spring jars as a classpath, fetched with Maven the first time a Spring example needs them */
+let springClasspath: string | undefined;
+function springJars(): string {
+  if (springClasspath) return springClasspath;
+  const jars = (): string[] => (existsSync(SPRING_JARS) ? readdirSync(SPRING_JARS).filter((f) => f.endsWith('.jar')) : []);
+  if (jars().length === 0) {
+    console.log('Fetching the Spring jars (once, with Maven)...');
+    mkdirSync(SPRING_JARS, { recursive: true });
+    const r = spawnSync('mvn', ['-q', '-B', '-f', join(SPRING_DIR, 'pom.xml'), 'dependency:copy-dependencies', `-DoutputDirectory=${SPRING_JARS}`], { encoding: 'utf8', shell: process.platform === 'win32' });
+    if (r.error || r.status !== 0) {
+      throw new Error(`Couldn't fetch the Spring jars (is Maven installed?):\n${r.error?.message ?? r.stdout + r.stderr}`);
+    }
+  }
+  springClasspath = jars().map((f) => join(SPRING_JARS, f)).join(delimiter);
+  return springClasspath;
+}
+
 /** compile a file (or, for a package, every file under its package root, so packages can import each other) into a fresh temp dir */
 function compile(javaFile: string): Compiled {
   const out = mkdtempSync(join(tmpdir(), 'examples-'));
   const pkg = pkgOf(readFileSync(javaFile, 'utf8'));
   const sources = pkg ? walk(packageRoot(javaFile, pkg), '.java') : [javaFile];
-  const r = spawnSync('javac', ['--release', JAVA_RELEASE, '-d', out, ...sources], { encoding: 'utf8' });
+  const spring = sources.some((s) => usesSpring(readFileSync(s, 'utf8')));
+  const args = ['--release', JAVA_RELEASE, '-d', out];
+  if (spring) args.push('-cp', springJars());
+  const r = spawnSync('javac', [...args, ...sources], { encoding: 'utf8' });
   if (r.error) throw new Error(`Couldn't run javac (is a JDK installed?): ${r.error.message}`);
-  return { out, pkg, ok: r.status === 0, errors: r.stderr };
+  return { out, pkg, ok: r.status === 0, errors: r.stderr, spring };
 }
 
 /** run a compiled example with its .in/.args; stdout and stderr interleaved, like a terminal */
 function run(javaFile: string): RunResult {
-  const { out, pkg, ok, errors } = compile(javaFile);
+  const { out, pkg, ok, errors, spring } = compile(javaFile);
   try {
     if (!ok) return { error: `doesn't compile:\n${errors}` };
     const base = javaFile.slice(0, -'.java'.length);
@@ -70,7 +101,10 @@ function run(javaFile: string): RunResult {
     const className = (pkg ? pkg + '.' : '') + basename(base);
     const log = join(out, 'output.txt');
     const fd = openSync(log, 'w');
-    const r = spawnSync('java', ['-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8', '-cp', out, className, ...args], { input: stdin, stdio: ['pipe', fd, fd], timeout: TIMEOUT_MS });
+    const jvmArgs = ['-Dstdout.encoding=UTF-8', '-Dstderr.encoding=UTF-8'];
+    if (spring) jvmArgs.push(`-Djava.util.logging.config.file=${join(SPRING_DIR, 'logging.properties')}`);
+    const classpath = spring ? [out, springJars()].join(delimiter) : out;
+    const r = spawnSync('java', [...jvmArgs, '-cp', classpath, className, ...args], { input: stdin, stdio: ['pipe', fd, fd], timeout: TIMEOUT_MS });
     closeSync(fd);
     if ((r.error as NodeJS.ErrnoException | undefined)?.code === 'ETIMEDOUT') return { error: `didn't finish in ${TIMEOUT_MS / 1000}s (waiting for input without a .in file, or never ends)` };
     // LF line endings (Java prints CRLF on Windows) and one trailing newline, so the file and the code block end cleanly

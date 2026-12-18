@@ -122,12 +122,57 @@ private MessageSender sender;
 
 - **Prefer the constructor.** It shows everything the class needs in one place, and you can't create the object without it
 
-## Common Mistake: Two Beans That Need Each Other
+## Circular Dependency
 
-- `A` needs `B` first, and `B` needs `A` first, so Spring can't finish either one. This is a **circular dependency**
-- Spring Boot doesn't allow it by default (since 2.6), and the application doesn't start
-- Usually the fix is to move the shared part into a third class
+- A **circular dependency** is when two beans need each other: `OrderService` needs `PaymentService`, and `PaymentService` needs `OrderService`
+- To build `OrderService`, Spring needs a finished `PaymentService`. To build that, it needs a finished `OrderService`. Whether Spring can get out of this depends on **how** they're injected
+
+### With Constructors: It Fails
+
+When both go through constructors, neither can be created first:
+
+<include meta='tab="ConstructorCycle.java"'>./ConstructorCycle.java</include>
+
+<include lang="text" meta='tab="Output"'>./ConstructorCycle.out</include>
+
+- Spring stops with `BeanCurrentlyInCreationException`. It's wrapped once for each bean Spring was building, so you see `UnsatisfiedDependencyException` first. The real reason is the last one (see [Common Mistakes](/docs/spring/spring-core/beans#common-mistakes))
+- A constructor can't run before the object it needs exists, so there's no "empty object first" step. No setting can make a constructor cycle work
+
+### With Setters: It Can Work
+
+When the dependency isn't in the constructor, Spring can create an object first and fill in its dependencies afterwards:
+
+<include meta='tab="SetterCycle.java"'>./SetterCycle.java</include>
+
+<include lang="text" meta='tab="Output"'>./SetterCycle.out</include>
+
+- Both objects are created by their constructors first, and then the setters connect them
+- Spring starts with `OrderService`. While filling it in, it needs `PaymentService`, so it creates that and gives it the half-built `OrderService`. That's why `PaymentService` gets its dependency **before** `OrderService` does, as the output shows
+- Field injection (`@Autowired` on a field) works the same way
+
+<Callout type="warn">
+  Spring Boot doesn't allow this by default. Even a setter or field cycle stops the application from starting, with "The dependencies of some of the beans in the application context form a cycle". Setting `spring.main.allow-circular-references=true` brings the old behavior back, but it still can't help a **constructor** cycle. The examples above run in plain Spring, which allows setter cycles.
+</Callout>
+
+### How to Resolve It
+
+A cycle usually means two classes know too much about each other. Fix the design first, and use a workaround only when you can't:
+
+1. **Move the shared part into a third class.** If both need the same logic, put it in a new bean that both depend on. Now the arrows go one way
+2. **Remove one direction.** Often only one class really needs the other. Pass the data it needs as a method parameter instead of holding the whole bean
+3. **Use an event.** One bean announces that something happened, and the other listens, so neither holds the other
+4. **`@Lazy`, as a workaround.** Put `@Lazy` on one constructor parameter, and Spring injects a stand-in that only builds the real bean when it's first used:
+
+<include meta='tab="LazyCycle.java"'>./LazyCycle.java</include>
+
+<include lang="text" meta='tab="Output"'>./LazyCycle.out</include>
+
+- The same constructor cycle now starts. `OrderService` got a stand-in, so it didn't have to wait for `PaymentService`
+- `@Lazy` makes the application start, but the cycle is still there. It's easy to hide a design problem this way
+- Setter or field injection plus `allow-circular-references=true` also works. Avoid it in new code, for the same reason
+- Constructor injection is a good thing here: it stops a cycle at startup, so you meet the problem early, not in production
 
 <Callout title="Remember">
   **IoC:** Spring is in charge of creating the objects. **DI:** it hands each object what it needs. **Bean:** an object Spring manages. **Container:** the part of Spring that does all this.
 </Callout>
+
