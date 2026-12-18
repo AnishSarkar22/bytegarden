@@ -134,6 +134,102 @@ OrderService(@Qualifier("smsSender") MessageSender sender) {
 - A bean's default name is its class name with a small first letter: `SmsSender` becomes `smsSender`. For `@Bean`, it's the method name
 - With neither, Spring's last try is the **parameter's name**: `MessageSender smsSender` gets the `smsSender` bean. If no bean has that name, the application doesn't start (`NoUniqueBeanDefinitionException`)
 
+## Bean Scope
+
+- A bean's **scope** says **how many** objects Spring makes from it, and **when**. The two to know are singleton and prototype
+
+| Aspect          | Singleton (the default)                          | Prototype                                           |
+| --------------- | ------------------------------------------------ | --------------------------------------------------- |
+| **How many**    | One per container, shared by everyone            | A new object every time one is asked for            |
+| **Created**     | At startup, **eagerly**                          | Only when asked for, so **lazily**                  |
+| **Destroyed**   | Spring cleans it up when the container closes    | Spring doesn't track it after handing it over       |
+| **Use it for**  | Services, repositories, anything without state   | Objects that hold one user's or one task's data     |
+
+<include meta='tab="Scopes.java"'>./Scopes.java</include>
+
+<include lang="text" meta='tab="Output"'>./Scopes.out</include>
+
+<svg className="diagram" viewBox="0 0 560 215" role="img" aria-labelledby="singleton-title">
+  <title id="singleton-title">Singleton: the container creates one ReportConfig at startup. The variables config1 and config2 both hold a reference to that same object, so config1 == config2 is true.</title>
+  <defs>
+    <marker id="singleton-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" className="accent" />
+    </marker>
+  </defs>
+  <text x="20" y="20" className="title">main's variables</text>
+  <rect x="10" y="30" width="220" height="170" rx="8" className="area" />
+  <rect x="30" y="60" width="70" height="44" className="box" />
+  <rect x="100" y="60" width="110" height="44" className="box" />
+  <text x="65" y="87" textAnchor="middle" className="code">config1</text>
+  <circle cx="155" cy="82" r="5" className="accent" />
+  <path d="M155 82L311 110" className="arrow" markerEnd="url(#singleton-arrow)" />
+  <rect x="30" y="130" width="70" height="44" className="box" />
+  <rect x="100" y="130" width="110" height="44" className="box" />
+  <text x="65" y="157" textAnchor="middle" className="code">config2</text>
+  <circle cx="155" cy="152" r="5" className="accent" />
+  <path d="M155 152L311 124" className="arrow" markerEnd="url(#singleton-arrow)" />
+  <text x="300" y="20" className="title">IoC CONTAINER</text>
+  <rect x="290" y="30" width="260" height="170" rx="8" className="area" />
+  <rect x="315" y="65" width="210" height="100" rx="6" className="box" />
+  <text x="420" y="97" textAnchor="middle" className="text">ReportConfig object</text>
+  <text x="420" y="120" textAnchor="middle" className="title">created at startup</text>
+  <text x="420" y="145" textAnchor="middle" className="title">only one</text>
+</svg>
+
+- **Singleton is eager.** `ReportConfig` was created before `Container started` was printed. Asking for it again gave back the same object. `config1` and `config2` hold the same reference, so `config1 == config2` is `true`
+
+<svg className="diagram" viewBox="0 0 560 215" role="img" aria-labelledby="prototype-title">
+  <title id="prototype-title">Prototype: nothing is created at startup. Each getBean call creates a new ShoppingCart. The variables cart1 and cart2 hold references to two different objects, so cart1 == cart2 is false.</title>
+  <defs>
+    <marker id="prototype-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" className="accent" />
+    </marker>
+  </defs>
+  <text x="20" y="20" className="title">main's variables</text>
+  <rect x="10" y="30" width="220" height="170" rx="8" className="area" />
+  <rect x="30" y="60" width="70" height="44" className="box" />
+  <rect x="100" y="60" width="110" height="44" className="box" />
+  <text x="65" y="87" textAnchor="middle" className="code">cart1</text>
+  <circle cx="155" cy="82" r="5" className="accent" />
+  <path d="M155 82L311 82" className="arrow" markerEnd="url(#prototype-arrow)" />
+  <rect x="30" y="130" width="70" height="44" className="box" />
+  <rect x="100" y="130" width="110" height="44" className="box" />
+  <text x="65" y="157" textAnchor="middle" className="code">cart2</text>
+  <circle cx="155" cy="152" r="5" className="accent" />
+  <path d="M155 152L311 152" className="arrow" markerEnd="url(#prototype-arrow)" />
+  <text x="300" y="20" className="title">IoC CONTAINER</text>
+  <rect x="290" y="30" width="260" height="170" rx="8" className="area" />
+  <rect x="315" y="60" width="210" height="44" className="box" />
+  <text x="420" y="87" textAnchor="middle" className="text">ShoppingCart object</text>
+  <rect x="315" y="130" width="210" height="44" className="box" />
+  <text x="420" y="157" textAnchor="middle" className="text">ShoppingCart object</text>
+</svg>
+
+- **Prototype is lazy.** `ShoppingCart` was not created at startup. Each `getBean` call made a new one, so `cart1` and `cart2` hold different references and `cart1 == cart2` is `false`
+- Set a scope with `@Scope("prototype")`. With nothing set, a bean is a singleton
+- Eager creation is also why a broken singleton stops the application **at startup**, and not later when someone first uses it
+
+### Lazy Singleton
+
+- "Eager" and "singleton" aren't the same thing. `@Lazy` on a singleton delays its **creation** until first use, but it's still **one** shared object:
+
+<include meta='tab="LazySingleton.java"'>./LazySingleton.java</include>
+
+<include lang="text" meta='tab="Output"'>./LazySingleton.out</include>
+
+- So there are two separate questions: **how many** objects (singleton or prototype) and **when** they're created (eager or lazy). A prototype is always lazy, since there's no one object to create ahead of time
+- A lazy singleton delays a startup failure to the first use, so use `@Lazy` sparingly
+
+### Prototype Inside a Singleton
+
+- A singleton is built once, so the prototype it needs is injected **once**, and the singleton keeps that one object for good. You lose the "new one each time":
+
+<include meta='tab="PrototypeInSingleton.java"'>./PrototypeInSingleton.java</include>
+
+<include lang="text" meta='tab="Output"'>./PrototypeInSingleton.out</include>
+
+- `injectedCart` is the same object every time. To get a fresh one each time, ask the container when you need it: inject an `ObjectProvider<ShoppingCart>` and call `getObject()`
+
 ## Common Mistakes
 
 - **Using `new` on a class Spring should manage.** Spring doesn't know about that object, so it injects nothing. Its `@Autowired` fields stay `null`. `new` is fine for objects that only hold data (see [Bean or Normal Object?](#bean-or-normal-object))
