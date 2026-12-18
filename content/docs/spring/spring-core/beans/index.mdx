@@ -47,6 +47,8 @@ class AppConfig {
 
 - Use it when the class isn't yours, like Java's own `Clock` or a class from a library, so you can't put `@Component` on it. Also use it when creating the object takes a few steps
 - Spring calls the method once, and the object it returns becomes the bean
+- The method's parameters are filled in with other beans, like a constructor's. The bean's name is the method name, and `@Primary` and `@Qualifier` work on `@Bean` methods too. See [@Bean Methods Can Ask for Beans Too](/docs/spring/spring-core/inside-the-container#bean-methods-can-ask-for-beans-too)
+
 
 ### 3. XML, in Older Projects
 
@@ -90,6 +92,8 @@ public class ShopApplication {
 ```
 
 - `SpringApplication.run` starts the container, which creates all the beans and connects them
+- Without Boot, you start it yourself with `new AnnotationConfigApplicationContext(AppConfig.class)`. See [Inside the Container](/docs/spring/spring-core/inside-the-container)
+
 - `getBean` is here only to show what's going on. In a real application you rarely call it: you ask for what you need in a constructor
 
 ## Bean or Normal Object?

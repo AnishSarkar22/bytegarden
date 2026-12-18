@@ -2,6 +2,7 @@
   "title": "Spring Core",
   "pages": [
     "ioc-di",
-    "beans"
+    "beans",
+    "inside-the-container"
   ]
 }

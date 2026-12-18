@@ -88,7 +88,8 @@ A tiny hand-written container (`TinyContainer.java`, below). `main` never create
   2. **Connects** them. It sees that `OrderService` needs a `MessageSender` and passes one in. This step is dependency injection
   3. **Manages** them. It keeps them while the application runs, and cleans up when it stops
 - It does what `TinyContainer` did, but for your whole application, and it works out the wiring by itself
-- In code, the container is an **`ApplicationContext`**. It extends a simpler one, `BeanFactory`, which you rarely use directly
+- In code, the container is an **`ApplicationContext`**. It extends a simpler one, `BeanFactory`, which you rarely use directly. What it does when it starts is in [Inside the Container](/docs/spring/spring-core/inside-the-container)
+
 - The objects it creates and manages are called **beans**. How to define and use them is in [Beans](/docs/spring/spring-core/beans), the next topic
 
 ## Three Ways to Inject

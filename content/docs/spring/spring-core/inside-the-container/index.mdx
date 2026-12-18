@@ -1,0 +1,110 @@
+---
+title: Inside the Container
+description: How Spring starts, finds your classes and builds the beans.
+icon: Rocket01Icon
+---
+
+## Starting the Container Without Boot
+
+Spring Boot hides this, but underneath it's one line. You give the container a **configuration class**, and it builds everything from it:
+
+```java
+@Configuration
+@ComponentScan("com.shop")
+class AppConfig { }
+
+ApplicationContext context = new AnnotationConfigApplicationContext(AppConfig.class);
+OrderService service = context.getBean(OrderService.class);
+```
+
+- **`@Configuration`** marks a class that holds Spring setup, like `@Bean` methods
+- **`@ComponentScan`** says which packages to search for `@Component` classes. With no package given, it searches the package of the configuration class and everything inside it
+- **`AnnotationConfigApplicationContext`** is an `ApplicationContext` that reads its setup from annotated classes. The older `ClassPathXmlApplicationContext` reads it from XML instead
+- `@SpringBootApplication` includes both `@Configuration` and `@ComponentScan`, which is why you never write them in a Boot application
+
+## What Happens at Startup
+
+When the `AnnotationConfigApplicationContext` line runs, Spring does these steps in order:
+
+1. **Reads the configuration class**, and finds `@ComponentScan` and any `@Bean` methods
+2. **Scans the packages** and collects every class marked `@Component` (or `@Service`, `@Repository`, `@Controller`)
+3. **Creates a bean definition** for each of them. No bean exists yet: it's only a plan
+4. **Creates the beans**, with each dependency before the bean that needs it. It passes them in as it goes
+
+### Bean Definition
+
+- A **bean definition** is the blueprint of a bean: which class it is, how to create it, and what it needs
+- Spring makes all the blueprints first, then the objects. That way it knows the full picture before building anything. For example, it sees that `OrderService` needs a `MessageSender`, so the sender must be built first
+- That's why the order of your classes doesn't matter. Spring works out the creation order from what each bean needs
+
+## Reflection
+
+- Spring has never seen your classes when it's compiled, yet it creates them and calls their constructors. It does this with the **Reflection API**: code that can look at a class while the program runs, and use what it finds
+- With it, Spring can:
+  - Read which annotations a class has (`@Component`)
+  - Read a constructor's parameter types (`MessageSender`), to know what to pass in
+  - Call that constructor to create the object, without a `new OrderService(...)` written in Spring's code
+
+A small container that does steps 2 to 4 with plain Java reflection (`ReflectionWiring.java`, below). `OrderService` is listed first, but it needs a sender, so the sender is created first. `Order` has no `@Component`, so it's skipped. This is what the container ends up with:
+
+<svg className="diagram" viewBox="0 0 560 300" role="img" aria-labelledby="reflection-wiring-title">
+  <title id="reflection-wiring-title">The container is given OrderService, Order and EmailSender. It skips Order, which has no @Component. It makes a definition for OrderService, which needs a MessageSender, and one for EmailSender, which needs nothing. It then creates the EmailSender bean first and passes it into the OrderService bean.</title>
+  <defs>
+    <marker id="reflection-wiring-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" className="accent" />
+    </marker>
+  </defs>
+  <text x="20" y="20" className="title">IoC CONTAINER</text>
+  <rect x="10" y="30" width="540" height="260" rx="8" className="area" />
+  <text x="30" y="58" className="title">STEP 3: BEAN DEFINITIONS (plans, no objects yet)</text>
+  <rect x="30" y="68" width="235" height="62" className="box" />
+  <text x="147" y="94" textAnchor="middle" className="code">OrderService</text>
+  <text x="147" y="116" textAnchor="middle" className="title">needs a MessageSender</text>
+  <rect x="295" y="68" width="235" height="62" className="box" />
+  <text x="412" y="94" textAnchor="middle" className="code">EmailSender</text>
+  <text x="412" y="116" textAnchor="middle" className="title">needs nothing</text>
+  <text x="30" y="152" className="title">Order has no @Component, so it is skipped</text>
+  <text x="30" y="192" className="title">STEP 4: BEANS (objects, dependency first)</text>
+  <rect x="30" y="202" width="200" height="62" className="box" />
+  <text x="130" y="228" textAnchor="middle" className="code">EmailSender</text>
+  <text x="130" y="250" textAnchor="middle" className="title">created first</text>
+  <rect x="330" y="202" width="200" height="62" className="box" />
+  <text x="430" y="228" textAnchor="middle" className="code">OrderService</text>
+  <text x="430" y="250" textAnchor="middle" className="title">created second</text>
+  <path d="M230 233L328 233" className="arrow" markerEnd="url(#reflection-wiring-arrow)" />
+  <text x="280" y="224" textAnchor="middle" className="title">passed in</text>
+</svg>
+
+<include meta='tab="ReflectionWiring.java"'>./ReflectionWiring.java</include>
+
+<include lang="text" meta='tab="Output"'>./ReflectionWiring.out</include>
+
+- The real container does much more (scopes, lifecycle, `@Bean` methods, finding the right bean by type or name), but the idea is the same
+
+## @Bean Methods Can Ask for Beans Too
+
+The parameters of a `@Bean` method are filled in by Spring, in the same way as a constructor's:
+
+```java
+@Configuration
+class AppConfig {
+    @Bean
+    MessageSender emailSender() {
+        return new EmailSender();
+    }
+
+    @Bean
+    OrderService orderService(MessageSender sender) {   // Spring passes the emailSender bean in
+        return new OrderService(sender);
+    }
+}
+```
+
+- Spring knows `orderService` needs `emailSender` first, so it calls `emailSender()` before `orderService(...)`
+- The bean's name is the method name: `emailSender`, `orderService`
+- `@Primary` and `@Qualifier` work here too. Put `@Primary` on the `@Bean` method, and `@Qualifier("name")` on the parameter
+
+## Common Mistakes
+
+- **Putting a class outside the scanned packages.** A `@ComponentScan` with no package only looks at the configuration class's package and below. A class elsewhere is never found
+- **Expecting a bean to exist before the container starts.** The beans are created while the `AnnotationConfigApplicationContext` constructor runs, not before

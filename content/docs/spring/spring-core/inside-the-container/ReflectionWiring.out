@@ -1,0 +1,8 @@
+Creating definitions:
+  OrderService needs [interface MessageSender]
+  skipping Order
+  EmailSender needs []
+Creating beans:
+  creating EmailSender
+  creating OrderService
+Email: Order placed for Book
