@@ -209,6 +209,48 @@ OrderService(@Qualifier("smsSender") MessageSender sender) {
 - Set a scope with `@Scope("prototype")`. With nothing set, a bean is a singleton
 - Eager creation is also why a broken singleton stops the application **at startup**, and not later when someone first uses it
 
+### One Per Definition, Not Per Class
+
+- "Singleton" doesn't mean one object per **class**. It means one object per **bean definition**
+  - A **bean definition** is one entry that tells Spring "make a bean with this **name**, from this recipe". Each `@Component` class and each `@Bean` method gives one
+  - A class can have more than one definition. Then you get more than one singleton of the same class
+
+<include meta='tab="TwoDefinitions.java"'>./TwoDefinitions.java</include>
+
+<include lang="text" meta='tab="Output"'>./TwoDefinitions.out</include>
+
+<svg className="diagram" viewBox="0 0 560 215" role="img" aria-labelledby="two-definitions-title">
+  <title id="two-definitions-title">The container holds two bean definitions of the class OrderService, named getOrder and getOrder2. Each name has its own singleton object, so getBean("getOrder") always returns the first object and getBean("getOrder2") always returns the second.</title>
+  <defs>
+    <marker id="two-definitions-arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="7" markerHeight="7" orient="auto-start-reverse">
+      <path d="M0 0L10 5L0 10z" className="accent" />
+    </marker>
+  </defs>
+  <text x="20" y="20" className="title">BEAN DEFINITIONS (by name)</text>
+  <rect x="10" y="30" width="220" height="170" rx="8" className="area" />
+  <rect x="30" y="60" width="70" height="44" className="box" />
+  <rect x="100" y="60" width="110" height="44" className="box" />
+  <text x="65" y="80" textAnchor="middle" className="code">name</text>
+  <text x="155" y="87" textAnchor="middle" className="code">getOrder</text>
+  <path d="M210 82L311 82" className="arrow" markerEnd="url(#two-definitions-arrow)" />
+  <rect x="30" y="130" width="70" height="44" className="box" />
+  <rect x="100" y="130" width="110" height="44" className="box" />
+  <text x="65" y="150" textAnchor="middle" className="code">name</text>
+  <text x="155" y="157" textAnchor="middle" className="code">getOrder2</text>
+  <path d="M210 152L311 152" className="arrow" markerEnd="url(#two-definitions-arrow)" />
+  <text x="300" y="20" className="title">SINGLETON OBJECTS</text>
+  <rect x="290" y="30" width="260" height="170" rx="8" className="area" />
+  <rect x="315" y="60" width="210" height="44" className="box" />
+  <text x="420" y="87" textAnchor="middle" className="text">OrderService object 1</text>
+  <rect x="315" y="130" width="210" height="44" className="box" />
+  <text x="420" y="157" textAnchor="middle" className="text">OrderService object 2</text>
+</svg>
+
+- Spring stores singletons by **name**, not by class. The name `getOrder` always gives back the first object, and `getOrder2` always the second. Each one is a singleton, and there are two objects of one class
+- Asking by **name** finds one bean, so it always works. Asking by **type** (`getBean(OrderService.class)`) finds both, and fails with `NoUniqueBeanDefinitionException`. Fix it with `@Primary` or `@Qualifier` (see [When Two Beans Match](#when-two-beans-match))
+- A real reason to do this: two beans of one class with different settings, like a `DataSource` for each of two databases. Give them different names and pick one with `@Qualifier`
+- For a prototype, Spring doesn't keep the object, so each request builds a new one
+
 ### Lazy Singleton
 
 - "Eager" and "singleton" aren't the same thing. `@Lazy` on a singleton delays its **creation** until first use, but it's still **one** shared object:
