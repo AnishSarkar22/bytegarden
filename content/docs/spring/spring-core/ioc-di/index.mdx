@@ -161,7 +161,7 @@ A cycle usually means two classes know too much about each other. Fix the design
 1. **Move the shared part into a third class.** If both need the same logic, put it in a new bean that both depend on. Now the arrows go one way
 2. **Remove one direction.** Often only one class really needs the other. Pass the data it needs as a method parameter instead of holding the whole bean
 3. **Use an event.** One bean announces that something happened, and the other listens, so neither holds the other
-4. **`@Lazy`, as a workaround.** Put `@Lazy` on one constructor parameter, and Spring injects a stand-in that only builds the real bean when it's first used:
+4. **`@Lazy`, as a workaround.** Put `@Lazy` on one constructor parameter, and Spring injects a stand-in for that dependency, so `OrderService` doesn't have to wait for the real `PaymentService`:
 
 <include meta='tab="LazyCycle.java"'>./LazyCycle.java</include>
 
@@ -172,7 +172,18 @@ A cycle usually means two classes know too much about each other. Fix the design
 - Setter or field injection plus `allow-circular-references=true` also works. Avoid it in new code, for the same reason
 - Constructor injection is a good thing here: it stops a cycle at startup, so you meet the problem early, not in production
 
+#### What the Stand-In Is
+
+`@Lazy` on a constructor parameter makes only **that dependency** lazy. `OrderService` itself is still created at startup. This is different from `@Lazy` on a class, which delays the bean itself (see [Lazy Singleton](/docs/spring/spring-core/beans#lazy-singleton)).
+
+<include meta='tab="LazyProxy.java"'>./LazyProxy.java</include>
+
+<include lang="text" meta='tab="Output"'>./LazyProxy.out</include>
+
+- The field in `OrderService` doesn't hold the real `PaymentService`. It holds a generated stand-in (a proxy) that passes every call on to the real one, as `placeOrder` shows
+- The real `PaymentService` is still created at startup, right after `OrderService`. The stand-in only breaks the wait between the two constructors
+- So don't compare the field with `==` or check its class. It's a different object, and a generated subclass of `PaymentService`
+
 <Callout title="Remember">
   **IoC:** Spring is in charge of creating the objects. **DI:** it hands each object what it needs. **Bean:** an object Spring manages. **Container:** the part of Spring that does all this.
 </Callout>
-

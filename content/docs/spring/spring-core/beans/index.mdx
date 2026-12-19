@@ -207,6 +207,7 @@ OrderService(@Qualifier("smsSender") MessageSender sender) {
 
 - **Prototype is lazy.** `ShoppingCart` was not created at startup. Each `getBean` call made a new one, so `cart1` and `cart2` hold different references and `cart1 == cart2` is `false`
 - Set a scope with `@Scope("prototype")`. With nothing set, a bean is a singleton
+- **Eager is the default.** With no scope and no `@Lazy`, a bean is a singleton, so it's created at startup. `ReportConfig` in `Scopes.java` has neither, and it was created before `Container started`. Only a prototype, or a bean marked `@Lazy`, waits until it's first asked for
 - Eager creation is also why a broken singleton stops the application **at startup**, and not later when someone first uses it
 
 ### One Per Definition, Not Per Class
@@ -272,9 +273,35 @@ OrderService(@Qualifier("smsSender") MessageSender sender) {
 
 - `injectedCart` is the same object every time. To get a fresh one each time, ask the container when you need it: inject an `ObjectProvider<ShoppingCart>` and call `getObject()`
 
+### Stateless Singleton, Stateful Prototype
+
+- **State** is data an object keeps in its fields, and changes while the program runs
+- It's a guideline, not a Spring rule: keep **singletons stateless**, and let **prototypes hold state**. The reason is who shares the object:
+  - A singleton is **one object, shared by everyone**. In a web application, many requests run at the same time and all call the same `OrderService`. If it keeps one user's data in a field, the next user overwrites or reads it
+  - A prototype is **a new object for each caller**, so nobody else touches its fields. It can safely hold one user's data
+
+<include meta='tab="SharedState.java"'>./SharedState.java</include>
+
+<include lang="text" meta='tab="Output"'>./SharedState.out</include>
+
+- Asha and Ben get the same `SharedOrderService`, so Ben's `start` overwrote Asha's data and she reads `Ben`. Each of them got their own `CartSession`, so Asha still reads `Asha`
+- This example runs one step after another. In a real application the requests overlap on different threads, which makes it worse: two threads can write the same field at the same time. Don't rely on the order they happen in
+- To keep a singleton stateless, put per-user data in **method parameters and local variables**. Each call has its own copy of those
+
+#### What "Stateless" Allows
+
+- A singleton can still hold fields that don't change after startup: its injected dependencies (`EmailSender`), configuration values and `final` fields. Almost every singleton has these, and they're safe
+- It's the **changing, per-user** data that causes trouble
+- A singleton can keep shared state **on purpose**, like a cache or a counter. Then you must make it safe for many threads, for example with `ConcurrentHashMap` or `AtomicInteger`
+
+#### Catch: Prototype in a Singleton
+
+- A prototype injected into a singleton is injected once (see [Prototype Inside a Singleton](#prototype-inside-a-singleton)), so the singleton shares that one "stateful" object between all users. That undoes the point. Use `ObjectProvider` to get a fresh one each time
+- In a web application, data for one user or one request is usually kept in the `request` or `session` scope, not in a prototype. This note doesn't cover those scopes
+
 ## Common Mistakes
 
 - **Using `new` on a class Spring should manage.** Spring doesn't know about that object, so it injects nothing. Its `@Autowired` fields stay `null`. `new` is fine for objects that only hold data (see [Bean or Normal Object?](#bean-or-normal-object))
 - **Forgetting `@Component`, or putting the class outside the scanned packages.** Spring can't find it, and the application doesn't start (`NoSuchBeanDefinitionException`)
-- **Keeping one user's data in a bean's field.** Everyone shares the same bean, so one user could see another's data. Pass it as a method parameter instead
+- **Keeping one user's data in a bean's field.** Everyone shares the same bean, so one user could see another's data. Pass it as a method parameter instead. See [Stateless Singleton, Stateful Prototype](#stateless-singleton-stateful-prototype)
 - **Reading only the first error.** An application that doesn't start often shows `UnsatisfiedDependencyException` first. It only means "I couldn't build this bean". The real reason is further down, after `Caused by`

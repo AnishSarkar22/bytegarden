@@ -1,0 +1,134 @@
+---
+title: Spring Annotations
+description: The annotations you meet most often in Spring, grouped by what they do.
+icon: AtIcon
+---
+
+Before annotations, Spring was configured mostly with XML. Annotations (Java 5, used by Spring since 2.5) put the configuration next to the code it describes. They fall into a few groups.
+
+## Stereotype Annotations
+
+They mark a class for [component scanning](/docs/spring/spring-core/beans#1-component-on-your-own-classes), so Spring creates a bean from it.
+
+| Annotation | Use it on |
+| --- | --- |
+| `@Component` | Any class. The base annotation the others are built on |
+| `@Service` | Classes that hold business logic |
+| `@Repository` | Classes that access the database. Spring also turns database-specific exceptions into its own `DataAccessException` types |
+| `@Controller` | Web controllers (Spring MVC or WebFlux) |
+
+- `@Service`, `@Repository` and `@Controller` work like `@Component`. The names only say what the class is for
+
+## Dependency Injection Annotations
+
+| Annotation | What it does |
+| --- | --- |
+| `@Autowired` | Asks Spring to inject a dependency into a constructor, setter or field |
+| `@Qualifier("name")` | Picks one bean by name when several have the same type |
+| `@Primary` | Marks the bean to use when several have the same type |
+| `@Value` | Injects a value, for example from a properties file: `@Value("${app.name}")` |
+| `@Lazy` | Delays creating a bean until it's first needed. On a constructor parameter, it injects a stand-in instead (see [Circular Dependency](/docs/spring/spring-core/ioc-di#circular-dependency)) |
+| `@Scope` | Sets the bean's scope: `singleton` (default) or `prototype`. See [Bean Scope](/docs/spring/spring-core/beans#bean-scope) |
+
+```java
+@Component
+class Customer {
+    private final Person person;
+
+    Customer(Person person) {      // @Autowired is optional with a single constructor
+        this.person = person;
+    }
+}
+```
+
+- `@Autowired` works on a field, a setter or a constructor. **Constructor injection** is the usual choice: the dependency can be `final`, and the object can't exist without it
+- If a class has **one** constructor, `@Autowired` is optional (since Spring 4.3)
+- Old material mentions `@Required` (a setter had to be filled in). It's removed in current Spring. Use constructor injection instead
+
+## Bean and Configuration Annotations
+
+| Annotation | What it does |
+| --- | --- |
+| `@Configuration` | Marks a class that defines beans in Java. It replaces the XML file |
+| `@Bean` | On a method inside a `@Configuration` class. The returned object becomes a bean, named after the method |
+| `@ComponentScan` | Tells Spring which packages to scan. With no argument, it scans the package of the class that has it, and below |
+
+```java
+@Configuration
+class AppConfig {
+    @Bean
+    Address address() { return new Address(); }
+
+    @Bean
+    Person person() { return new Person(address()); }
+}
+```
+
+## Spring Boot Annotations
+
+- `@SpringBootApplication` goes on the main class. It combines `@Configuration`, `@EnableAutoConfiguration` and `@ComponentScan`
+- `@EnableAutoConfiguration` makes Boot add beans based on what's on the classpath and in the properties
+- Because of `@ComponentScan`, keep the main class in the top package. Scanning covers its package and the ones below it
+
+## Web Annotations (Spring MVC and REST)
+
+| Annotation | What it does |
+| --- | --- |
+| `@RestController` | A `@Controller` where every method returns data (such as JSON), not a view. It is `@Controller` + `@ResponseBody` |
+| `@RequestMapping` | Maps a URL to a class or method. On a class, it sets a base path |
+| `@GetMapping`, `@PostMapping`, `@PutMapping`, `@PatchMapping`, `@DeleteMapping` | Shortcuts for `@RequestMapping(method = ...)` with one HTTP method |
+| `@PathVariable` | Reads a value from the URL path: `/users/{id}` |
+| `@RequestParam` | Reads a query parameter: `/users?name=Asha` |
+| `@RequestBody` | Converts the request body (such as JSON) into an object |
+| `@RequestHeader`, `@CookieValue` | Read a header or a cookie |
+| `@ResponseBody` | Writes the return value straight to the response body |
+| `@ResponseStatus` | Sets the HTTP status of a method or an exception class |
+| `@ExceptionHandler` | A method that handles an exception thrown in its controller |
+| `@ControllerAdvice`, `@RestControllerAdvice` | An `@ExceptionHandler` shared by **all** controllers. The `Rest` version also adds `@ResponseBody` |
+| `@CrossOrigin` | Allows requests from another origin (CORS) |
+
+```java
+@RestController
+@RequestMapping("/users")
+class UserController {
+    @GetMapping("/{id}")
+    User get(@PathVariable long id) { ... }
+
+    @PostMapping
+    User create(@RequestBody User user) { ... }
+}
+```
+
+## Data, Cache and Scheduling Annotations
+
+| Annotation | What it does |
+| --- | --- |
+| `@Transactional` | Runs a method (or every method of a class) in a transaction. It only works on calls that come through the Spring-managed bean |
+| `@Cacheable` | Skips the method if the cache already has a result for these arguments |
+| `@CachePut` | Always runs the method and updates the cache |
+| `@CacheEvict` | Removes entries from the cache |
+| `@EnableScheduling` + `@Scheduled` | Runs a method on a timer. The method takes no parameters |
+| `@EnableAsync` + `@Async` | Runs a method on another thread. It can return `void` or a `Future`/`CompletableFuture` |
+
+- Caching and async do nothing until you turn them on with `@EnableCaching` and `@EnableAsync`, even in Spring Boot
+- `@Scheduled` has three timers:
+  - `fixedDelay`: waits for the last run to **finish**, then waits this long
+  - `fixedRate`: starts a run every period, counted from the **start** of the last one
+  - `cron`: runs at fixed times of the day or week
+
+<Callout type="warn">
+  `@Transactional`, `@Cacheable` and `@Async` work through a proxy, so they don't apply when a method calls another method **in the same class**. Call it through another bean.
+</Callout>
+
+## Testing Annotations
+
+| Annotation | What it does |
+| --- | --- |
+| `@SpringBootTest` | Starts the full application context for a test |
+| `@WebMvcTest` | Starts only the web layer. Services aren't loaded, so mock them |
+| `@DataJpaTest` | Starts only the JPA layer, with an in-memory database |
+| `@MockBean` | Replaces a bean with a Mockito mock. Newer Spring Boot versions deprecate it in favor of `@MockitoBean` |
+| `@TestPropertySource` | Sets properties for a test class |
+| `@DirtiesContext` | Closes the cached context after the test, so the next test builds a fresh one. It's slow, so use it rarely |
+| `@Sql` | Runs SQL scripts before or after a test |
+| `@Rollback`, `@Commit` | Roll back (the default) or commit a test's transaction |

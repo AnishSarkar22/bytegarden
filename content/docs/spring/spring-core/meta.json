@@ -3,6 +3,7 @@
   "pages": [
     "ioc-di",
     "beans",
-    "inside-the-container"
+    "inside-the-container",
+    "annotations"
   ]
 }
