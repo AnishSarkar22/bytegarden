@@ -131,6 +131,15 @@ OrderService(@Qualifier("smsSender") MessageSender sender) {
 }
 ```
 
+| Aspect               | `@Primary`                                   | `@Qualifier`                                      |
+| -------------------- | -------------------------------------------- | ------------------------------------------------- |
+| **Goes on**          | The bean (the class or the `@Bean` method)   | The place that needs a bean (parameter, field, setter) |
+| **Who decides**      | The bean: "choose me by default"             | The user of the bean: "I want this one"           |
+| **Reach**            | One default for the whole application        | One injection point                               |
+| **Needs a name**     | No                                           | Yes                                               |
+
+- Use `@Primary` when one bean is the normal choice. Use `@Qualifier` when different classes need different beans. You can use both: a default, plus an exception where needed
+- Two `@Primary` beans of the same type is an error too
 - A bean's default name is its class name with a small first letter: `SmsSender` becomes `smsSender`. For `@Bean`, it's the method name
 - With neither, Spring's last try is the **parameter's name**: `MessageSender smsSender` gets the `smsSender` bean. If no bean has that name, the application doesn't start (`NoUniqueBeanDefinitionException`)
 

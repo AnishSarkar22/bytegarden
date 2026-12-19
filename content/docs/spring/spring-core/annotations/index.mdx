@@ -24,8 +24,8 @@ They mark a class for [component scanning](/docs/spring/spring-core/beans#1-comp
 | Annotation | What it does |
 | --- | --- |
 | `@Autowired` | Asks Spring to inject a dependency into a constructor, setter or field |
-| `@Qualifier("name")` | Picks one bean by name when several have the same type |
-| `@Primary` | Marks the bean to use when several have the same type |
+| `@Qualifier("name")` | Picks one bean by name when several have the same type. Goes where the bean is needed, and wins over `@Primary` |
+| `@Primary` | Marks the default bean when several have the same type. Goes on the bean itself. See [When Two Beans Match](/docs/spring/spring-core/beans#when-two-beans-match) |
 | `@Value` | Injects a value, for example from a properties file: `@Value("${app.name}")` |
 | `@Lazy` | Delays creating a bean until it's first needed. On a constructor parameter, it injects a stand-in instead (see [Circular Dependency](/docs/spring/spring-core/ioc-di#circular-dependency)) |
 | `@Scope` | Sets the bean's scope: `singleton` (default) or `prototype`. See [Bean Scope](/docs/spring/spring-core/beans#bean-scope) |
