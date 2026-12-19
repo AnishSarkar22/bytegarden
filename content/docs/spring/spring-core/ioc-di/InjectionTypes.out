@@ -1,0 +1,5 @@
+Constructor: in the constructor, sender is null? false
+Setter: in the constructor, sender is null? true
+Setter: setter called, sender is null? false
+Field: in the constructor, sender is null? true
+Field: after startup, sender is null? false

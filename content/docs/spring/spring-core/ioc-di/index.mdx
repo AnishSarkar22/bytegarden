@@ -92,26 +92,53 @@ A tiny hand-written container (`TinyContainer.java`, below). `main` never create
 
 - The objects it creates and manages are called **beans**. How to define and use them is in [Beans](/docs/spring/spring-core/beans), the next topic
 
-## Three Ways to Inject
+## Types of DI
 
-Spring can pass a bean in through the constructor, a setter, or straight into the field:
+There are three ways for Spring to hand a bean to the class that needs it: through the **constructor**, through a **setter**, or straight into a **field**. In each, `OrderService` needs a `MessageSender`.
+
+- **`@Autowired`** means "Spring, fill this in with a matching bean"
+
+### 1. Constructor Injection
 
 ```java
-// 1. Constructor
 private final MessageSender sender;
-OrderService(MessageSender sender) { this.sender = sender; }
 
-// 2. Setter
+OrderService(MessageSender sender) {
+    this.sender = sender;
+}
+```
+
+- Spring passes the bean in when it creates the object, so the object is complete from its first line
+- The field can be `final`, and you can't create the object without its dependencies
+- With only **one** constructor, `@Autowired` isn't needed. With several, put it on the one Spring should use
+- It also stops a [circular dependency](#circular-dependency) at startup
+
+### 2. Setter Injection
+
+```java
 private MessageSender sender;
-@Autowired
-void setSender(MessageSender sender) { this.sender = sender; }
 
-// 3. Field
+@Autowired
+void setSender(MessageSender sender) {
+    this.sender = sender;
+}
+```
+
+- Spring creates the object first, then calls the setter. Until then, the field is empty
+- Use it for **optional** dependencies, or ones that may change after the object is created
+
+### 3. Field Injection
+
+```java
 @Autowired
 private MessageSender sender;
 ```
 
-- **`@Autowired`** means "Spring, fill this in with a matching bean". With only **one** constructor you don't need it. With several, put it on the one Spring should use
+- The shortest to write: Spring sets the private field directly
+- The class has no way to receive the dependency except through Spring. A plain unit test has to use reflection or start Spring
+
+### Comparing Them
+
 
 | Aspect                        | Constructor                  | Setter                  | Field                         |
 | ----------------------------- | ---------------------------- | ----------------------- | ----------------------------- |
@@ -121,6 +148,16 @@ private MessageSender sender;
 | **Use it for**                | Almost everything            | Optional dependencies   | Avoid it in new code          |
 
 - **Prefer the constructor.** It shows everything the class needs in one place, and you can't create the object without it
+
+### When the Dependency Arrives
+
+`InjectionTypes.java` (below) checks whether the dependency is already there inside the constructor, for each type:
+
+<include meta='tab="InjectionTypes.java"'>./InjectionTypes.java</include>
+
+<include lang="text" meta='tab="Output"'>./InjectionTypes.out</include>
+
+- Only the constructor version has its dependency inside the constructor. In the other two, the constructor runs first and the dependency arrives afterwards, so don't use it in the constructor body
 
 ## Circular Dependency
 
