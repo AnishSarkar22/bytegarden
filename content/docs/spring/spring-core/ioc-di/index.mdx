@@ -92,6 +92,63 @@ A tiny hand-written container (`TinyContainer.java`, below). `main` never create
 
 - The objects it creates and manages are called **beans**. How to define and use them is in [Beans](/docs/spring/spring-core/beans), the next topic
 
+### BeanFactory
+
+**`BeanFactory`** is Spring's basic interface for **getting objects that Spring manages**. Think of it as asking Spring, "Can I have the `EmailService` bean?", instead of calling `new EmailService(...)` and wiring its dependencies yourself. See `BeanFactoryDemo.java`, below:
+
+<include meta='tab="BeanFactoryDemo.java"'>./BeanFactoryDemo.java</include>
+
+<include lang="text" meta='tab="Output"'>./BeanFactoryDemo.out</include>
+
+- `@Component` says "Spring, you can find and create this class". `@Bean` says "call this method to get the object to manage". `BeanFactory` is how you **ask** for the result, with `getBean(...)`
+- The `ApplicationContext` you get from `SpringApplication.run(...)` is also a `BeanFactory`, so the same call works on it
+- With the default singleton scope, asking again gives the **same** object, as the output shows
+
+**Where it's used and why**
+
+- **Almost never in application code.** If `OrderService` needs `EmailService`, declare it in the constructor. Spring finds the bean and passes it in, and your class doesn't know the container exists
+- **In framework or infrastructure code.** Use `getBean()` when the bean to use is only known at runtime, like a plugin loader that picks a bean by name
+- **Use `ApplicationContext` to run an application**, not a plain `BeanFactory`. It adds application events and resource loading on top of `BeanFactory`
+
+<Callout>
+  If you know which dependency a class needs when you write it, use constructor injection. If infrastructure code must choose a bean at runtime, `getBean()` is one option.
+</Callout>
+
+### BeanFactory vs ApplicationContext
+
+Both are **interfaces**, so neither creates anything by itself. They only say what you can ask for. A class behind the interface does the work:
+
+- **`DefaultListableBeanFactory`** is the main `BeanFactory` implementation. It keeps a map of **bean definitions** (name to class and settings) and a cache of the singletons it has created. On `getBean(...)` it looks up the definition, creates the object with reflection (see [Inside the Container](/docs/spring/spring-core/inside-the-container)), injects the dependencies, and caches it
+  - It implements two separate interfaces. **`BeanFactory`** (through `ConfigurableListableBeanFactory`) is the **read** side: `getBean(...)`. **`BeanDefinitionRegistry`** is the **write** side: `registerBeanDefinition(name, definition)`, plus removing and looking up definitions
+  - Neither interface extends the other. The same class just implements both, which is why `FactoryVsContext.java` (below) can register definitions and then call `getBean(...)` on one object
+- **`AnnotationConfigApplicationContext`** is an `ApplicationContext` implementation. It **holds a `DefaultListableBeanFactory` and delegates to it**. `getBean(...)` on a context ends up in that factory. The annotation reader and scanner **write** definitions into it through the registry role. The context itself also implements `BeanDefinitionRegistry`, by passing those calls on to the factory. The context adds the startup work around it: registering the annotation processors (so `@Autowired` works) and creating the singletons
+
+See `FactoryVsContext.java`, below. It builds a plain factory by hand, then a context:
+
+<include meta='tab="FactoryVsContext.java"'>./FactoryVsContext.java</include>
+
+<include lang="text" meta='tab="Output"'>./FactoryVsContext.out</include>
+
+- The plain factory created nothing until `getBean(...)`, and left `@Autowired` unset (`null`), because no annotation processor was registered. A bare factory ignores the annotation
+- The context created `OrderService` before "Context ready" was printed, and injected the sender
+- The last line shows the context is a wrapper around a `DefaultListableBeanFactory`
+
+| **Aspect**                      | **BeanFactory**                        | **ApplicationContext**                                        |
+| ------------------------------- | -------------------------------------- | ------------------------------------------------------------- |
+| **Role**                        | Basic contract: look up and get beans  | Extends `BeanFactory` with application features               |
+| **Singleton creation**          | Lazy, on the first `getBean(...)`      | Eager, when the context starts (unless marked lazy)           |
+| **`@Autowired`, `@PostConstruct`** | Not processed unless you register the processors | Processed automatically                              |
+| **Events**                      | No                                     | Yes (`publishEvent`)                                          |
+| **Messages (i18n)**             | No                                     | Yes (`getMessage`)                                            |
+| **Environment and profiles**    | No                                     | Yes (`getEnvironment`)                                        |
+| **Resource loading**            | No                                     | Yes (`getResource`)                                           |
+| **Use it for**                  | Framework internals, tiny environments | Application code, tests, Spring Boot                          |
+
+<Callout>
+  Declaring a variable as `BeanFactory` only **narrows what you can call**. The behaviour (eager creation, annotation processing) comes from the object behind it, not from the variable type.
+</Callout>
+
+
 ## Types of DI
 
 There are three ways for Spring to hand a bean to the class that needs it: through the **constructor**, through a **setter**, or straight into a **field**. In each, `OrderService` needs a `MessageSender`.
