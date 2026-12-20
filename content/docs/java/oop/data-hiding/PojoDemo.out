@@ -1,4 +1,4 @@
-Asha has roll number 7
-Student(Asha, 8)
-StudentRecord[name=Asha, roll=7]
-Asha
+Asha, 20, 7, NIT
+IIT
+Asha was present 2 days
+StudentRecord[name=Asha, age=20, roll=7, college=NIT]

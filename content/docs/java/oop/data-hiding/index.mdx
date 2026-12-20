@@ -49,12 +49,38 @@ A `Rectangle` with private fields, read through getters and written through sett
 
 ## POJO
 
-A **POJO** (Plain Old Java Object) is an ordinary Java class that holds data and needs no framework. Private fields with getters and setters (what you just learned) are what makes one.
+A **POJO** (Plain Old Java Object) is a very simple Java class that doesn't use any external framework, such as Spring. It has some variables (fields), constructors and getters and setters. It is a class that represents one real-world thing (like a student) and holds that thing's data in its fields.
 
 - **Plain** means it doesn't extend a framework class, implement a framework interface, or need a framework annotation
-- **Usual shape:** private fields, a constructor, getters and setters, and often `toString()`, `equals()` and `hashCode()` (see [The Object Class](/docs/java/oop/inheritance#the-object-class))
+- **Usual shape:** private fields, a constructor, and getters and setters
 - **Not a POJO:** a class that must `extend` a framework class to work, such as a servlet that extends `HttpServlet`
-- **Records** (since Java 16) are the short way to write one when the data never changes: `record StudentRecord(String name, int roll) {}` gives you the constructor, accessors, `toString()`, `equals()` and `hashCode()`
+- **Records** (since Java 16) are the short way to write a data-only one: `record StudentRecord(String name, int age, int roll, String college) {}` gives you the constructor, accessors and `toString()`
+
+### Use Case: Modelling a Real-World Object
+
+- Say you need to represent a **student** in your program. A student has some data: a name, an age, a roll number and a college
+- To represent it, make a `Student` class, keep that data as private fields, and add a constructor and getters and setters. That class is a POJO
+- Because it models something from real life, POJOs are also called **model classes**
+- It is the right choice when you only want to **model** the object, with no extra operations or business logic on it, and no external framework
+- In frameworks like Spring and Spring Boot, a POJO is how you represent a row of a database table. A SQL table `student` has columns `name`, `age`, `roll` and `college`, and a `Student` POJO has the same four fields. One object is one row
+
+A `Student` POJO, a `RichStudent` with behaviour, and a record (`PojoDemo.java`, below):
+
+<include meta='tab="PojoDemo.java"'>./PojoDemo.java</include>
+
+<include lang="text" meta='tab="Output"'>./PojoDemo.out</include>
+
+### Anemic vs Rich Domain Model
+
+"POJO" is not a strict term. There is no perfect or imperfect POJO. The original idea was a class with no hard-core business logic, but some people also add a builder (from the Builder design pattern) or a little logic. So POJOs are split by how much they hold:
+
+| **Model**               | **Holds**                                   | **Example**                                          |
+| ----------------------- | ------------------------------------------- | ---------------------------------------------------- |
+| **Anemic model**        | Only fields, constructors, getters and setters | `Student` with name, age, roll, college           |
+| **Rich domain model**   | The same, plus some business logic          | `RichStudent` with a `markAttendance()` method       |
+
+- Both are still POJOs. The split is only about **architecture**: is the behaviour kept in the model, or in a separate class?
+- `markAttendance()` has nothing to do with what a student **is**. It is a behaviour. The anemic style keeps it out and puts it in another class. The rich style keeps it inside
 
 ### JavaBean
 
@@ -65,17 +91,3 @@ A **JavaBean** is a POJO that follows extra rules:
 - it implements `Serializable`
 
 Every JavaBean is a POJO, but not every POJO is a JavaBean.
-
-### Use Cases
-
-- **Carry data between parts of a program:** a method returns one `Student` object instead of a loose name and roll number (`findStudent()` below)
-- **Model data:** a `Student`, `Product` or `Order` class that mirrors a row in a database table or a record in a form
-- **Convert to and from JSON or a database row:** libraries like Jackson, Hibernate and Spring read the getters and setters (or fields) of a POJO to do this for you
-- **Keep data separate from logic:** the POJO only holds data, and other classes work on it
-- **Easy to test:** no framework is needed to create one, just `new Student(...)`
-
-A `Student` POJO passed between methods, and the same data as a record (`PojoDemo.java`, below):
-
-<include meta='tab="PojoDemo.java"'>./PojoDemo.java</include>
-
-<include lang="text" meta='tab="Output"'>./PojoDemo.out</include>

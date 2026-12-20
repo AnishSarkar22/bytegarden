@@ -1,14 +1,15 @@
-// A POJO: private fields, constructors, getters and setters, nothing else. A record is the short way to write one
+// A POJO models a real-world Student: fields, constructor, getters and setters. Adding behaviour makes it a rich domain model
 class Student {
     private String name;
+    private int age;
     private int roll;
+    private String college;
 
-    public Student() {
-    }
-
-    public Student(String name, int roll) {
+    public Student(String name, int age, int roll, String college) {
         this.name = name;
+        this.age = age;
         this.roll = roll;
+        this.college = college;
     }
 
     public String getName() {
@@ -19,6 +20,14 @@ class Student {
         this.name = name;
     }
 
+    public int getAge() {
+        return age;
+    }
+
+    public void setAge(int age) {
+        this.age = age;
+    }
+
     public int getRoll() {
         return roll;
     }
@@ -27,34 +36,58 @@ class Student {
         this.roll = roll;
     }
 
-    @Override
-    public String toString() {
-        return "Student(" + name + ", " + roll + ")";
+    public String getCollege() {
+        return college;
+    }
+
+    public void setCollege(String college) {
+        this.college = college;
     }
 }
 
-record StudentRecord(String name, int roll) {
+// Same data, plus a bit of business logic: a rich domain model
+class RichStudent {
+    private String name;
+    private int daysPresent;
+
+    public RichStudent(String name) {
+        this.name = name;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public int getDaysPresent() {
+        return daysPresent;
+    }
+
+    public void markAttendance() {
+        daysPresent++;
+    }
+}
+
+record StudentRecord(String name, int age, int roll, String college) {
 }
 
 public class PojoDemo {
-    // Use case: the data travels as one object between parts of the program
-    static Student findStudent() {
-        return new Student("Asha", 7);
-    }
-
-    static void printCard(Student s) {
-        System.out.println(s.getName() + " has roll number " + s.getRoll());
-    }
-
     public static void main(String[] args) {
-        Student s = findStudent();
-        printCard(s); // Asha has roll number 7
+        // Anemic model: only data, no behaviour
+        Student s = new Student("Asha", 20, 7, "NIT");
+        System.out.println(s.getName() + ", " + s.getAge() + ", " + s.getRoll() + ", " + s.getCollege());
+        // Asha, 20, 7, NIT
 
-        s.setRoll(8);
-        System.out.println(s); // Student(Asha, 8)
+        s.setCollege("IIT");
+        System.out.println(s.getCollege()); // IIT
 
-        StudentRecord r = new StudentRecord("Asha", 7);
-        System.out.println(r);        // StudentRecord[name=Asha, roll=7]
-        System.out.println(r.name()); // Asha
+        // Rich domain model: the class also has behaviour
+        RichStudent r = new RichStudent("Asha");
+        r.markAttendance();
+        r.markAttendance();
+        System.out.println(r.getName() + " was present " + r.getDaysPresent() + " days"); // Asha was present 2 days
+
+        // A record: the short way to write the data-only version
+        StudentRecord rec = new StudentRecord("Asha", 20, 7, "NIT");
+        System.out.println(rec); // StudentRecord[name=Asha, age=20, roll=7, college=NIT]
     }
 }
