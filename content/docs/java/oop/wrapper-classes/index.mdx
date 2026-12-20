@@ -91,6 +91,27 @@ Integer sum = boxed + 5; // unboxed, added, then boxed again
 
 - To create a wrapper yourself, use `Integer.valueOf(10)` (or just `Integer x = 10`). The constructor `new Integer(10)` is deprecated since Java 9
 
+### Exception: unboxing `null`
+
+- Autoboxing and unboxing are only a call Java writes for you. Unboxing `int y = x` becomes `x.intValue()`
+- If the wrapper is `null`, there is no object to call that method on, so it throws **`NullPointerException`**
+- The code **compiles** (at most an IDE warning), and fails only at runtime
+
+```java
+Integer x = null;
+int y = x;                  // Java writes x.intValue(), and x is null
+System.out.println(y);      // never reached: NullPointerException
+```
+
+- The message names the call that failed: `Cannot invoke "java.lang.Integer.intValue()" because "<local1>" is null`. The `<local1>` (the number depends on the variable) shows up when the class was compiled without `-g`, which keeps local variable names
+- The same happens anywhere unboxing is implicit: passing a `null` `Integer` to an `int` parameter, `x + 1`, `x > 0`, or a method returning `Integer` assigned to an `int`
+- Avoid it by checking `x != null` first, or by using a default: `int y = (x != null) ? x : 0`
+
+<Callout type="warn">
+  A `null` can hide in a wrapper that came from a map lookup or a database field. `int count = map.get("a");` throws `NullPointerException` when the key is missing. See `WrapperPitfalls.java` in [Pitfalls](#pitfalls), below.
+</Callout>
+
+
 ## Common Methods
 
 | Method                        | Returns   | Example                                  |

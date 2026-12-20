@@ -159,6 +159,46 @@ public boolean equals(Object o) {
 }
 ```
 
+#### `==` vs `equals()`
+
+`==` asks "are these the same thing?". `equals()` asks "do these hold the same content?"
+
+- **Primitives:** `==` compares the **values**. With `int a = 10, b = 10;`, `a == b` is `true`. Primitives have no `equals()`
+- **Objects:** a variable holds a **reference** (an arrow to the object on the heap), not the object. `==` compares the references, so two separate objects are not `==`, even with the same content. `equals()` compares the content
+
+```java
+Integer x = 200;
+Integer y = 200;
+System.out.println(x == y);       // false (two different objects)
+System.out.println(x.equals(y));  // true (same content)
+System.out.println(x.intValue() == y.intValue());  // true (two ints: the values)
+```
+
+- `intValue()` gives back the primitive `int` inside the object. `==` on two `int`s compares the **values**, not the references
+
+| **Type**       | **`==`**        | **`equals()`**  |
+| -------------- | --------------- | --------------- |
+| **Primitives** | Compares values | Can't be used   |
+| **Objects**    | Same object?    | Same content?   |
+
+<Callout>
+  Use `==` for primitives and `null` checks. Use `equals()` for objects.
+</Callout>
+
+Watch out:
+
+- **Your own class:** `equals()` acts like `==` until you override it
+- **Arrays:** `equals()` acts like `==`. Use `Arrays.equals(a, b)` to compare the elements
+- **`null`:** write `"x".equals(s)`, not `s.equals("x")`, so a `null` `s` doesn't crash
+- **Strings and small `Integer`s:** `==` can sometimes be `true`. Don't rely on it (see [Strings](/docs/java/data-memory/strings) and [Wrapper Classes](/docs/java/oop/wrapper-classes#pitfalls))
+
+See `EqualsVsOperator.java`, below:
+
+<include meta='tab="EqualsVsOperator.java"'>./EqualsVsOperator.java</include>
+
+<include lang="text" meta='tab="Output"'>./EqualsVsOperator.out</include>
+
+
 ### hashCode()
 
 - An `int` that `HashSet` and `HashMap` use to find objects fast: they jump straight to the "bucket" for that number instead of checking every item
