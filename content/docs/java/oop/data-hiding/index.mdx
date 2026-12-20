@@ -46,3 +46,36 @@ A `Rectangle` with private fields, read through getters and written through sett
 <include meta='tab="DataHiding.java"'>./DataHiding.java</include>
 
 <include lang="text" meta='tab="Output"'>./DataHiding.out</include>
+
+## POJO
+
+A **POJO** (Plain Old Java Object) is an ordinary Java class that holds data and needs no framework. Private fields with getters and setters (what you just learned) are what makes one.
+
+- **Plain** means it doesn't extend a framework class, implement a framework interface, or need a framework annotation
+- **Usual shape:** private fields, a constructor, getters and setters, and often `toString()`, `equals()` and `hashCode()` (see [The Object Class](/docs/java/oop/inheritance#the-object-class))
+- **Not a POJO:** a class that must `extend` a framework class to work, such as a servlet that extends `HttpServlet`
+- **Records** (since Java 16) are the short way to write one when the data never changes: `record StudentRecord(String name, int roll) {}` gives you the constructor, accessors, `toString()`, `equals()` and `hashCode()`
+
+### JavaBean
+
+A **JavaBean** is a POJO that follows extra rules:
+
+- a public constructor with no arguments
+- private fields with public getters and setters
+- it implements `Serializable`
+
+Every JavaBean is a POJO, but not every POJO is a JavaBean.
+
+### Use Cases
+
+- **Carry data between parts of a program:** a method returns one `Student` object instead of a loose name and roll number (`findStudent()` below)
+- **Model data:** a `Student`, `Product` or `Order` class that mirrors a row in a database table or a record in a form
+- **Convert to and from JSON or a database row:** libraries like Jackson, Hibernate and Spring read the getters and setters (or fields) of a POJO to do this for you
+- **Keep data separate from logic:** the POJO only holds data, and other classes work on it
+- **Easy to test:** no framework is needed to create one, just `new Student(...)`
+
+A `Student` POJO passed between methods, and the same data as a record (`PojoDemo.java`, below):
+
+<include meta='tab="PojoDemo.java"'>./PojoDemo.java</include>
+
+<include lang="text" meta='tab="Output"'>./PojoDemo.out</include>
