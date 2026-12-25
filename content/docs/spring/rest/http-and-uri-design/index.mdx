@@ -1,0 +1,87 @@
+---
+title: HTTP and URI Design
+description: HTTP requests and responses, methods, status codes, URI naming and the Richardson maturity model.
+icon: ArrowDataTransferHorizontalIcon
+---
+
+REST uses HTTP as its medium. The client sends an **HTTP request**, and the server returns an **HTTP response**.
+
+## Request and Response Parts
+
+| | **Request** | **Response** |
+| --- | --- | --- |
+| **Start line** | Method (verb), URI, HTTP version | HTTP version, **status code** |
+| **Headers** | Key-value pairs, for example the format the client wants | Key-value pairs, for example metadata about the resource |
+| **Body** | Optional. A representation to send to the server | Optional. A representation, or other data |
+
+- A response has no method or URI, because it does not identify a resource. It only answers
+- Headers are what make a message **self-descriptive**
+
+## HTTP Methods
+
+Use the method that matches the operation:
+
+| Operation | Method |
+| --- | --- |
+| Read | `GET` |
+| Create | `POST` |
+| Update | `PUT` |
+| Delete | `DELETE` |
+
+<Callout type="warn">
+The server will not stop you from deleting data inside a `POST` handler. The method is a **convention** that tells clients what an endpoint does. REST depends on everyone following it.
+</Callout>
+
+## Status Codes
+
+Pick the code that matches what actually happened. Do not return `200` for everything.
+
+The first digit gives the class:
+
+- `2xx`: success
+- `4xx`: the client's request was invalid
+- `5xx`: the server failed
+
+| Code | Name | Typical use |
+| --- | --- | --- |
+| `200` | OK | Processed successfully |
+| `201` | Created | A `POST` created a new resource |
+| `202` | Accepted | The server received the request and will process it later (a long job). It answers at once so the client does not wait |
+| `204` | No Content | Success with nothing to return, for example after a `DELETE` |
+| `405` | Method Not Allowed | The endpoint exists but not for this method, for example `POST` on a `GET`-only endpoint |
+| `500` | Internal Server Error | The server failed while handling the request |
+
+- There are many more codes. You do not need to memorise them, only know which one fits
+- You set the status in your own service code
+
+## URI Naming Conventions
+
+- Use **lowercase** letters. The path part of a URI can be case-sensitive, so keep one form
+- Use **plural nouns** for resources: `/employees`, `/users`. The URI names the collection, whether you read one item or many
+- **No spaces.** A space is encoded as `%20`, which changes the URI. Use hyphens or underscores
+- Use the right **HTTP method** for the action. Do not put verbs in the URI
+- Keep **backward compatibility.** Do not change an endpoint that clients use. Publish a new version beside it so existing clients keep working until they move
+
+```text
+GET    /employees        read all employees
+GET    /employees/42     read employee 42
+POST   /employees        create an employee
+PUT    /employees/42     update employee 42
+DELETE /employees/42     delete employee 42
+```
+
+## Richardson Maturity Model
+
+Leonard Richardson graded REST APIs in four levels (0 to 3). Most real services reach level 2, and level 3 when needed.
+
+| Level | What it does |
+| --- | --- |
+| **0** | One URI and one method (usually `POST`) for every operation. HTTP is only a tunnel |
+| **1** | Separate URI per resource (`/products`, `/products/1`), but still the same method for everything |
+| **2** | Correct HTTP methods **and** correct status codes |
+| **3** | Level 2 plus hypermedia (HATEOAS): responses link to related resources |
+
+- An API that reaches level 3 is a true RESTful API
+- Levels 0 and 1 are not RESTful, even if they are called "REST APIs" informally
+
+Next: [REST Controllers](/docs/spring/rest/rest-controllers).

@@ -1,0 +1,87 @@
+---
+title: REST Controllers
+description: Building REST endpoints with @RestController and ResponseEntity, and testing them.
+icon: Rocket01Icon
+---
+
+## Controller vs REST Controller
+
+| | **`@Controller`** | **`@RestController`** |
+| --- | --- | --- |
+| **Returns** | A view name or a `ModelAndView` | The response body itself |
+| **Presentation layer** | Uses a view (for example JSP) to show the data | No view |
+| **Status code** | Normally 200 | Can be set per response |
+
+- `@RestController` is `@Controller` plus `@ResponseBody`, so every handler method writes its return value to the response body
+- If you keep `@Controller`, put `@ResponseBody` on the method for the same effect
+
+## A First Endpoint
+
+```java
+@RestController
+public class TaskRestController {
+
+    @Autowired
+    private TaskService taskService;
+
+    @GetMapping("/tasks")
+    public List<Task> getAllTasks() {
+        return taskService.getAllTasks();
+    }
+}
+```
+
+- The URI is plural (`/tasks`)
+- The method returns a `List<Task>`. Spring converts it to a **JSON array**, and each `Task` to a JSON object
+- The status is `200` by default
+
+### Where JSON Comes From
+
+- `spring-boot-starter-web` includes the **Jackson** library
+- Jackson converts Java objects to JSON and back. You write no conversion code
+- JSON is the default. Other formats such as XML need extra setup
+
+<Callout type="warn">
+If a `Task` holds a list of `Note`s and each `Note` points back to its `Task`, Jackson can loop forever. Break the cycle with `@JsonIgnore` or return a DTO instead of the entity.
+</Callout>
+
+## Method Mismatch
+
+A browser address bar always sends `GET`. If the handler is `@PostMapping`, the browser gets a default error response:
+
+- Status `405 Method Not Allowed`
+- A JSON body with `timestamp`, `status`, `error` and `path`
+
+Spring maps some errors to status codes for you. An uncaught exception from a handler becomes `500 Internal Server Error`.
+
+## Setting the Status with ResponseEntity
+
+Returning only the object always gives `200`. Return a `ResponseEntity` to set the status code (and optionally headers) along with the body:
+
+```java
+@GetMapping("/tasks")
+public ResponseEntity<List<Task>> getAllTasks() {
+    List<Task> tasks = taskService.getAllTasks();
+    return new ResponseEntity<>(tasks, HttpStatus.OK);
+}
+```
+
+- `ResponseEntity` extends `HttpEntity`. It adds a status code to the body and headers
+- Constructors take the body, the headers, the status, or combinations of them. Use `HttpStatus` (an enum) for the status
+- Returning `HttpStatus.ACCEPTED` here would send `202` with the same body. That would be wrong, because nothing was queued. **You** must choose the code that fits what happened
+
+<Callout title="Rule">
+Use the right method **and** the right status code. Both are the developer's job. The framework does not check that they make sense.
+</Callout>
+
+## Testing with Postman
+
+- A browser address bar can only send `GET`. **Postman** is a client for testing every method
+- In a new tab, pick the method, enter the URI, and press **Send**
+- It shows the status, response time, size, headers and body
+- The browser's developer tools (**Network** tab) also show the status code, headers and body of each request
+
+## Before You Start
+
+- Learn the basics of **JSON** (objects, arrays, values). It takes about an hour
+- Install Postman

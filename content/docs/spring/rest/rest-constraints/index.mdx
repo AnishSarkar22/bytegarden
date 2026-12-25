@@ -1,0 +1,81 @@
+---
+title: REST Constraints
+description: The architectural constraints a service follows to be truly RESTful.
+icon: CheckListIcon
+---
+
+A service is truly RESTful when it follows these constraints. There are six, and the last one is optional.
+
+| Constraint | In one line |
+| --- | --- |
+| **Uniform interface** | Every resource is reached in the same standard way |
+| **Client-server** | Client and server are separate and evolve independently |
+| **Stateless** | The server keeps no client state between requests |
+| **Cacheable** | Responses can say how long a client may cache them |
+| **Layered system** | The client cannot tell what sits behind the interface |
+| **Code on demand** (optional) | The server can send code for the client to run |
+
+## Uniform Interface
+
+One common interface between client and service. It decouples the two so each can change on its own. It has four parts:
+
+1. **Identification of resources.** Each resource has its own specific URI
+2. **Manipulation of resources through representations.** The client holds a representation, and can use it to change the resource on the server
+3. **Self-descriptive messages.** A request carries everything the server needs to understand and process it (method, URI, headers, body)
+4. **Hypermedia as the engine of application state** (**HATEOAS**). A response includes links to related resources
+
+### HATEOAS
+
+Say a task has several notes. There are two ways to respond to `GET /tasks/1`.
+
+Without hypermedia, the response embeds every note:
+
+```json
+{
+  "id": 1,
+  "name": "Write report",
+  "notes": [
+    { "id": 1, "title": "Outline", "description": "..." },
+    { "id": 2, "title": "Draft", "description": "..." }
+  ]
+}
+```
+
+With hypermedia, it links to them:
+
+```json
+{
+  "id": 1,
+  "name": "Write report",
+  "notes": "http://localhost:8080/tasks/1/notes"
+}
+```
+
+- With many tasks and many notes, the first form sends a lot of data the client may never use
+- With links, a client that needs the notes follows the link with one more request
+- It saves bandwidth. It also lets the server change its URI structure without breaking clients that follow the links
+
+## Client-Server
+
+- The client does not care how or where data is stored
+- The server does not care about the user interface or user state, so it stays simpler and more scalable
+- Each side can be developed and replaced independently, **as long as the contract is kept**
+- If the request or response format must change, tell the clients first. An Angular front end, for example, only needs to know the endpoints
+
+## Stateless
+
+- The server does not remember the client between requests. Every request is independent and carries all it needs
+- This differs from a web application with a login session, where the server keeps the user's state until logout
+- Example: you fetch an employee, then want their salary. You send a new request with the employee ID. The server does not assume "this is the same client as before"
+
+## Cacheable
+
+- A response can be stored by the client for a time, so the client does not ask the server for the same data again
+- The server controls this with response headers such as `Cache-Control` and `Expires`. It can allow caching for a period or forbid it
+
+## Layered System
+
+- The system can be built in layers, and each layer only sees the one next to it
+- The client cannot tell whether it talks to the real server, a gateway or a load balancer
+- Intermediaries can add load balancing, shared caches and security policies
+- In a Spring app the controller is the single point of contact. You can change the service layer or

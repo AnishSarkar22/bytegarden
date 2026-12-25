@@ -1,0 +1,90 @@
+---
+title: Web Services and REST
+description: What a web service is, why it replaced RMI, and how REST compares with SOAP.
+icon: PlugIcon
+---
+
+## Web Service
+
+A **web service** is a way for two applications (or devices) to exchange data over a network, using a communication protocol both sides agreed on.
+
+- It is machine-to-machine (application-to-application) communication. A Spring back end talking to an Angular, React or mobile front end is the typical case
+- A client can read, insert, update or delete data through it
+- Users need no installed software. A browser, or any HTTP client, is enough
+
+### Why Web Services
+
+Before web services, communication was tied to one technology. In Java it was **RMI** (Remote Method Invocation): application A calls a method that runs on machine B.
+
+- Both sides had to be in the same language and platform. A Java application could only talk to a Java application
+- A web service removes that dependency. A Java service can be called from .NET, PHP, Python, Angular and so on
+- This makes it **language and platform independent**
+
+## SOAP vs REST
+
+There are two kinds of web service.
+
+| | **SOAP** | **REST** |
+| --- | --- | --- |
+| **What it is** | A protocol (Simple Object Access Protocol) | An architectural style, not a protocol |
+| **Data format** | XML only | JSON, XML, plain text, HTML |
+| **Contract** | A strict schema, the **WSDL** (Web Services Description Language), which the server publishes and the client must follow | No schema required. You only publish the contract: request parameters and response shape |
+| **Effort** | High: schemas, XML formats, WSDL | Low: publish the endpoint and clients call it |
+| **Bandwidth** | High, because of the XML envelope and schema | Low |
+| **Typical use today** | Legacy systems | Public APIs and microservices |
+
+- SOAP is usually sent over HTTP `POST`, but it is not limited to it
+- Banks used SOAP because of its formal security standards. REST services can be secured too, so most systems are moving to REST
+- You will not build SOAP services in these notes
+
+<Callout>
+REST can return XML as well, so it can do everything SOAP does. It just takes much less work.
+</Callout>
+
+## What REST Means
+
+**REST** stands for **Re**presentational **S**tate **T**ransfer. Roy Fielding introduced it in his doctoral dissertation in 2000.
+
+- It is a web-standards-based architecture that uses **HTTP** for communication
+- **Everything is a resource.** An employee, a student and a product are each a resource
+- Each resource is identified by a **URI** (Uniform Resource Identifier). A URI that a client calls is also called a **REST endpoint**
+- The server does not send the resource object itself. It sends a **representation** of the resource's current **state**. That is the "representational state transfer"
+- The common representations are JSON, XML and text. **JSON is the default** in practice
+
+### Example
+
+The client asks for the product with ID 1001:
+
+```text
+GET /products/1001
+```
+
+The server loads the product (the resource) from the database and replies with its representation:
+
+```json
+{
+  "id": 1001,
+  "name": "iPhone",
+  "price": 50000
+}
+```
+
+- The `id`, `name` and `price` values are the product's **state**
+- The client now holds a representation of the product. The real resource stays on the server, in the database
+
+### URI vs URL
+
+- A **URL** (Uniform Resource Locator) says where a resource is. A **URI** only identifies it. Every URL is a URI
+
+<Callout>
+In REST we say URI, because the point is to identify a resource. "Endpoint" means the same thing here.
+</Callout>
+
+## Advantages of REST
+
+- Fast to build: no strict specification or schema
+- Language and platform independent
+- Supports several data formats
+- Needs less bandwidth and fewer resources than SOAP
+
+Next: [REST Constraints](/docs/spring/rest/rest-constraints).

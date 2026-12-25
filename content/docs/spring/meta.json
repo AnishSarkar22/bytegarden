@@ -5,6 +5,7 @@
   "root": true,
   "pages": [
     "index",
-    "spring-core"
+    "spring-core",
+    "rest"
   ]
 }

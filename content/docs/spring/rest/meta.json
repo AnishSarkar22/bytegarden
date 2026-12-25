@@ -1,0 +1,9 @@
+{
+  "title": "REST",
+  "pages": [
+    "web-services-and-rest",
+    "rest-constraints",
+    "http-and-uri-design",
+    "rest-controllers"
+  ]
+}
