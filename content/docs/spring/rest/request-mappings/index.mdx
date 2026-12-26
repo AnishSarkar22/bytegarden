@@ -1,0 +1,170 @@
+---
+title: Request Mappings and Parameters
+description: POST, GET by ID, PUT and DELETE endpoints with @RequestBody, @PathVariable and @RequestParam.
+icon: Route01Icon
+---
+
+You already have `@GetMapping` from [REST Controllers](/docs/spring/rest/rest-controllers). This note adds the other operations and the annotations that read data from the request.
+
+| Annotation | Reads data from | Example |
+| --- | --- | --- |
+| `@RequestBody` | The request body (JSON) | `POST /tasks` with `{"title": "..."}` |
+| `@PathVariable` | A segment of the URI path | `/tasks/16` |
+| `@RequestParam` | The query string | `/tasks?id=16` |
+
+You can reuse the service layer from your MVC controllers as it is. Only the controller changes: it returns data (`ResponseEntity`) instead of a `ModelAndView`.
+
+## Insert: @PostMapping and @RequestBody
+
+```java
+@PostMapping("/tasks")
+public Task createTask(@RequestBody TaskDto taskDto) {
+    return taskService.save(taskDto);
+}
+```
+
+- Same URI as the `GET` (`/tasks`). The **method** tells them apart
+- In Postman: method `POST`, **Body** tab, **raw**, type **JSON**, then:
+
+```json
+{ "title": "RDA training" }
+```
+
+### Why `@RequestBody` is needed
+
+Without it, the call succeeds with `200`, a new row is saved with an ID, but **every field is `null`**.
+
+- A plain object parameter is not read from the JSON body. Spring tries to fill it from request parameters (form fields or the query string), finds none, and leaves the fields `null`
+- `@RequestBody` says: bind this parameter to the **body** of the request
+- Jackson then maps each JSON field to the object field with the **same name**. Names must match (`title` to `title`)
+- A JSON field with no matching Java field is ignored in Spring Boot. You will not get an error, and you will not get the value either
+
+<Callout type="warn">
+A `200` response does not mean the data was saved correctly. Always check what was stored and what came back.
+</Callout>
+
+### More than the DTO has
+
+If the body has extra data that is not a field of the DTO, it will not be mapped. Options:
+
+- Add the field to the DTO. For an insert, a proper object in the request body is the best choice
+- Send the extra value as a `@RequestParam` (for example `?name=Durga`)
+- Do not use a loose `Map` as the contract. Clients should have a clear, fixed format
+
+## Fetch One: @PathVariable
+
+To get a single task, put its ID in the path:
+
+```text
+GET /tasks/16
+```
+
+```java
+@GetMapping("/tasks/{id}")
+public Task getTaskById(@PathVariable int id) {
+    return taskService.findById(id);
+}
+```
+
+- `{id}` is a placeholder in the URI. `@PathVariable` copies its value into the parameter
+- `/tasks` means the whole collection. `/tasks/{id}` means one resource with that ID
+- The ID cannot be sent as a body, so the path is the natural place
+
+### Names must match
+
+- The variable name in `{ }` must equal the parameter name (`{id}` and `id`)
+- If they differ, give the placeholder name to the annotation:
+
+```java
+@GetMapping("/tasks/{taskId}")
+public Task getTaskById(@PathVariable("taskId") int id) { ... }
+```
+
+- A path can have several variables (`/tasks/{taskId}/notes/{noteId}`). That is why each needs a clear name
+
+## Fetch One: @RequestParam
+
+The same ID can go in the query string:
+
+```text
+GET /tasks?id=16
+```
+
+```java
+@GetMapping("/tasks")
+public Task getTaskById(@RequestParam int id) { ... }
+```
+
+- It works, but the preferred way to identify **one resource** is the path variable
+- Use `@RequestParam` for optional extras such as filters, sorting and paging
+- A parameter is required by default. A missing one gives `400 Bad Request`
+
+### Path variable vs request param
+
+| | **`@PathVariable`** | **`@RequestParam`** |
+| --- | --- | --- |
+| **URI** | `/tasks/16` | `/tasks?id=16` |
+| **Best for** | Identifying a resource | Filters, sorting, paging |
+| **Part of** | The path | The query string |
+
+### Duplicate mappings
+
+Two handler methods with the **same URI and the same HTTP method** conflict, even if one uses `@RequestParam`. The application fails at startup with an "Ambiguous mapping" error. Change the URI or the method.
+
+## Update: @PutMapping
+
+```java
+@PutMapping("/tasks/{id}")
+public Task updateTask(@PathVariable int id, @RequestBody TaskDto taskDto) {
+    return taskService.update(id, taskDto);
+}
+```
+
+- Update needs both: the **ID** (which resource) and the **new data** (the body). So it uses a path variable and a request body together
+- Typical flow: look up the record by ID, change its fields from the body, save it
+
+## Delete: @DeleteMapping
+
+```java
+@DeleteMapping("/tasks/{id}")
+public ResponseEntity<Void> deleteTask(@PathVariable int id) {
+    taskService.delete(id);
+    return new ResponseEntity<>(HttpStatus.NO_CONTENT);
+}
+```
+
+- A delete has nothing to return, so the right status is `204 No Content`. The default `200` also works, but is less accurate
+- Do not use a `void` method and rely on the default. Return a `ResponseEntity` so the status is explicit
+- Fetching the deleted ID afterwards should show it is gone
+
+## The Method Is a Convention
+
+`@PutMapping` does not make Spring update anything. What happens is whatever your method body does.
+
+- The method names tell clients what to expect: `GET` selects, `POST` inserts, `PUT` updates, `DELETE` removes
+- Your code must match that, or the API will mislead its users
+
+## Errors
+
+- If `findById` throws because the task does not exist, Spring returns a default `500 Internal Server Error`. A missing resource should be `404 Not Found`
+- You can catch the exception in the method and return another status (`404`, `400`) with `ResponseEntity`. This works, but it is **not the best practice**
+- Normally you keep `try`/`catch` out of controllers and use a central **exception handler** that turns exceptions into responses
+- Throw **specific or custom exceptions**, not the generic `Exception`, so each one can be mapped to the right status
+
+## One Response, Several Results
+
+Sometimes one response should carry data from more than one operation.
+
+- Each endpoint should have a clear, fixed contract: a known request format and a known response format
+- Create a **response class** that has a field for each part, and return it. Do not return a loose `ResponseEntity<?>`
+- Or keep separate endpoints and let the client combine them. Several small calls are fine, as long as each one is simple
+
+## Summary
+
+| Operation | Annotation | Reads | Typical status |
+| --- | --- | --- | --- |
+| Read all | `@GetMapping("/tasks")` | nothing | `200` |
+| Read one | `@GetMapping("/tasks/{id}")` | `@PathVariable` | `200`, `404` |
+| Create | `@PostMapping("/tasks")` | `@RequestBody` | `201` |
+| Update | `@PutMapping("/tasks/{id}")` | `@PathVariable` and `@RequestBody` | `200` |
+| Delete | `@DeleteMapping("/tasks/{id}")` | `@PathVariable` | `204` |

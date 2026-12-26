@@ -8,6 +8,32 @@ REST uses HTTP as its medium. The client sends an **HTTP request**, and the serv
 
 ## Request and Response Parts
 
+An HTTP request has five parts:
+
+1. **Verb**: the HTTP method (`GET`, `POST`, ...)
+2. **URI**: identifies the resource on the server
+3. **HTTP version**
+4. **Request header**: key-value pairs, for example the format the client wants
+5. **Request body**: the data to send to the server, such as a resource representation
+
+<svg className="diagram" viewBox="0 0 560 230" role="img" aria-labelledby="http-request-title">
+  <title id="http-request-title">An HTTP request: the verb, the URI and the HTTP version on the first row, then the request header, then the request body.</title>
+  <text x="20" y="20" className="title">HTTP REQUEST</text>
+  <rect x="10" y="30" width="540" height="190" rx="8" className="area" />
+  <rect x="30" y="50" width="150" height="44" className="box" />
+  <text x="105" y="77" textAnchor="middle" className="text">Verb</text>
+  <rect x="190" y="50" width="170" height="44" className="box" />
+  <text x="275" y="77" textAnchor="middle" className="text">URI</text>
+  <rect x="370" y="50" width="160" height="44" className="box" />
+  <text x="450" y="77" textAnchor="middle" className="text">HTTP version</text>
+  <rect x="30" y="104" width="500" height="44" className="box" />
+  <text x="280" y="131" textAnchor="middle" className="text">Request header</text>
+  <rect x="30" y="158" width="500" height="44" className="box" />
+  <text x="280" y="185" textAnchor="middle" className="text">Request body</text>
+</svg>
+
+The table compares it with the response:
+
 | | **Request** | **Response** |
 | --- | --- | --- |
 | **Start line** | Method (verb), URI, HTTP version | HTTP version, **status code** |
