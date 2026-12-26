@@ -12,7 +12,7 @@ An HTTP request has five parts:
 
 1. **Verb**: the HTTP method (`GET`, `POST`, ...)
 2. **URI**: identifies the resource on the server
-3. **HTTP version**
+3. **HTTP version**: Indicates the HTTP version. For example, HTTP v1.1
 4. **Request header**: key-value pairs, for example the format the client wants
 5. **Request body**: the data to send to the server, such as a resource representation
 
@@ -32,7 +32,28 @@ An HTTP request has five parts:
   <text x="280" y="185" textAnchor="middle" className="text">Request body</text>
 </svg>
 
-The table compares it with the response:
+An HTTP response has four parts:
+
+1. **Status code**: tells the client how the request went for the requested resource. For example, `404` means the resource was not found and `200` means OK
+2. **HTTP version**: for example HTTP v1.1
+3. **Response header**: metadata about the response as key-value pairs, for example content length, content type, date and server type
+4. **Response body**: the content of the response, such as a resource representation
+
+<svg className="diagram" viewBox="0 0 560 230" role="img" aria-labelledby="http-response-title">
+  <title id="http-response-title">An HTTP response: the status code and the HTTP version on the first row, then the response header, then the response body.</title>
+  <text x="20" y="20" className="title">HTTP RESPONSE</text>
+  <rect x="10" y="30" width="540" height="190" rx="8" className="area" />
+  <rect x="30" y="50" width="240" height="44" className="box" />
+  <text x="150" y="77" textAnchor="middle" className="text">Status code</text>
+  <rect x="280" y="50" width="250" height="44" className="box" />
+  <text x="405" y="77" textAnchor="middle" className="text">HTTP version</text>
+  <rect x="30" y="104" width="500" height="44" className="box" />
+  <text x="280" y="131" textAnchor="middle" className="text">Response header</text>
+  <rect x="30" y="158" width="500" height="44" className="box" />
+  <text x="280" y="185" textAnchor="middle" className="text">Response body</text>
+</svg>
+
+The table compares the request with the response:
 
 | | **Request** | **Response** |
 | --- | --- | --- |
