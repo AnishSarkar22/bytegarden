@@ -15,6 +15,30 @@ icon: Rocket01Icon
 - `@RestController` is `@Controller` plus `@ResponseBody`, so every handler method writes its return value to the response body
 - If you keep `@Controller`, put `@ResponseBody` on the method for the same effect
 
+### What `ModelAndView` Is
+
+A normal `@Controller` hands the result to a **view** (a page) to display. `ModelAndView` is the object that carries both:
+
+- **Model**: the data to show, as name-value pairs
+- **View**: the name of the page that shows it, for example a JSP
+
+```java
+@Controller
+public class TaskController {
+
+    @GetMapping("/tasks-page")
+    public ModelAndView showTasks() {
+        ModelAndView mav = new ModelAndView("tasks");      // view name
+        mav.addObject("tasks", taskService.getAllTasks()); // model
+        return mav;
+    }
+}
+```
+
+- Spring's `DispatcherServlet` passes it to a **view resolver**, which finds the page `tasks` and fills it with the data. The browser gets HTML
+- Returning a `String` from a `@Controller` method works the same way: the string is a view name, not text to send. This is why a plain `String` return from a `@RestController` shows up as text, while from a `@Controller` Spring looks for a page
+- A `@RestController` skips all of this. There is no view, so the return value **is** the response body
+
 ## A First Endpoint
 
 ```java
@@ -44,6 +68,80 @@ public class TaskRestController {
 <Callout type="warn">
 If a `Task` holds a list of `Note`s and each `Note` points back to its `Task`, Jackson can loop forever. Break the cycle with `@JsonIgnore` or return a DTO instead of the entity.
 </Callout>
+
+### Hiding Fields with @JsonIgnore
+
+`@JsonIgnore` (from `com.fasterxml.jackson.annotation`) tells Jackson to leave a property out of the JSON, in **both directions**:
+
+- **Outbound** (object to JSON): the property is not written to the response
+- **Inbound** (JSON to object): the property is not read from the request body, even if the client sends it
+
+There are three common uses.
+
+#### 1. Break a two-way relationship (the shopping cart problem)
+
+A `Customer` has many `Order`s, and each `Order` points back to its `Customer`:
+
+```java
+public class Customer {
+    private Long id;
+    private String name;
+    private List<Order> orders;      // Customer points to Orders
+}
+
+public class Order {
+    private Long id;
+    private Double totalAmount;
+
+    @JsonIgnore                      // breaks the loop here
+    private Customer customer;       // Order points back to Customer
+}
+```
+
+- Without it, `GET /customers/1` writes the `Customer`, then each `Order` in `orders`, then the `Customer` inside each `Order`, and so on. It never ends, and the request fails with a `StackOverflowError` (wrapped in a Jackson exception)
+- With `@JsonIgnore` on `Order.customer`, the JSON is `Customer` with a list of `Order`s, and each `Order` has no `customer`
+- The cost: `GET /orders/1` no longer shows the customer either. If you need that, use a DTO
+
+#### 2. Hide internal fields (the bank account problem)
+
+```java
+public class BankAccount {
+    private String accountNumber;
+    private Double balance;
+
+    @JsonIgnore
+    private boolean flaggedForFraud;     // internal compliance check
+
+    @JsonIgnore
+    private String internalAuditNotes;   // only for bank staff
+}
+```
+
+- **Outbound:** the response has only `accountNumber` and `balance`. The client never sees the other two
+- **Inbound:** if a client adds `"flaggedForFraud": false` to a `PUT` or `POST` body, Jackson drops it, so the client cannot overwrite it
+
+<Callout type="warn">
+`@JsonIgnore` is a convenience, not a security layer. Any new field you add to the class is exposed by default, so it is easy to forget one. For anything sensitive, return a **DTO** that has only the fields you mean to send.
+</Callout>
+
+#### 3. Hide helper methods (the user profile problem)
+
+Jackson treats every public `getXxx()` method as a property, even if it has no field behind it. A helper method used only by your Java code would leak into the response:
+
+```java
+public class Employee {
+    private String firstName;
+    private String lastName;
+
+    @JsonIgnore
+    public String getDatabasePartitionKey() {
+        return lastName.substring(0, 1).toUpperCase() + "_SHARD";
+    }
+}
+```
+
+- Without `@JsonIgnore`, every response would include `"databasePartitionKey": "S_SHARD"` for an employee whose last name starts with S
+- You can avoid it by not naming a helper `getXxx()`, but `@JsonIgnore` states the intent
 
 ## Method Mismatch
 
